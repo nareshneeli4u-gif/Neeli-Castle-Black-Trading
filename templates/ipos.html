@@ -1,0 +1,21 @@
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#iposet">IPO setups</a><a href="#ipoall">All recent listings</a><a href="#iposigns">What the signs mean</a><a href="swing.html">Swing setups →</a><a href="cooking.html">Cooking →</a></nav>
+
+<section class="sec" id="iposet" style="--acc:var(--l);--ic:'✦'">
+  <div class="sh"><h2>New IPOs with a setup <span class="cnt" id="cnt"></span></h2>
+    <button class="pill" type="button" id="copyall">Copy symbols for TradingView</button></div>
+  <p class="desc">Main-board stocks listed in the last year that are acting well. Fresh listings often make their best moves after a first tight base near the high since listing. The dashed line on each chart is that high: the breakout level to watch.</p>
+  <div class="filters" id="tags"></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="sec" id="ipoall" style="--acc:var(--c);--ic:'≡'">
+  <div class="sh"><h2>All recent listings <span class="cnt" id="alln"></span></h2></div>
+  <p class="desc">Every main-board listing in the last year that trades enough. Tap a column title to sort, tap a name to open its chart.</p>
+  <div class="scroll"><table id="ipotab"></table></div>
+  <details class="help" id="iposigns"><summary>What the signs mean</summary><dl>
+    <dt>New high since listing</dt><dd>Closed above its highest price since listing, on at least 1.5× its usual volume. Buy only on follow-through above today's high.</dd>
+    <dt>Tight near listing high</dt><dd>Within 8% of its high since listing, with the last 10 days moving 12% or less. The classic first IPO base.</dd>
+    <dt>Building first base</dt><dd>Fell 12–45% after listing and is now back above its 21-day EMA. Too early to buy; watch it tighten.</dd>
+    <dt>Above listing price</dt><dd>Holding above where it opened on listing day and above its 21-day EMA.</dd>
+  </dl></details>
+</section>

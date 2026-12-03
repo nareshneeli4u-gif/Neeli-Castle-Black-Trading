@@ -1,0 +1,54 @@
+"""
+The one command the daily job runs:
+    python -m scanner.run              download new data, then rebuild the pages in docs/
+    python -m scanner.run --offline    rebuild the pages from data already held (no download)
+    python -m scanner.run --sample     make fake data in sample_data/ and build the pages from it (for testing)
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+import time
+
+from . import analyze, fetch, render
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--sample", action="store_true")
+    ap.add_argument("--out", default=os.path.join(ROOT, "docs"))
+    a = ap.parse_args()
+
+    t0 = time.time()
+    data_dir = os.path.join(ROOT, "data")
+    note = ""
+    if a.sample:
+        from . import sample_data
+        data_dir = os.path.join(ROOT, "sample_data")
+        if not os.path.isdir(os.path.join(data_dir, "bhav")):
+            sample_data.make(data_dir)
+        note = "SAMPLE DATA: made-up prices for testing the layout. Not real stocks."
+    elif not a.offline:
+        print(fetch.update(data_dir), flush=True)
+
+    bhav, idx, uni = fetch.load(data_dir)
+    if bhav.empty:
+        sys.exit("No price data yet.")
+    D = analyze.analyze(bhav, idx, uni)
+    D["note"] = note
+    D["built"] = dt.datetime.now(fetch.IST).strftime("%Y-%m-%dT%H:%M")
+    D["built_txt"] = dt.datetime.now(fetch.IST).strftime("%d %b %Y, %I:%M %p")
+    render.write_all(D, a.out)
+    with open(os.path.join(a.out, "summary.json"), "w") as f:
+        json.dump({"asof": D["asof"], "stocks": D["n"], "swing": len(D["swing"]), "cooking": len(D["cooking"]),
+                   "stage2": D["counts"]["stage2"], "seconds": round(time.time() - t0, 1)}, f)
+    print(f"built pages for {D['asof']}: {D['n']} stocks, {len(D['swing'])} swing setups, {len(D['cooking'])} early setups "
+          f"in {time.time() - t0:.0f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()
