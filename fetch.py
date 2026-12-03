@@ -1,0 +1,220 @@
+"""
+Downloads NSE end-of-day files and keeps a small local copy, so each evening only the new day is downloaded.
+
+Files kept in data/:
+  bhav/YYYYMMDD.csv.gz   one row per stock: open, high, low, close, previous close, volume, value, delivery %
+  idx/YYYYMMDD.csv.gz    closing value of every NSE index
+  universe.csv           stock symbol, company name and industry (from the Nifty Total Market + Microcap 250 lists)
+  missing.txt            dates NSE had no file for (holidays), so they are not asked for again
+"""
+import datetime as dt
+import gzip
+import io
+import os
+import time
+import zipfile
+
+import pandas as pd
+
+try:
+    import requests
+except ImportError:  # only needed when downloading
+    requests = None
+
+from . import settings
+
+BASE = "https://nsearchives.nseindia.com"
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36",
+    "Accept": "text/csv,application/zip,application/octet-stream,*/*",
+    "Accept-Language": "en-IN,en;q=0.9",
+    "Referer": "https://www.nseindia.com/",
+}
+UNIVERSE_LISTS = ["ind_niftytotalmarket_list.csv", "ind_niftymicrocap250_list.csv", "ind_nifty500list.csv"]
+
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+
+
+def log(*a):
+    print("[fetch]", *a, flush=True)
+
+
+class Net:
+    def __init__(self):
+        self.s = requests.Session()
+        self.s.headers.update(HEADERS)
+        try:  # a first visit sets cookies; not always needed for the archive server
+            self.s.get("https://www.nseindia.com/", timeout=15)
+        except Exception:
+            pass
+
+    def get(self, url, tries=3):
+        self.status = None
+        for i in range(tries):
+            try:
+                r = self.s.get(url, timeout=30)
+                self.status = r.status_code
+                if r.status_code == 200 and len(r.content) > 200:
+                    return r.content
+                if r.status_code == 404:
+                    return None
+                log("HTTP", r.status_code, url)
+            except Exception as e:
+                log("error", type(e).__name__, url)
+            time.sleep(2 * (i + 1))
+        return None
+
+
+def _clean_cols(df):
+    df.columns = [c.strip() for c in df.columns]
+    for c in df.columns:
+        if not pd.api.types.is_numeric_dtype(df[c]):
+            df[c] = df[c].astype(str).str.strip()
+    return df
+
+
+def parse_full_bhav(raw):
+    """sec_bhavdata_full_DDMMYYYY.csv -> our columns."""
+    df = _clean_cols(pd.read_csv(io.BytesIO(raw)))
+    df = df[df["SERIES"].isin(settings.SERIES)]
+    num = lambda c: pd.to_numeric(df[c].replace({"-": None, "": None}), errors="coerce")
+    out = pd.DataFrame({
+        "symbol": df["SYMBOL"], "series": df["SERIES"],
+        "open": num("OPEN_PRICE"), "high": num("HIGH_PRICE"), "low": num("LOW_PRICE"),
+        "close": num("CLOSE_PRICE"), "prev": num("PREV_CLOSE"), "vol": num("TTL_TRD_QNTY"),
+        "val_cr": num("TURNOVER_LACS") / 100.0, "deliv": num("DELIV_PER"),
+    })
+    return out
+
+
+def parse_udiff(raw):
+    """BhavCopy_NSE_CM_0_0_0_YYYYMMDD_F_0000.csv.zip -> our columns (no delivery %)."""
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    df = _clean_cols(pd.read_csv(z.open(z.namelist()[0])))
+    df = df[df["SctySrs"].isin(settings.SERIES)]
+    out = pd.DataFrame({
+        "symbol": df["TckrSymb"], "series": df["SctySrs"],
+        "open": df["OpnPric"], "high": df["HghPric"], "low": df["LwPric"], "close": df["ClsPric"],
+        "prev": df["PrvsClsgPric"], "vol": df["TtlTradgVol"], "val_cr": df["TtlTrfVal"] / 1e7, "deliv": float("nan"),
+    })
+    return out
+
+
+def parse_index(raw):
+    df = _clean_cols(pd.read_csv(io.BytesIO(raw)))
+    return pd.DataFrame({"index": df["Index Name"], "close": pd.to_numeric(df["Closing Index Value"], errors="coerce")})
+
+
+def _write(path, df):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        df.to_csv(f, index=False)
+
+
+def update(data_dir, today=None):
+    """Bring data/ up to date. Returns a short report string."""
+    if requests is None:
+        raise SystemExit("The 'requests' package is needed to download data.")
+    net = Net()
+    today = today or dt.datetime.now(IST).date()
+    bdir, idir = os.path.join(data_dir, "bhav"), os.path.join(data_dir, "idx")
+    os.makedirs(bdir, exist_ok=True)
+    os.makedirs(idir, exist_ok=True)
+    miss_path = os.path.join(data_dir, "missing.txt")
+    missing = set(open(miss_path).read().split()) if os.path.exists(miss_path) else set()
+    have = {f[:8] for f in os.listdir(bdir) if f.endswith(".csv.gz")}
+
+    got, failed, d, trading_seen, blocked = 0, 0, today, len(have), 0
+    # Walk back over calendar days until we hold enough trading days.
+    limit = today - dt.timedelta(days=int(settings.HISTORY_DAYS * 1.5) + 20)
+    while d >= limit:
+        key = d.strftime("%Y%m%d")
+        if d.weekday() < 5 and key not in have and key not in missing:
+            ddmmyyyy = d.strftime("%d%m%Y")
+            raw = net.get(f"{BASE}/products/content/sec_bhavdata_full_{ddmmyyyy}.csv")
+            st1 = net.status
+            df = parse_full_bhav(raw) if raw else None
+            if df is None or df.empty:
+                raw = net.get(f"{BASE}/content/cm/BhavCopy_NSE_CM_0_0_0_{key}_F_0000.csv.zip")
+                df = parse_udiff(raw) if raw else None
+            not_there = st1 == 404 and net.status == 404
+            if df is not None and not df.empty:
+                _write(os.path.join(bdir, key + ".csv.gz"), df)
+                have.add(key)
+                got += 1
+                trading_seen += 1
+                iraw = net.get(f"{BASE}/content/indices/ind_close_all_{ddmmyyyy}.csv")
+                if iraw:
+                    _write(os.path.join(idir, key + ".csv.gz"), parse_index(iraw))
+                log("saved", key)
+                blocked = 0
+            elif not_there and d < today - dt.timedelta(days=3):
+                missing.add(key)  # holiday: NSE says the file does not exist
+            else:
+                failed += 1
+                blocked = 0 if not_there else blocked + 1
+                if blocked >= 6:
+                    log("NSE is refusing downloads right now; stopping and keeping what we have")
+                    break
+            time.sleep(0.35)
+        if len(have) >= settings.HISTORY_DAYS and d < today - dt.timedelta(days=10):
+            break
+        d -= dt.timedelta(days=1)
+
+    with open(miss_path, "w") as f:
+        f.write("\n".join(sorted(missing)))
+    # trim old files
+    keep = sorted(have)[-settings.HISTORY_DAYS:]
+    for f in os.listdir(bdir):
+        if f[:8] not in keep:
+            os.remove(os.path.join(bdir, f))
+    for f in os.listdir(idir):
+        if f[:8] not in keep:
+            os.remove(os.path.join(idir, f))
+
+    uni = update_universe(net, data_dir)
+    if not keep:
+        raise SystemExit("No data could be downloaded from NSE.")
+    return f"downloaded {got} new day(s), {failed} failed; {len(keep)} days held; universe {uni}"
+
+
+def update_universe(net, data_dir):
+    frames = []
+    for name in UNIVERSE_LISTS:
+        raw = net.get(f"{BASE}/content/indices/{name}") or net.get(f"https://www.niftyindices.com/IndexConstituent/{name}")
+        if raw:
+            try:
+                df = _clean_cols(pd.read_csv(io.BytesIO(raw)))
+                frames.append(df[["Symbol", "Company Name", "Industry"]])
+            except Exception as e:
+                log("could not read", name, e)
+    path = os.path.join(data_dir, "universe.csv")
+    if frames:
+        u = pd.concat(frames).drop_duplicates("Symbol")
+        u.columns = ["symbol", "company", "industry"]
+        u.to_csv(path, index=False)
+        return f"{len(u)} stocks with sectors"
+    return "kept previous list" if os.path.exists(path) else "not available"
+
+
+def load(data_dir):
+    """Read everything held locally. Returns (bhav long frame, index long frame, universe frame)."""
+    bdir, idir = os.path.join(data_dir, "bhav"), os.path.join(data_dir, "idx")
+    parts = []
+    for f in sorted(os.listdir(bdir)):
+        if f.endswith(".csv.gz"):
+            df = pd.read_csv(os.path.join(bdir, f))
+            df["date"] = pd.Timestamp(f[:8])
+            parts.append(df)
+    bhav = pd.concat(parts, ignore_index=True)
+    iparts = []
+    if os.path.isdir(idir):
+        for f in sorted(os.listdir(idir)):
+            if f.endswith(".csv.gz"):
+                df = pd.read_csv(os.path.join(idir, f))
+                df["date"] = pd.Timestamp(f[:8])
+                iparts.append(df)
+    idx = pd.concat(iparts, ignore_index=True) if iparts else pd.DataFrame(columns=["index", "close", "date"])
+    upath = os.path.join(data_dir, "universe.csv")
+    uni = pd.read_csv(upath) if os.path.exists(upath) else pd.DataFrame(columns=["symbol", "company", "industry"])
+    return bhav, idx, uni

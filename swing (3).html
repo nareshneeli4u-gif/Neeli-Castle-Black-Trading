@@ -1,0 +1,69 @@
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#trade">Should you trade?</a><a href="#setups">Setups</a><a href="#size">Position size</a><a href="#st2">Stage 2 leaders</a><a href="cooking.html">Cooking →</a><a href="ipos.html">New IPOs →</a></nav>
+
+<section class="sec" id="trade" style="--acc:var(--y);--ic:'?'">
+  <div class="sh"><h2>Should you be trading?</h2></div>
+  <div id="verdict"></div>
+</section>
+<section class="sec" id="setups" style="--acc:var(--y);--ic:'↗'">
+  <div class="sh"><h2>Swing setups for the next session <span class="cnt" id="cnt"></span></h2>
+    <button class="pill" type="button" id="copyall">Copy symbols for TradingView</button></div>
+  <p class="desc">Only Stage 2 stocks with RS 70 or more. <b>Breakout</b> = cleared its 40-day high today on strong volume (buy on follow-through above today's high). <b>Near pivot</b> = tight and quiet just under its high (buy only if price crosses the pivot). <b>Pullback</b> = a strong stock resting on its 10/21/50-day EMA (buy above today's high). Best score first.</p>
+  <div class="acct">
+    <label>Your capital (₹)<input id="cap" inputmode="decimal"></label>
+    <label>Risk per trade (%)<input id="risk" inputmode="decimal"></label>
+    <span class="fine" style="margin:0 0 10px">Quantity on each card = shares you can buy so that hitting the stop loses only this much. Saved on this device.</span>
+  </div>
+  <div class="filters" id="kinds"></div>
+  <div class="filters">
+    <button class="pill sm" type="button" id="toponly" aria-pressed="false">Top 7 sectors only</button>
+    <button class="pill sm" type="button" id="nowide" aria-pressed="false">Hide wide stops</button>
+    <select id="sort" aria-label="Sort by"><option value="score">Sort: best score</option><option value="rs">Sort: highest RS</option><option value="rng10">Sort: tightest</option><option value="risk">Sort: smallest risk</option></select>
+    <input type="search" id="q" placeholder="Find a stock or sector" aria-label="Find a stock or sector">
+  </div>
+  <div class="cards" id="cards"></div>
+  <details class="help"><summary>What the words mean</summary><dl>
+    <dt>Score (0–100)</dt><dd>RS rating, leading sector, tightness, volume dry-up, straight trend, EMAs stacked in order and nearness to the 52-week high, added together.</dd>
+    <dt>Stage 2</dt><dd>Price above a rising 50, 150 and 200-day average, at least 25% above its 52-week low and within 25% of its 52-week high.</dd>
+    <dt>RS rating</dt><dd>1–99. How the stock has done over 3–12 months against every other stock. 90 means it beat 90% of them.</dd>
+    <dt>Pivot</dt><dd>The highest price of the last 40 days: the line the breakout must clear. Dashed on the chart.</dd>
+    <dt>Last 10 days range</dt><dd>High-to-low swing of the last 10 days as % of price. Small = tight, which is what you want before a breakout.</dd>
+    <dt>Volume 10d vs avg</dt><dd>Below 1× means sellers are quiet (good in a base). Breakout days want 1.5× or more.</dd>
+    <dt>Trend straightness</dt><dd>0 to 1. How close the last 3 months of price are to a straight rising line. Above 0.8 is a clean, linear trend.</dd>
+    <dt>Entry / Stop / 2R / 3R</dt><dd>Entry just above the trigger price. Stop below the recent low. 2R and 3R are targets at two and three times your risk.</dd>
+  </dl></details>
+</section>
+
+<section class="sec" id="size" style="--acc:var(--o);--ic:'%'">
+  <div class="sh"><h2>Position size</h2></div>
+  <p class="desc">How many shares to buy so that, if the stop is hit, you lose only the risk you chose. Tap <b>Size this trade</b> on any setup card to fill this in.</p>
+  <div class="calc">
+    <div class="cbox">
+      <label>Stock (optional)<input id="c_sym" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Symbol"></label>
+      <div class="pair"><label>Entry price (₹)<input id="c_entry" inputmode="decimal" placeholder="0.00"></label>
+        <label>Stop loss (₹)<input id="c_stop" inputmode="decimal" placeholder="0.00" style="color:var(--dn)"></label></div>
+      <div class="pair"><label>Stop loss %<input id="c_slp" inputmode="decimal" placeholder="e.g. 5" style="color:var(--dn)"></label>
+        <label>Max position, % of capital<input id="c_max" inputmode="decimal"></label></div>
+      <div class="pair"><label>Capital (₹)<input id="c_cap" inputmode="decimal"></label>
+        <label>Risk per trade (%)<input id="c_risk" inputmode="decimal"></label></div>
+      <div class="filters" id="c_chips" style="margin:0"><span class="fine" style="margin:0">Risk:</span></div>
+    </div>
+    <div class="cbox">
+      <div class="slip" aria-live="polite">
+        <div style="font-size:14px;opacity:.75"><span id="c_lab">Buy quantity</span> <b id="c_symo"></b></div>
+        <div class="q"><span id="c_qty">–</span><small>shares</small></div>
+        <dl><div><dt>Amount</dt><dd id="c_amt">–</dd></div><div><dt>Of capital</dt><dd id="c_pct">–</dd></div><div><dt>Money at risk</dt><dd id="c_rsk">–</dd></div></dl>
+        <p class="msg" id="c_msg"></p>
+        <div class="acts" style="margin-top:8px"><button class="pill" type="button" id="c_copy">Copy order</button><button class="pill" type="button" id="c_clear">Clear</button></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Target</th><th class="r">Price</th><th class="r">Move</th><th class="r">Profit</th></tr></thead><tbody id="c_tb"></tbody></table></div>
+    </div>
+  </div>
+  <p class="fine">Planning tool only, not advice.</p>
+</section>
+
+<section class="sec" id="st2" style="--acc:var(--g);--ic:'★'">
+  <div class="sh"><h2>Stage 2 leaders <span class="cnt" id="st2n"></span></h2></div>
+  <p class="desc">Every stock in Stage 2 right now, strongest RS first: your shortlist to watch. Tap a column title to sort, tap a name to open the chart.</p>
+  <div class="filters"><input type="search" id="q2" placeholder="Find a stock or sector" aria-label="Find in Stage 2 list"><button class="pill sm" type="button" id="top2" aria-pressed="false">Top 7 sectors only</button></div>
+  <div class="scroll" style="margin-top:10px"><table id="st2tab"></table></div>
+</section>
