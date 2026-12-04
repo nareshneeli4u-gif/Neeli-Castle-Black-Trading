@@ -59,3 +59,16 @@ def write_all(D, out):
                 .replace("{{COMMON_JS}}", common_js).replace("{{PAGE_JS}}", js))
         with open(os.path.join(out, fname), "w", encoding="utf-8") as f:
             f.write(html)
+
+
+def write_page(fname, page, data, out):
+    """Write one page from data prepared elsewhere (used by the backtest)."""
+    shell = open(os.path.join(TPL, "shell.html"), encoding="utf-8").read()
+    common_js = open(os.path.join(TPL, "common.js"), encoding="utf-8").read()
+    body = open(os.path.join(TPL, page + ".html"), encoding="utf-8").read()
+    js = open(os.path.join(TPL, page + ".js"), encoding="utf-8").read()
+    blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False, default=str).replace("</", "<\\/")
+    html = (shell.replace("{{PAGE}}", page).replace("{{BODY}}", body).replace("{{DATA}}", blob)
+            .replace("{{COMMON_JS}}", common_js).replace("{{PAGE_JS}}", js))
+    with open(os.path.join(out, fname), "w", encoding="utf-8") as f:
+        f.write(html)

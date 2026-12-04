@@ -1,0 +1,53 @@
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#res">Result</a><a href="#curve">Growth of the money</a><a href="#sustain">Can you sustain it?</a><a href="#years">Year by year</a><a href="#cmp">Rule variations</a><a href="#trades">Trades</a><a href="#rules">Rules and assumptions</a></nav>
+
+<section class="sec read" id="res" style="--acc:var(--y);--ic:'↺'">
+  <div class="sh"><h2>Backtest: trading the Top 10</h2></div>
+  <p class="bt-head" id="head"></p>
+  <p class="lede" id="lede" style="margin-top:6px"></p>
+  <div class="kpis" id="kpis"></div>
+</section>
+
+<section class="sec" id="curve" style="--acc:var(--g);--ic:'↗'">
+  <div class="sh"><h2>Growth of the money</h2><div class="tabs" id="scale"><button class="pill sm" type="button" data-s="log" aria-pressed="true">Log scale</button><button class="pill sm" type="button" data-s="lin" aria-pressed="false">Normal scale</button></div></div>
+  <p class="desc">Account value every week. Log scale shows each year's percentage moves at a fair size.</p>
+  <div class="bt-fig" id="eq" role="img" aria-label="Account value over time"></div>
+  <div class="legend" id="eqleg" style="margin-top:8px"></div>
+  <p class="desc" style="margin:14px 0 0">How far the account was below its previous best (drawdown), your rules:</p>
+  <div class="bt-fig dd" id="dd" role="img" aria-label="Drawdown over time"></div>
+</section>
+
+<section class="sec" id="sustain" style="--acc:var(--pk);--ic:'?'">
+  <div class="sh"><h2>Can you sustain it?</h2></div>
+  <p class="desc" id="mcintro"></p>
+  <div class="mc" id="mc"></div>
+</section>
+
+<section class="sec" id="years" style="--acc:var(--l);--ic:'#'">
+  <div class="sh"><h2>Year by year</h2></div>
+  <div class="scroll"><table id="ytab"></table></div>
+</section>
+
+<section class="sec" id="cmp" style="--acc:var(--o);--ic:'≡'">
+  <div class="sh"><h2>Rule variations side by side</h2></div>
+  <div class="scroll"><table id="ctab"></table></div>
+</section>
+
+<section class="sec" id="trades" style="--acc:var(--c);--ic:'≡'">
+  <div class="sh"><h2>Trades <span class="cnt" id="tn"></span></h2><a class="pill" href="backtest_trades.csv" download>Download all trades (CSV)</a></div>
+  <p class="desc">The latest 300 trades of your rules, newest first. Open positions at the end are listed after them.</p>
+  <div class="scroll"><table id="ttab"></table></div>
+  <div id="openpos"></div>
+</section>
+
+<section class="sec" id="rules" style="--acc:var(--paper2);--ic:'!'">
+  <div class="sh"><h2>Rules and assumptions</h2></div>
+  <ul class="cav" id="rul"></ul>
+  <p class="desc" style="margin-top:14px"><b>Be careful with any backtest:</b></p>
+  <ul class="cav">
+    <li>The Top 10 rules were written in 2026 by looking at charts that worked. Testing them on the past flatters them a little ("hindsight").</li>
+    <li>NSE does not publish free minute prices, so the 9:15–9:16 buy and the 3:15–3:16 sale use the day's open and close with a safety margin added. Real fills in thin stocks can be worse.</li>
+    <li>Sectors come from today's Nifty lists. Stocks that left those lists are still traded, but grouped as "Other".</li>
+    <li>Dividends are ignored (slightly against you) and income tax on profits is not deducted (short-term gains are taxed at 20%).</li>
+    <li>Real life adds mistakes, missed days and fear after a losing streak. Most people do worse than their own backtest.</li>
+  </ul>
+</section>

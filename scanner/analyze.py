@@ -41,7 +41,10 @@ def build_panels(bhav):
     b = bhav.copy()
     b["_eq"] = (b["series"] == "EQ").astype(int)
     b = b.sort_values(["date", "symbol", "_eq"], ascending=[True, True, False]).drop_duplicates(["date", "symbol"])
-    P = {k: b.pivot(index="date", columns="symbol", values=k).sort_index() for k in ["open", "high", "low", "close", "prev", "vol", "val_cr", "deliv"]}
+    P = {k: b.pivot(index="date", columns="symbol", values=k).sort_index() for k in ["open", "high", "low", "close", "prev", "vol", "val_cr", "deliv"] if k in b.columns}
+    for k in ("val_cr", "deliv"):
+        if k not in P:   # older files may not carry these columns
+            P[k] = P["close"] * np.nan
     c = P["close"]
     # Split / bonus adjustment: NSE's "previous close" already reflects the change, our stored close does not.
     ratio = P["prev"] / c.ffill().shift(1)
