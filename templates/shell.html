@@ -187,10 +187,10 @@ details.help dt{font-weight:700}details.help dd{margin:0;color:var(--ink2)}
  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
  table{font-size:13px}th,td{padding:7px 5px}
  details.help dl{grid-template-columns:1fr}
- .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--rule2);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .bnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);overflow-x:auto;scrollbar-width:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--rule2);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
  .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:var(--ink);font:700 12px var(--sans)}
  .bnav a[aria-current=page] span.ic{background:var(--y);color:#18181b;border-color:var(--rule2)}
- .bnav span.ic{display:grid;place-items:center;width:44px;height:30px;border:1px solid transparent;border-radius:10px;font:700 16px var(--mono)}
+ .bnav span.ic{display:grid;place-items:center;width:40px;height:30px;border:1px solid transparent;border-radius:10px;font:700 16px var(--mono)}
 }
 
 /* jump links */
@@ -209,6 +209,15 @@ a.secl{text-decoration:none}a.secl:hover{text-decoration:underline}
 .vlast{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mut)}
 .vlast i{width:20px;height:14px;border-radius:3px;border:1px solid var(--rule2);display:inline-block}
 .vlast i.cash{background:#f6c9c1}.vlast i.half{background:#f5d488}.vlast i.full{background:#b9e6c9}.vlast i.none{background:var(--rule)}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.chk li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--rule)}
+.chk li b{font-weight:700}.chk li.y b{color:var(--up)}.chk li.n b{color:var(--mut)}.chk li span{color:var(--ink2)}
+@media (max-width:760px){.chk li{grid-template-columns:1fr;gap:0}}
+.lessons{margin:4px 0 0;padding-left:22px;display:grid;gap:8px;max-width:88ch}
+.lessons li{font-size:15px;color:var(--ink2)}.lessons b{color:var(--ink)}
+dl.pg{display:grid;grid-template-columns:minmax(150px,260px) minmax(0,1fr);gap:10px 16px;margin:10px 0 0;font-size:15px}
+dl.pg dt{font-weight:700}dl.pg dd{margin:0;color:var(--ink2)}
+@media (max-width:760px){dl.pg{grid-template-columns:1fr;gap:2px}dl.pg dd{margin-bottom:10px}}
 /* calculator */
 .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:12px}
 .cbox{display:grid;gap:10px;align-content:start}
@@ -237,7 +246,11 @@ a.secl{text-decoration:none}a.secl:hover{text-decoration:underline}
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <nav class="tabs" aria-label="Pages">
       <a class="tab" href="index.html" data-p="market">Market</a>
+      <a class="tab" href="top10.html" data-p="top10">★ Top 10</a>
       <a class="tab" href="swing.html" data-p="swing">Swing setups</a>
+      <a class="tab" href="patterns.html" data-p="patterns">Patterns</a>
+      <a class="tab" href="positional.html" data-p="positional">Positional</a>
+      <a class="tab" href="invest.html" data-p="invest">Investment</a>
       <a class="tab" href="cooking.html" data-p="cooking">Cooking</a>
       <a class="tab" href="ipos.html" data-p="ipos">New IPOs</a>
       <a class="tab" href="swing.html#size" data-p="size">Position size</a>
@@ -253,8 +266,11 @@ a.secl{text-decoration:none}a.secl:hover{text-decoration:underline}
 </div>
 <nav class="bnav" aria-label="Pages">
   <a href="index.html" data-p="market"><span class="ic">▦</span><span>Market</span></a>
+  <a href="top10.html" data-p="top10"><span class="ic">★</span><span>Top 10</span></a>
   <a href="swing.html" data-p="swing"><span class="ic">↗</span><span>Swing</span></a>
-  <a href="swing.html#size" data-p="size"><span class="ic">%</span><span>Size</span></a>
+  <a href="patterns.html" data-p="patterns"><span class="ic">◇</span><span>Patterns</span></a>
+  <a href="positional.html" data-p="positional"><span class="ic">W</span><span>Positional</span></a>
+  <a href="invest.html" data-p="invest"><span class="ic">M</span><span>Invest</span></a>
   <a href="cooking.html" data-p="cooking"><span class="ic">◔</span><span>Cooking</span></a>
   <a href="ipos.html" data-p="ipos"><span class="ic">✦</span><span>IPOs</span></a>
 </nav>

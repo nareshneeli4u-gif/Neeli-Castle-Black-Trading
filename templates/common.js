@@ -52,13 +52,15 @@ function qtyFor(p) {
 
 // mini candlestick chart
 const CH = D.charts || {}, CD = D.chart_dates || [];
+const CSRC = {d: CH, w: D.charts_w || {}, m: D.charts_m || {}};
 const drawn = new Set();
 function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
 function drawChart(el) {
-  const sym = el.dataset.sym, ch = CH[sym]; if (!ch) { el.innerHTML = '<p class="empty" style="padding:10px">No chart data</p>'; return; }
+  const sym = el.dataset.sym, ch = (CSRC[el.dataset.src || "d"] || CH)[sym]; if (!ch) { el.innerHTML = '<p class="empty" style="padding:10px">No chart data</p>'; return; }
   const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
   const n = ch.c.length, padR = 52, padT = 8, volH = Math.round(H * 0.18), priceH = H - volH - padT - 14;
-  const lines = [ch.pv, +el.dataset.entry || null, +el.dataset.stop || null].filter(x => x);
+  let PL = []; try { PL = JSON.parse(el.dataset.lines || "[]"); } catch (e) {}
+  const lines = [el.dataset.nopv ? null : ch.pv, +el.dataset.entry || null, +el.dataset.stop || null, ...PL.flatMap(q => [q[1], q[3]])].filter(x => x);
   const lo = Math.min(...ch.l.filter(x => x != null), ...lines), hi = Math.max(...ch.h.filter(x => x != null), ...lines);
   const y = p => padT + (hi - p) / (hi - lo || 1) * priceH;
   const bw = (W - padR) / n, cw = Math.max(1, bw * 0.62);
@@ -76,22 +78,27 @@ function drawChart(el) {
     s += `<rect x="${x(i) - cw / 2}" y="${H - vh - 2}" width="${cw}" height="${vh}" fill="${col}" opacity=".45"/>`;
   }
   const path = arr => arr.map((p, i) => p == null ? "" : `${x(i)},${y(p)}`).filter(Boolean).join(" ");
-  [["e10", "--e10"], ["e21", "--e21"], ["e50", "--e50"]].forEach(([k, c]) => { s += `<polyline points="${path(ch[k])}" fill="none" stroke="${css(c)}" stroke-width="1.4"/>`; });
+  if (ch.ma) ch.ma.forEach(([lab, c, arr]) => { s += `<polyline points="${path(arr)}" fill="none" stroke="${css(c)}" stroke-width="1.6"/>`; });
+  else [["e10", "--e10"], ["e21", "--e21"], ["e50", "--e50"]].forEach(([k, c]) => { s += `<polyline points="${path(ch[k])}" fill="none" stroke="${css(c)}" stroke-width="1.4"/>`; });
   const hline = (p, col, lab, dash) => { const yy = y(p); s += `<line x1="0" x2="${W - padR}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="1.2" ${dash ? 'stroke-dasharray="4 3"' : ""}/>` +
     `<text x="${W - padR + 4}" y="${yy + 4}" font-size="10.5" font-family="JetBrains Mono,monospace" fill="${col}">${lab}</text>`; };
-  if (ch.pv) hline(ch.pv, ink, ch.pv.toFixed(ch.pv < 100 ? 1 : 0), true);
+  const LC = {ch: "#7c5cd6", res: ink, sup: mut, old: dn};
+  PL.forEach(([i0, y0, i1, y1, k]) => { s += `<line x1="${x(i0)}" x2="${x(i1)}" y1="${y(y0)}" y2="${y(y1)}" stroke="${LC[k] || ink}" stroke-width="1.6" ${k === "old" ? 'stroke-dasharray="2 3"' : k === "sup" ? 'stroke-dasharray="5 3"' : ""}/>`;
+    if (k === "old") s += `<text x="${x(i0) + 2}" y="${y(y0) - 3}" font-size="10" font-family="JetBrains Mono,monospace" fill="${dn}">old high</text>`; });
+  if (ch.pv && !el.dataset.nopv) hline(ch.pv, ink, ch.pv.toFixed(ch.pv < 100 ? 1 : 0), true);
   if (el.dataset.stop) hline(+el.dataset.stop, dn, "SL", false);
   if (el.dataset.entry && Math.abs(+el.dataset.entry - ch.pv) / ch.pv > 0.004) hline(+el.dataset.entry, up, "BUY", true);
   const last = ch.c[n - 1];
   const f0 = Math.max(0, ch.c.findIndex(v => v != null));
-  s += `<text x="${x(f0) - bw / 2 + 4}" y="${H - volH - 6}" font-size="10" font-family="JetBrains Mono,monospace" fill="${mut}">${esc(CD[Math.max(0, CD.length - n + f0)] || "")}</text>`;
-  s += `<text x="${W - padR - 4}" y="${H - volH - 6}" text-anchor="end" font-size="10" font-family="JetBrains Mono,monospace" fill="${mut}">${esc(CD[CD.length - 1] || "")} · ${last}</text>`;
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price chart of ${esc(sym)}, last ${n} days">${s}</svg>`;
+  s += `<text x="${x(f0) - bw / 2 + 4}" y="${H - volH - 6}" font-size="10" font-family="JetBrains Mono,monospace" fill="${mut}">${esc(ch.dl ? ch.dl[0] : (CD[Math.max(0, CD.length - n + f0)] || ""))}</text>`;
+  s += `<text x="${W - padR - 4}" y="${H - volH - 6}" text-anchor="end" font-size="10" font-family="JetBrains Mono,monospace" fill="${mut}">${esc(ch.dl ? ch.dl[1] : (CD[CD.length - 1] || ""))} · ${last}</text>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price chart of ${esc(sym)}, last ${n} ${el.dataset.src === "w" ? "weeks" : el.dataset.src === "m" ? "months" : "days"}">${s}</svg>`;
 }
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { drawChart(e.target); drawn.add(e.target); io.unobserve(e.target); } }), {rootMargin: "300px"}) : null;
 function watchCharts(scope) { (scope || document).querySelectorAll(".fig[data-sym]").forEach(el => io ? io.observe(el) : drawChart(el)); }
 function redrawAll() { drawn.forEach(el => { if (el.isConnected) drawChart(el); else drawn.delete(el); }); }
 let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(redrawAll, 200); });
+const legendFor = (a, b, extra) => `<div class="legend"><span><i style="background:var(--e10)"></i>${a}</span><span><i style="background:var(--e50)"></i>${b}</span>${extra ? `<span><i style="background:var(--ink);height:1px"></i>${extra}</span>` : ""}</div>`;
 const chartLegend = '<div class="legend"><span><i style="background:var(--e10)"></i>10 EMA</span><span><i style="background:var(--e21)"></i>21 EMA</span><span><i style="background:var(--e50)"></i>50 EMA</span><span><i style="background:var(--ink);height:1px"></i>pivot</span></div>';
 
 // small facts block shared by the cards

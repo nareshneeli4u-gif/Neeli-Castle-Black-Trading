@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from . import analyze, fetch, render
+from . import analyze, fetch, mailer, render
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -46,6 +46,10 @@ def main():
     with open(os.path.join(a.out, "summary.json"), "w") as f:
         json.dump({"asof": D["asof"], "stocks": D["n"], "swing": len(D["swing"]), "cooking": len(D["cooking"]),
                    "stage2": D["counts"]["stage2"], "seconds": round(time.time() - t0, 1)}, f)
+    try:
+        print("[mail]", mailer.maybe_send(D, data_dir), flush=True)
+    except Exception as e:  # an email problem must never stop the website update
+        print("[mail] could not send:", type(e).__name__, e, flush=True)
     print(f"built pages for {D['asof']}: {D['n']} stocks, {len(D['swing'])} swing setups, {len(D['cooking'])} early setups "
           f"in {time.time() - t0:.0f}s", flush=True)
 

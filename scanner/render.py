@@ -4,7 +4,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(os.path.dirname(HERE), "templates")
-PAGES = {"index.html": "market", "swing.html": "swing", "cooking.html": "cooking", "ipos.html": "ipos"}
+PAGES = {"index.html": "market", "top10.html": "top10", "patterns.html": "patterns", "positional.html": "positional", "invest.html": "invest", "swing.html": "swing", "cooking.html": "cooking", "ipos.html": "ipos"}
 
 
 def _data_for(page, D):
@@ -12,13 +12,29 @@ def _data_for(page, D):
     if page == "market":
         keep |= {"lede", "today", "yday", "strip", "hist", "lead", "sectors", "indices", "adv", "dec"}
         d = {k: D[k] for k in keep}
-        d["nswing"], d["ncook"], d["nipo"] = len(D["swing"]), len(D["cooking"]), len(D["ipos"])
+        d["nswing"], d["ncook"], d["nipo"], d["ntop"] = len(D["swing"]), len(D["cooking"]), len(D["ipos"]), len(D["top10"])
         d["nipo_setups"] = sum(1 for x in D["ipos"] if set(x["tags"]) & {"ipo_break", "ipo_base", "ipo_first"})
         return d
     if page == "swing":
         keep |= {"swing", "stage2", "chart_dates"}
         d = {k: D[k] for k in keep}
         want = {s["sym"] for s in D["swing"]} | {s["sym"] for s in D["stage2"][:40]}
+    elif page == "top10":
+        keep |= {"top10", "top10_pool", "chart_dates"}
+        d = {k: D[k] for k in keep}
+        want = {s["sym"] for s in D["top10"]}
+    elif page == "positional":
+        d = {k: D[k] for k in keep | {"positional", "weeks"}}
+        d["charts_w"] = D["charts_w"]
+        return d
+    elif page == "invest":
+        d = {k: D[k] for k in keep | {"invest", "months"}}
+        d["charts_m"] = D["charts_m"]
+        return d
+    elif page == "patterns":
+        keep |= {"patterns", "chart_dates"}
+        d = {k: D[k] for k in keep}
+        want = {s["sym"] for s in D["patterns"]}
     elif page == "ipos":
         keep |= {"ipos", "chart_dates"}
         d = {k: D[k] for k in keep}

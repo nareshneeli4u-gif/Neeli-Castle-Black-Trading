@@ -25,7 +25,7 @@ def trading_days(end, n):
     return out[::-1]
 
 
-def make(data_dir, n_stocks=420, n_days=320, seed=7, end=dt.date(2026, 12, 3)):
+def make(data_dir, n_stocks=420, n_days=1000, seed=7, end=dt.date(2026, 12, 3)):
     rng = np.random.default_rng(seed)
     days = trading_days(end, n_days)
     syms, rows_uni = [], []
@@ -68,14 +68,37 @@ def make(data_dir, n_stocks=420, n_days=320, seed=7, end=dt.date(2026, 12, 3)):
             r[-60:] = rng.normal(0, 0.016, 60) * np.linspace(1.4, 0.3, 60)
             r[-60:-45] -= 0.007
         close = 100 * np.exp(np.cumsum(r)) * rng.uniform(0.3, 30)
+        if i % 24 == 6:   # PARAS-type: quiet base, launch on volume, 2 tight days
+            b0 = close[-48]
+            close[-48:-4] = b0 * (1 + 0.02 * np.sin(np.linspace(0, 9, 44)))
+            close[-4:] = b0 * np.array([1.07, 1.14, 1.145, 1.14])
+        if i % 24 == 12:  # Launch, Rest, Release: still resting
+            b0 = close[-45]
+            close[-45:-23] = b0 * np.linspace(1.0, 1.4, 22)
+            close[-23:-21] = b0 * np.array([1.36, 1.33])
+            close[-21:] = b0 * (1.335 + 0.022 * np.sin(np.linspace(0, 9, 21)) * np.linspace(1, 0.15, 21))
+        if i % 24 == 18:  # falling channel, breakout today
+            b0 = close[-42]; x = np.arange(41)
+            close[-42:-1] = b0 * (1 - 0.004 * x + 0.03 * np.sin(x / 2.2))
+            close[-1] = close[-2] * 1.10
         spread = np.abs(rng.normal(0, vol * 0.7, n)) + 0.003
         if kind in (0, 4):
             spread[-12:] *= 0.35
+        if i % 24 == 6:
+            spread[-48:] = 0.008; spread[-2:] = 0.004
+        if i % 24 == 12:
+            spread[-21:] = np.linspace(0.012, 0.003, 21)
         high = close * (1 + spread * rng.uniform(0.3, 1, n))
         low = close * (1 - spread * rng.uniform(0.3, 1, n))
         opn = np.clip(close * (1 + rng.normal(0, vol * 0.5, n)), low, high)
         base_v = rng.uniform(2e5, 4e6)
         v = base_v * np.exp(rng.normal(0, 0.35, n)) * (1 + 8 * np.abs(r))
+        if i % 24 == 6:
+            v[-48:-4] = base_v * 0.7; v[-4] = base_v * 3; v[-3] = base_v * 2.2; v[-2:] = base_v * 0.9
+        if i % 24 == 18:
+            v[-1] = base_v * 2.6
+        if i % 24 == 12:
+            v[-70:-45] = base_v * 0.9; v[-45:-23] = base_v * 2.4; v[-23:] = base_v * np.linspace(1.0, 0.4, 23)
         if kind == 1:
             v[-1] *= 3.2
             v[-15:-1] *= 0.6

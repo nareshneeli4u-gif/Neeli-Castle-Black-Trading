@@ -1,0 +1,34 @@
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#lesson">The PARAS lesson</a><a href="#pats">Pattern scanner</a><a href="#guide">How to read each pattern</a><a href="top10.html">★ Top 10 →</a><a href="cooking.html">Cooking →</a></nav>
+
+<section class="sec" id="lesson" style="--acc:var(--pk);--ic:'!'">
+  <div class="sh"><h2>The PARAS lesson: spotting a move a day early</h2></div>
+  <p class="desc">PARAS jumped 12% on 4 Dec on 12.9M shares. The day before, its chart already showed the "launch and coil" pattern. This page scans every stock for it each evening.</p>
+  <ol class="lessons">
+    <li><b>A long, quiet base.</b> All of November it sat in a narrow box around ₹1,240–1,300, after a 25% fall from ₹1,590. The 10, 21 and 50-day EMAs flattened and bunched together, and volume dried up: sellers were done.</li>
+    <li><b>The launch.</b> On 28 Nov a wide green candle left the box on clearly higher volume, and 1 Dec followed through to about ₹1,430. That is the "pole".</li>
+    <li><b>The coil, which is the tell.</b> On 2 and 3 Dec it made two tiny candles near the high, gave back almost nothing, and volume fell. Strong hands were holding, not selling, right under the old swing high at about ₹1,470 (the black line).</li>
+    <li><b>The context.</b> Price was above a rising 200-day EMA (bigger trend up), RSI near 68 and rising (strong, not exhausted), and defence was a leading sector.</li>
+    <li><b>The target.</b> The blue box on that chart is a measured move: the pole (about ₹1,260 → ₹1,430, roughly ₹170) added on top of the breakout point gives about ₹1,630. The 4 Dec high came close to that.</li>
+  </ol>
+  <p class="desc" style="margin-top:10px"><b>How to catch it early:</b> look for a stock that has just launched out of a quiet base on big volume and is now resting 2–4 days in a tight range near the high, with falling volume and no deep pullback. The trigger is a move above the coil's high; the stop goes under the coil's low. Not every coil breaks out, and news can add fuel (as it may have here), so keep the stop and size discipline.</p>
+</section>
+
+<section class="sec" id="pats" style="--acc:var(--l);--ic:'◇'">
+  <div class="sh"><h2>Pattern scanner <span class="cnt" id="cnt"></span></h2>
+    <button class="pill" type="button" id="copyall">Copy symbols for TradingView</button></div>
+  <p class="desc">Your four patterns plus the PARAS type, found across every scanned stock. <b>Confirmed</b> = the breakout or retest happened today (act on the next session's trigger). <b>Early</b> = price is pressing the line but has not broken it yet: watch list only. The lines are drawn on each chart.</p>
+  <div class="filters" id="ptabs"></div>
+  <div class="filters">
+    <button class="pill sm" type="button" data-st="all" aria-pressed="true">Confirmed and early</button>
+    <button class="pill sm" type="button" data-st="conf" aria-pressed="false">Confirmed today</button>
+    <button class="pill sm" type="button" data-st="early" aria-pressed="false">Early (cooking)</button>
+    <button class="pill sm" type="button" id="up200" aria-pressed="false">Above 200 EMA only</button>
+    <input type="search" id="q" placeholder="Find a stock or sector" aria-label="Find a stock or sector">
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="sec" id="guide" style="--acc:var(--c);--ic:'?'">
+  <div class="sh"><h2>How to read each pattern</h2></div>
+  <dl class="pg" id="pguide"></dl>
+</section>

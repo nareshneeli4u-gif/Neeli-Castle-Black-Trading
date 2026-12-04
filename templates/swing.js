@@ -115,4 +115,5 @@ $("c_copy").addEventListener("click", () => {
   copyText(`${C.sym ? C.sym.toUpperCase() + " · " : ""}${sl < e ? "BUY" : "SELL"} ${q} @ ₹${n2(e)}\nSL ₹${n2(sl)} (${(per / e * 100).toFixed(2)}%)\nAmount ${inr(q * e)} · Risk ${inr(q * per)}`, "Order copied");
 });
 paintChips(); calc();
+try { const z = JSON.parse(sessionStorage.getItem("msd-size") || "null"); if (z) { sessionStorage.removeItem("msd-size"); calcFill(z.sym, z.entry, z.stop); } } catch (e) {}
 if (location.hash === "#size") setTimeout(() => $("size").scrollIntoView({block: "start"}), 50);

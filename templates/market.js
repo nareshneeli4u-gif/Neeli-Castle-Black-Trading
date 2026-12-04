@@ -8,6 +8,7 @@ const sw = D.swing_counts || {};
 $("kpis").innerHTML = `
   <div class="kpi"><b>${D.today.p50 ?? "–"}%</b><span>stocks above their 50-day average</span></div>
   <div class="kpi"><b>${D.counts.stage2}</b><span>stocks in Stage 2 (rising)</span></div>
+  <div class="kpi"><b>★ ${D.ntop}</b><span>best breakout setups, hand-picked by the checklist</span><br><a href="top10.html">Open →</a></div>
   <div class="kpi"><b>${D.nswing}</b><span>swing setups for next session</span><br><a href="swing.html">Open →</a></div>
   <div class="kpi"><b>${D.ncook}</b><span>early setups cooking</span><br><a href="cooking.html">Open →</a></div>
   <div class="kpi"><b>${D.nipo}</b><span>recent IPOs, ${D.nipo_setups} in a setup</span><br><a href="ipos.html">Open →</a></div>`;
