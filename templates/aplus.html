@@ -1,0 +1,72 @@
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#answer">Today's answer</a><a href="#cycle">1 · Market</a><a href="#rotation">2 · Sectors</a><a href="#list">3 · A+ stocks</a><a href="#near">Near misses</a><a href="#rules">My rules</a><a href="journal.html">Journal →</a></nav>
+
+<section class="sec" id="answer" style="--acc:var(--y);--ic:'A+'">
+  <div class="sh"><h2>Today's answer</h2><span class="mono" style="font-size:13px;color:var(--mut)" id="asof2"></span></div>
+  <div class="flow" id="flow"></div>
+  <div class="big" id="big"></div>
+</section>
+
+<section class="sec" id="cycle" style="--acc:var(--g);--ic:'1'">
+  <div class="sh"><h2>Market first: where are we in the cycle?</h2></div>
+  <p class="desc">Markets move through four stages: <b>1 basing</b> → <b>2 rising</b> → <b>3 topping</b> → <b>4 falling</b>. Swing trading pays mainly in Stage 2. This reads the stage from all liquid NSE stocks together (an equal-weight market), not just the Nifty.</p>
+  <div class="kpis" id="ckpi"></div>
+  <div class="cyc" id="cyc" role="img" aria-label="Market stage for each day"></div>
+  <div class="hax"><span id="c0"></span><span id="cday">Point at the strip to see the stage on that day</span><span id="c1"></span></div>
+  <div class="leg"><span><i class="s1"></i>Stage 1 basing</span><span><i class="s2"></i>Stage 2 rising</span><span><i class="s3"></i>Stage 3 topping</span><span><i class="s4"></i>Stage 4 falling</span></div>
+  <div id="size"></div>
+</section>
+
+<section class="sec" id="rotation" style="--acc:var(--l);--ic:'2'">
+  <div class="sh"><h2>Sector rotation: where is the money moving?</h2></div>
+  <p class="desc">Money rotates from group to group. Each dot is a sector: <b>right</b> = beating the market, <b>up</b> = getting stronger. Sectors usually travel clockwise: <b>Improving → Leading → Weakening → Lagging</b>. Buy in Leading and Improving; avoid Weakening and Lagging. Only the focus sectors (★) are named and have a tail showing their path over the last 7 weeks; grey dots are the rest.</p>
+  <div class="rot" id="rot"></div>
+  <div class="mov" id="mov"></div>
+  <div class="scroll" style="margin-top:14px"><table id="rottab"></table></div>
+</section>
+
+<section class="sec" id="list" style="--acc:var(--y);--ic:'3'">
+  <div class="sh"><h2>A+ stocks for the next session <span class="cnt" id="cnt"></span></h2>
+    <button class="pill" type="button" id="copyall">Copy symbols for TradingView</button></div>
+  <p class="desc" id="intro"></p>
+  <div class="cards" id="cards"></div>
+  <div id="more"></div>
+</section>
+
+<section class="sec" id="near" style="--acc:var(--o);--ic:'✗'">
+  <div class="sh"><h2>Near misses: one reason against <span class="cnt" id="nearn"></span></h2></div>
+  <p class="desc">Good stocks that failed exactly one check. Not for trading today. Keep them on the watchlist: if the reason goes away, they can become A+.</p>
+  <div class="scroll"><table id="neartab"></table></div>
+  <h3 class="h3">Why the rest were rejected</h3>
+  <div class="rej" id="rej"></div>
+</section>
+
+<section class="sec" id="rules" style="--acc:var(--b);--ic:'§'">
+  <div class="sh"><h2>My rules</h2></div>
+  <ol class="lessons">
+    <li><b>Risk only 0.5–1% of total capital on a trade</b>, so a string of losses can't knock you out of the game. 1% in a strong market, 0.5% in a mixed one, nothing in a weak one.</li>
+    <li><b>Position size between 10% and 40% of capital.</b> If the stop is so wide that the size falls under 10%, skip the trade. Never put more than 40% in one stock.</li>
+    <li><b>Trade only A+ setups:</b> the stocks on this page with no reason against them.</li>
+    <li><b>Journal every trade and review the losses at the weekend.</b> <a href="journal.html">Open the journal →</a></li>
+    <li><b>Market first, then sector, then the leading stock in that sector.</b> Don't predict. Look for reasons <i>not</i> to take the trade before you look for reasons to take it.</li>
+  </ol>
+  <div class="acct" style="margin-top:16px">
+    <label>My total capital (₹)<input id="cap" type="number" min="10000" step="10000" inputmode="numeric"></label>
+    <label>Risk per trade (%)<select id="risk"><option value="0.5">0.5%</option><option value="0.75">0.75%</option><option value="1">1%</option></select></label>
+    <span class="ok" id="saved"></span>
+  </div>
+  <p class="fine">Saved on this phone or computer only. The quantities on the cards use these numbers, and the market can lower your risk automatically (to 0.5% in a mixed market, 0 in a weak one).</p>
+  <details class="help"><summary>Every check a stock must pass to be A+</summary><dl>
+    <dt>Stage 2</dt><dd>Price above rising 50, 150 and 200-day averages, at least 25% above its 52-week low and within 25% of its high.</dd>
+    <dt>A real setup</dt><dd>One of: a breakout today, ready at its pivot, a pullback to a rising EMA, or a confirmed pattern (channel, rectangle, retest, Launch-Rest-Release, launch and coil).</dd>
+    <dt>Focus sector</dt><dd>Its sector is one of the top 6 by strength that is in the Leading or Improving corner of the rotation chart.</dd>
+    <dt>RS 80+</dt><dd>It has beaten at least 80% of all stocks over the past year, weighted to the last 3 months.</dd>
+    <dt>Not extended</dt><dd>No more than 10% above the 21 EMA or 25% above the 50 EMA.</dd>
+    <dt>Stop fits the size rule</dt><dd>With your risk, the position must be at least 10% of capital, so the stop can be at most 10% away at 1% risk (5% at 0.5% risk). A stop under 1.5% is too tight.</dd>
+    <dt>No overhead supply</dt><dd>Setups below the high must be within 15% of the 52-week high.</dd>
+    <dt>Strong breakout</dt><dd>Breakout days need 1.5× normal volume and a close in the upper half of the day.</dd>
+    <dt>Tight base</dt><dd>The last 10 days swung less than 12%.</dd>
+    <dt>No big sellers</dt><dd>Fewer than 3 heavy-volume down days in the last month.</dd>
+    <dt>Not a chase</dt><dd>Not up more than 7% today and not more than 40% in a month.</dd>
+    <dt>Liquid and smooth</dt><dd>₹10 Cr or more traded a day, and a trend straightness of 0.60 or more.</dd>
+  </dl></details>
+</section>

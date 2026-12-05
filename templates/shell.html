@@ -193,6 +193,33 @@ details.help dt{font-weight:700}details.help dd{margin:0;color:var(--ink2)}
  .bnav span.ic{display:grid;place-items:center;width:40px;height:30px;border:1px solid transparent;border-radius:10px;font:700 16px var(--mono)}
 }
 
+/* A+ page */
+.h3{margin:18px 0 6px;font:800 18px var(--sans)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.flow .st{position:relative;border:1px solid var(--rule2);border-radius:12px;padding:8px 10px;background:var(--paper);display:flex;flex-direction:column;gap:2px}
+.flow .st b{font:700 12px var(--mono);text-transform:uppercase;color:var(--mut)}.flow .st span{font:800 16px/1.2 var(--sans)}.flow .st small{font-size:12.5px;color:var(--ink2)}
+.flow .st.last{background:var(--y);color:#18181b}.flow .st.last b,.flow .st.last small{color:#18181b}
+.cyc{display:flex;height:34px;border:1px solid var(--rule2);border-radius:8px;overflow:hidden;margin-top:14px;cursor:crosshair}.cyc i{flex:1;display:block}
+.s1{background:#cfd8ff}.s2{background:#7fcf9f}.s3{background:#f5d488}.s4{background:#ef9a8c}.s0{background:var(--rule)}
+.leg i.s1,.leg i.s2,.leg i.s3,.leg i.s4{width:13px;height:13px}
+.kpi.stg{grid-column:span 2}.kpi.stg b{font-size:clamp(22px,3vw,30px)}.kpi.stg.s2{background:#dff3e6;color:#18181b}.kpi.stg.s4{background:#fbe1dc;color:#18181b}.kpi.stg.s3{background:#fbf0d2;color:#18181b}.kpi.stg.s1{background:#e6ebff;color:#18181b}
+.kpi.stg span{color:inherit}
+.rot{margin-top:10px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);overflow:hidden}
+.mov{display:grid;gap:6px;margin-top:12px}.movr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.tag.q-leading{background:#b9e6c9;color:#18181b}.tag.q-improving{background:#cfd8ff;color:#18181b}.tag.q-weakening{background:#f5d488;color:#18181b}.tag.q-lagging{background:#f6c9c1;color:#18181b}
+.tag.k-out{background:#f6c9c1;color:#18181b}
+.rej{display:grid;gap:5px;max-width:720px}.rjr{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) 40px;align-items:center;gap:10px;font-size:14px}
+.rjr i{display:block;height:14px;background:var(--salmon);border:1px solid var(--rule2);border-radius:3px}.rjr b{font:700 14px var(--mono);text-align:right}
+.plan small.pv{display:block;font:600 11.5px var(--sans);opacity:.75}
+details.pass summary{cursor:pointer;font:700 13.5px var(--sans);color:var(--up)}
+/* journal */
+.jf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+.jf label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.jf .wide{grid-column:1/-1}.jf input,.jf select{width:100%}
+.jo,.jl{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--paper);display:grid;gap:8px}
+.jx{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.jx label{display:grid;gap:3px;font-size:12.5px;color:var(--mut)}
+.jx input,.jx select{height:38px;font-size:14px}.jx .xp{width:130px}
+.jlh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:760px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow .st.last{grid-column:1/-1}.kpi.stg{grid-column:1/-1}.jf{grid-template-columns:repeat(2,minmax(0,1fr))}.rjr{grid-template-columns:minmax(0,1fr) 90px 34px}}
 /* jump links */
 .jump{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;margin:14px 0 0;padding:8px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
 .jump>span{font:500 12px var(--mono);text-transform:uppercase;color:var(--mut);margin-right:4px}
@@ -253,7 +280,8 @@ dl.pg dt{font-weight:700}dl.pg dd{margin:0;color:var(--ink2)}
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <nav class="tabs" aria-label="Pages">
-      <a class="tab" href="index.html" data-p="market">Market</a>
+      <a class="tab" href="index.html" data-p="aplus">A+ Today</a>
+      <a class="tab" href="market.html" data-p="market">Market</a>
       <a class="tab" href="top10.html" data-p="top10">★ Top 10</a>
       <a class="tab" href="swing.html" data-p="swing">Swing setups</a>
       <a class="tab" href="patterns.html" data-p="patterns">Patterns</a>
@@ -262,6 +290,7 @@ dl.pg dt{font-weight:700}dl.pg dd{margin:0;color:var(--ink2)}
       <a class="tab" href="cooking.html" data-p="cooking">Cooking</a>
       <a class="tab" href="ipos.html" data-p="ipos">New IPOs</a>
       <a class="tab" href="swing.html#size" data-p="size">Position size</a>
+      <a class="tab" href="journal.html" data-p="journal">Journal</a>
       <a class="tab" href="backtest.html" data-p="backtest">Backtest</a>
     </nav>
     <button type="button" class="tog" id="theme">☾ Dark</button>
@@ -274,7 +303,9 @@ dl.pg dt{font-weight:700}dl.pg dd{margin:0;color:var(--ink2)}
 </footer>
 </div>
 <nav class="bnav" aria-label="Pages">
-  <a href="index.html" data-p="market"><span class="ic">▦</span><span>Market</span></a>
+  <a href="index.html" data-p="aplus"><span class="ic">A+</span><span>A+ Today</span></a>
+  <a href="journal.html" data-p="journal"><span class="ic">✎</span><span>Journal</span></a>
+  <a href="market.html" data-p="market"><span class="ic">▦</span><span>Market</span></a>
   <a href="top10.html" data-p="top10"><span class="ic">★</span><span>Top 10</span></a>
   <a href="swing.html" data-p="swing"><span class="ic">↗</span><span>Swing</span></a>
   <a href="patterns.html" data-p="patterns"><span class="ic">◇</span><span>Patterns</span></a>

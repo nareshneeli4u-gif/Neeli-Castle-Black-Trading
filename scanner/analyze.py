@@ -16,6 +16,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from . import aplus as AX
 from . import longterm as LT
 from . import patterns as PT
 from . import settings as S
@@ -473,8 +474,19 @@ def analyze(bhav, idx, uni):
     st2 = M[M["stage2"]].sort_values(["rs", "score"], ascending=False).head(S.MAX_STAGE2_TABLE)
     stage2_rows = [row_out(r, names) for r in st2.itertuples()]
 
+    # ---------- A+ list: market cycle, sector rotation, reasons not to trade
+    try:
+        AP = AX.build({"c": c, "h": h, "l": l, "v": v, "e21": e21, "e50": e50, "v50": v50, "M": M, "syms": syms, "sector": sector,
+                   "names": names, "T": T, "dates": dates, "reads": reads, "P_full": P_full, "idx": idx, "sector_stats": sector_stats,
+                   "secs": secs, "cands": cands, "swing_all": swing, "pats": pats})
+    except Exception as e:      # a problem here must never stop the rest of the site from updating
+        import traceback
+        traceback.print_exc()
+        AP = {"cycle": {"mode": "half", "stage": 1, "stage_txt": "unknown", "stage_say": f"Could not work out the cycle today ({type(e).__name__}).", "hist": {"d": [], "s": [], "p200": []}},
+              "rotation": [], "focus": [], "rot_in": [], "rot_out": [], "aplus": [], "more": [], "near": [], "n_cands": 0, "n_checked": 0, "reasons": [], "rules": {}, "weeks": []}
+
     # ---------- charts for listed stocks
-    want = [d["sym"] for d in pats] + [s["sym"] for s in top10] + [s["sym"] for s in out_sw] + [s["sym"] for s in cook] + [r["sym"] for r in stage2_rows[:40]] + [d["sym"] for d in ipos]
+    want = [d["sym"] for d in AP["aplus"] + AP["more"] + AP["near"]] + [d["sym"] for d in pats] + [s["sym"] for s in top10] + [s["sym"] for s in out_sw] + [s["sym"] for s in cook] + [r["sym"] for r in stage2_rows[:40]] + [d["sym"] for d in ipos]
     ipo_pv = {d["sym"]: d["hi_since"] for d in ipos}
     nb = S.CHART_BARS
     charts = {}
@@ -548,7 +560,7 @@ def analyze(bhav, idx, uni):
     verdict = {"now": VERD.get(read, "half"), "last": [VERD.get(x) if x else None for x in reads[-10:]]}
 
     return {
-        "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
+        "ap": AP, "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
         "charts_m": LONG["charts_m"], "weeks": LONG["weeks"], "months": LONG["months"], "top10": top10, "top10_pool": len(cands), "patterns": pats,
         "asof": last.strftime("%Y-%m-%d"), "asof_txt": last.strftime("%d %b %Y"), "n": len(syms), "adv": adv, "dec": dec,
         "read": read, "reads": READS, "lede": lede, "today": today, "yday": yday, "strip": strip,

@@ -1,0 +1,185 @@
+const AP = D.ap || {};
+const CY = AP.cycle || {};
+const QN = {leading: "Leading", improving: "Improving", weakening: "Weakening", lagging: "Lagging"};
+const MODE = {full: ["▲ Trade full size", "full"], half: ["◆ Trade half size", "half"], cash: ["■ No new trades", "cash"]};
+
+// ---------- account settings (shared with the rest of the site)
+const capEl = $("cap"), riskEl = $("risk");
+capEl.value = ACC.cap;
+riskEl.value = [0.5, 0.75, 1].includes(+ACC.risk) ? String(+ACC.risk) : (ACC.risk > 0.75 ? "1" : "0.5");
+ACC.risk = +riskEl.value;
+function saveAcc() {
+  ACC.cap = Math.max(10000, +capEl.value || 0); ACC.risk = +riskEl.value;
+  store("msd-acct", JSON.stringify({cap: ACC.cap, risk: ACC.risk}));
+  $("saved").textContent = "Saved ✓"; setTimeout(() => $("saved").textContent = "", 1500);
+  drawCards();
+}
+capEl.addEventListener("change", saveAcc); riskEl.addEventListener("change", saveAcc);
+
+// risk actually used today: your setting, lowered by the market
+const effRisk = () => CY.mode === "cash" ? 0 : CY.mode === "half" ? Math.min(ACC.risk, 0.5) : ACC.risk;
+function sizeOf(a) {
+  const r = effRisk(), cap = ACC.cap, per = a.entry - a.stop;
+  if (!(per > 0)) return null;
+  const rr = r || 0.5;                      // in cash mode show what it would be at 0.5%
+  let q = Math.floor(cap * rr / 100 / per), note = "";
+  if (q * a.entry > cap * 0.4) { q = Math.floor(cap * 0.4 / a.entry); note = "capped at 40% of capital"; }
+  const pos = q * a.entry / cap * 100;
+  if (pos < 10) note = `At ${rr}% risk this is under 10% of capital. Skip it, or use 1% risk if the market allows`;
+  return {q, pos, rupees: q * per, note, watch: !r};
+}
+
+// ---------- 0. today's answer
+$("asof2").textContent = "For the session after " + (D.asof_txt || "");
+const nA = (AP.aplus || []).length;
+const sIcon = {1: "1", 2: "2", 3: "3", 4: "4"};
+$("flow").innerHTML = [
+  ["1 · Market", `${CY.stage_txt || "–"}`, `${CY.p50 ?? "–"}% of stocks above 50-day avg`],
+  ["2 · Sectors", `${(AP.focus || []).length} focus sectors`, (AP.focus || []).slice(0, 3).join(", ")],
+  ["3 · Stocks", `${AP.n_checked || 0} Stage 2 setups checked`, "breakouts, pivots, pullbacks, patterns"],
+  ["4 · Reasons not to", `${(AP.n_checked || 0) - nA - (AP.more || []).length} rejected`, "extended, weak sector, wide stop…"],
+  ["A+", `${nA + (AP.more || []).length} passed`, nA ? `best ${nA} below` : "none today"],
+].map((s, i) => `<div class="st${i === 4 ? " last" : ""}"><b>${s[0]}</b><span>${esc(s[1])}</span><small>${esc(s[2])}</small></div>`).join("");
+const say = CY.mode === "cash"
+  ? "The market is weak. Don't open new trades. Protect capital, manage open positions with their stops, and use the list below only as a watchlist."
+  : CY.mode === "half"
+  ? `The market is mixed. Risk at most 0.5% of capital per trade, take only the best one or two A+ setups, and book partial profits sooner.`
+  : `The market is healthy. Risk up to ${ACC.risk}% of capital per trade on A+ setups and let winners run.`;
+$("big").innerHTML = `<div class="vd">${["cash", "half", "full"].map(k => `<div class="${k}${k === CY.mode ? " on" : ""}">${MODE[k][0]}</div>`).join("")}</div>
+  <p class="lede" style="margin-top:12px">${esc(say)}</p>`;
+
+// ---------- 1. market cycle
+const tr = {improving: "improving ↑", worsening: "worsening ↓", steady: "steady →"}[CY.breadth_trend] || "";
+$("ckpi").innerHTML = `
+  <div class="kpi stg s${CY.stage}"><b>${esc(CY.stage_txt || "–")}</b><span>for ${CY.days || 0} trading days. ${esc(CY.stage_say || "")}</span></div>
+  <div class="kpi"><b>${CY.nifty_txt ? esc(CY.nifty_txt.split(" · ")[1]) : "–"}</b><span>Nifty 50 on its own${CY.nifty_txt ? " (" + esc(CY.nifty_txt.split(" · ")[0]) + ")" : ""}</span></div>
+  <div class="kpi"><b>${CY.p50 ?? "–"}%</b><span>stocks above their 50-day average (a month ago ${CY.p50_ago ?? "–"}%): breadth ${tr}</span></div>
+  <div class="kpi"><b>${CY.p200 ?? "–"}%</b><span>stocks above their 200-day average (long-term health)</span></div>
+  <div class="kpi"><b class="${cls(CY.ew_r63)}">${pct(CY.ew_r63)}</b><span>average stock over 3 months (1 month ${pct(CY.ew_r21)})</span></div>`;
+const CH_ = CY.hist || {d: [], s: []};
+$("cyc").innerHTML = CH_.s.map((s, i) => `<i class="s${s || 0}" data-i="${i}"></i>`).join("");
+$("c0").textContent = CH_.d[0] || ""; $("c1").textContent = (CH_.d[CH_.d.length - 1] || "") + " (latest)";
+const SN = {1: "Stage 1 basing", 2: "Stage 2 rising", 3: "Stage 3 topping", 4: "Stage 4 falling", 0: "not enough data"};
+$("cyc").addEventListener("mousemove", e => { const t = e.target.closest("i[data-i]"); if (t) { const i = +t.dataset.i; $("cday").textContent = `${CH_.d[i]}: ${SN[CH_.s[i] || 0]}, ${CH_.p200[i] ?? "–"}% above 200-day`; } });
+$("cyc").addEventListener("click", e => $("cyc").dispatchEvent(new MouseEvent("mousemove", {bubbles: true, clientX: e.clientX})));
+if ((CY.size || []).length) {
+  $("size").innerHTML = `<h3 class="h3">Which size of company is leading?</h3><p class="desc" style="margin-top:0">In each cycle a different part of the market leads. Favour stocks from the group on top.</p>
+  <div class="scroll"><table><thead><tr><th>Group</th><th class="r">1 month</th><th class="r">3 months</th></tr></thead><tbody>${
+    CY.size.map((s, i) => `<tr><td class="nm">${i === 0 ? "★ " : ""}${esc(s.name)}</td><td class="r ${cls(s.r21)}">${pct(s.r21)}</td><td class="r ${cls(s.r63)}">${pct(s.r63)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+// ---------- 2. rotation chart
+function drawRot() {
+  const el = $("rot"), W = el.clientWidth || 600, H = W < 520 ? Math.round(W * 1.15) : Math.min(460, Math.max(320, W * 0.62)), P = 30;
+  const R = AP.rotation || [];
+  const xs = R.flatMap(d => d.trail.map(t => t[0])).filter(x => x != null), ys = R.flatMap(d => d.trail.map(t => t[1])).filter(x => x != null);
+  const span = (a, c) => Math.max(Math.abs(Math.max(...a, c) - c), Math.abs(Math.min(...a, c) - c), 1) * 1.12;
+  const sx = span(xs, 100), sy = span(ys, 100);
+  const X = v => P + (v - 100 + sx) / (2 * sx) * (W - 2 * P), Y = v => H - P - (v - 100 + sy) / (2 * sy) * (H - 2 * P);
+  const cx = X(100), cy = Y(100), ink = css("--ink"), mut = css("--mut");
+  let s = `<rect x="${cx}" y="${P}" width="${W - P - cx}" height="${cy - P}" fill="#b9e6c9" opacity=".35"/>
+    <rect x="${P}" y="${P}" width="${cx - P}" height="${cy - P}" fill="#cfd8ff" opacity=".35"/>
+    <rect x="${P}" y="${cy}" width="${cx - P}" height="${H - P - cy}" fill="#f6c9c1" opacity=".35"/>
+    <rect x="${cx}" y="${cy}" width="${W - P - cx}" height="${H - P - cy}" fill="#f5d488" opacity=".35"/>
+    <line x1="${P}" x2="${W - P}" y1="${cy}" y2="${cy}" stroke="${mut}"/><line x1="${cx}" x2="${cx}" y1="${P}" y2="${H - P}" stroke="${mut}"/>`;
+  const lab = (x, y, t, a) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" font-weight="700" font-family="JetBrains Mono,monospace" fill="${ink}" opacity=".7">${t}</text>`;
+  s += lab(W - P - 4, P + 14, "LEADING", "end") + lab(P + 4, P + 14, "IMPROVING", "start") + lab(P + 4, H - P - 6, "LAGGING", "start") + lab(W - P - 4, H - P - 6, "WEAKENING", "end");
+  s += `<text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${mut}">← weaker than market · stronger than market →</text>`;
+  R.filter(d => !d.focus).forEach(d => {          // other sectors: a faint dot only
+    const t = d.trail[d.trail.length - 1]; if (!t || t[0] == null || t[1] == null) return;
+    s += `<circle cx="${X(t[0])}" cy="${Y(t[1])}" r="4" fill="${mut}" opacity=".45"><title>${esc(d.name)}: ${QN[d.q]}, rank #${d.rank}</title></circle>`;
+  });
+  R.filter(d => d.focus).forEach(d => {           // focus sectors: tail, dot and name
+    const pts = d.trail.filter(t => t[0] != null && t[1] != null); if (!pts.length) return;
+    const col = {leading: "#1f8a5b", improving: "#3b5bd6", weakening: "#b07c00", lagging: "#c0392b"}[d.q];
+    s += `<polyline points="${pts.map(t => X(t[0]) + "," + Y(t[1])).join(" ")}" fill="none" stroke="${col}" stroke-width="2" opacity=".75"/>`;
+    pts.slice(0, -1).forEach(t => { s += `<circle cx="${X(t[0])}" cy="${Y(t[1])}" r="2" fill="${col}" opacity=".6"/>`; });
+    const L = pts[pts.length - 1], lx = X(L[0]), right = lx > W - 170;
+    s += `<circle cx="${lx}" cy="${Y(L[1])}" r="7" fill="${col}" stroke="${ink}" stroke-width="1.2"><title>${esc(d.name)}: ${QN[d.q]}, rank #${d.rank}</title></circle>`;
+    s += `<text x="${lx + (right ? -11 : 11)}" y="${Y(L[1]) + 4}" text-anchor="${right ? "end" : "start"}" font-size="12" font-weight="700" fill="${ink}" paint-order="stroke" stroke="${css("--paper")}" stroke-width="3">${esc(d.name.length > 24 ? d.name.slice(0, 23) + "…" : d.name)}</text>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Sector rotation chart">${s}</svg>`;
+}
+drawRot();
+window.addEventListener("resize", () => { clearTimeout(window._rt); window._rt = setTimeout(drawRot, 200); });
+$("mov").innerHTML = `<div class="movr"><b>Money coming in:</b> ${(AP.rot_in || []).length ? AP.rot_in.map(s => `<span class="tag k-ready">${esc(s)}</span>`).join(" ") : '<span class="empty">no big moves up in the last 4 weeks</span>'}</div>
+  <div class="movr"><b>Money going out:</b> ${(AP.rot_out || []).length ? AP.rot_out.map(s => `<span class="tag k-out">${esc(s)}</span>`).join(" ") : '<span class="empty">no leader has dropped out</span>'}</div>`;
+const spark = rk => { const v = rk.filter(x => x != null); if (v.length < 2) return ""; const mx = Math.max(...v, 10), w = 84, h = 22;
+  const pts = rk.map((r, i) => r == null ? null : `${i / (rk.length - 1) * w},${(r - 1) / (mx - 1 || 1) * (h - 4) + 2}`).filter(Boolean).join(" ");
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="rank over 12 weeks"><polyline points="${pts}" fill="none" stroke="${css("--teal")}" stroke-width="1.8"/></svg>`; };
+table($("rottab"), [
+  {k: "rank", t: "#", r: 1},
+  {k: "name", t: "Sector", f: r => `${r.focus ? "★ " : ""}<a class="secl" href="swing.html" data-sector="${esc(r.name)}">${esc(r.name)}</a>`, cl: () => "nm"},
+  {k: "q", t: "Phase", f: r => `<span class="tag q-${r.q}">${QN[r.q]}</span>`},
+  {k: "r4", t: "Rank 4 wks ago", r: 1, f: r => r.r4 ? `${r.r4} <span class="mv ${r.r4 > r.rank ? "up" : r.r4 < r.rank ? "dn" : ""}">${r.r4 > r.rank ? "▲" + (r.r4 - r.rank) : r.r4 < r.rank ? "▼" + (r.rank - r.r4) : ""}</span>` : "–"},
+  {k: "ranks", t: "12-week rank (up = better)", f: r => spark(r.ranks)},
+  {k: "r21", t: "1M", r: 1, f: r => `<span class="${cls(r.r21)}">${pct(r.r21)}</span>`},
+  {k: "r63", t: "3M", r: 1, f: r => `<span class="${cls(r.r63)}">${pct(r.r63)}</span>`},
+  {k: "st2", t: "% Stage 2", r: 1, f: r => (r.st2 ?? "–") + "%"},
+  {k: "n", t: "Stocks", r: 1},
+], (AP.rotation || []).map(r => ({...r, rank: r.rank})), "rank");
+// sort ascending by rank first time
+$("rottab").querySelector('th[data-k="rank"]').click();
+
+// ---------- 3. A+ cards
+const PASS = ["Stage 2", "Real setup", "Focus sector", "RS 80+", "Not extended", "Stop fits size rule", "No overhead supply", "Tight base", "No big sellers", "Not a chase", "Liquid & smooth"];
+function card(a, i, extra) {
+  const z = sizeOf(a);
+  return `<article class="card">
+    <div class="ch"><div style="display:flex;gap:12px;align-items:flex-start">
+      <span class="rk" style="flex:none;${i === 0 && !extra ? "background:var(--y);color:#18181b" : ""}">${i + 1}</span>
+      <div><h3><a href="${tvUrl(a.sym)}" target="_blank" rel="noopener">${esc(a.sym)}</a> ${rsb(a.rs)}</h3>
+      <div class="sub">${esc(a.name || "")}${a.name ? " · " : ""}${esc(a.sector)}${a.srank ? ` (#${a.srank}, ${QN[a.squad]})` : ""}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="tag ${a.kind === "breakout" || a.kind === "pattern" ? "k-breakout" : a.kind === "ready" ? "k-ready" : "k-pullback"}">${esc(a.label)}</span><span class="tag st2">A+ · 0 reasons against</span></div></div></div>
+      <div class="score" title="Quality out of 100">${a.q}<small>quality</small></div></div>
+    <p class="why">${esc(a.why || "")}</p>
+    <div class="fig" data-sym="${esc(a.sym)}" data-entry="${a.entry}" data-stop="${a.stop}" data-lines='${JSON.stringify(a.lines || [])}'></div>${chartLegend}
+    <div class="plan">
+      <div><span>Buy above</span><b>₹${n2(a.entry)}</b></div><div><span>Stop loss</span><b>₹${n2(a.stop)}</b></div><div><span>Stop distance</span><b>${a.stop_pct}%</b></div>
+      <div><span>Quantity</span><b>${z ? z.q.toLocaleString("en-IN") : "–"}</b></div><div><span>Position</span><b>${z ? z.pos.toFixed(0) + "% of capital" : "–"}</b>${z ? `<small class="pv">${inr(z.q * a.entry)}</small>` : ""}</div><div><span>Money at risk</span><b>${z ? inr(z.rupees) : "–"}</b></div>
+      <div><span>Target 2R</span><b>₹${n2(a.t2)}</b></div><div><span>Target 3R</span><b>₹${n2(a.t3)}</b></div><div><span>Ext. from 21 EMA</span><b>${pct(a.ext21)}</b></div>
+    </div>
+    ${z && z.watch ? `<span class="warn">Weak market: watch only. Quantity shown at 0.5% risk.</span>` : z && z.note ? `<span class="warn">${esc(z.note)}</span>` : ""}
+    <details class="pass"><summary>Passed all ${PASS.length} checks · your last 3 checks</summary>
+      <p class="fine" style="margin:6px 0">${PASS.map(p => "✓ " + p).join(" · ")}</p>
+      <ul class="notes"><li>No quarterly results in the next few days? (check the stock's page on NSE or TradingView)</li>
+      <li>Next morning: skip it if it opens more than 2–3% above the buy price. Never chase.</li>
+      <li>Buy only if price actually trades above ₹${n2(a.entry)}. No trigger, no trade.</li></ul></details>
+    <div class="acts" style="margin:0"><a class="pill sm" href="${tvUrl(a.sym)}" target="_blank" rel="noopener">Open chart</a><a class="pill sm" href="journal.html#new" data-j="${extra ? "m" : "a"}${i}">Add to journal</a><button class="pill sm" type="button" data-plan="${extra ? "m" : "a"}${i}">Copy plan</button></div>
+  </article>`;
+}
+function drawCards() {
+  const A = AP.aplus || [], Mo = AP.more || [];
+  $("cnt").textContent = A.length;
+  $("intro").textContent = A.length
+    ? `Stage 2 leaders in the focus sectors that passed every check, best first. ${CY.mode === "cash" ? "The market is weak, so treat them as a watchlist only." : "Take only what triggers next session; one or two good trades beat ten average ones."}`
+    : "No stock passed every check today. That is an answer too: no A+ setup means no trade. Cash is a position.";
+  $("cards").innerHTML = A.map((a, i) => card(a, i, false)).join("");
+  $("more").innerHTML = Mo.length ? `<details class="help"><summary>${Mo.length} more also passed (lower quality)</summary><div class="cards">${Mo.map((a, i) => card(a, i + A.length, true)).join("")}</div></details>` : "";
+  watchCharts($("list"));
+}
+drawCards();
+$("more").addEventListener("toggle", () => watchCharts($("more")), true);
+const pick = k => (k[0] === "m" ? AP.more : AP.aplus)[+k.slice(1)];
+$("list").addEventListener("click", e => {
+  const j = e.target.closest("[data-j]");
+  if (j) { const a = pick(j.dataset.j), z = sizeOf(a); try { sessionStorage.setItem("msd-j", JSON.stringify({sym: a.sym, setup: a.label, entry: a.entry, stop: a.stop, qty: z ? z.q : "", mode: CY.mode, sector: a.sector})); } catch (x) {} return; }
+  const b = e.target.closest("[data-plan]"); if (!b) return;
+  const a = pick(b.dataset.plan), z = sizeOf(a);
+  copyText(`${a.sym} · ${a.label} · A+\nBUY above ₹${n2(a.entry)}${z ? " · Qty " + z.q + " (" + z.pos.toFixed(0) + "% of capital)" : ""}\nSL ₹${n2(a.stop)} (${a.stop_pct}%) · risk ${z ? inr(z.rupees) : "–"}\nTargets 2R ₹${n2(a.t2)} · 3R ₹${n2(a.t3)}`, "Plan copied");
+});
+$("copyall").addEventListener("click", () => copyText((AP.aplus || []).map(s => "NSE:" + s.sym).join(","), "Symbols copied. Paste into a TradingView watchlist."));
+
+// ---------- near misses + reasons
+const NR = AP.near || [];
+$("nearn").textContent = NR.length;
+table($("neartab"), [
+  {k: "sym", t: "Stock", f: r => `<a href="${tvUrl(r.sym)}" target="_blank" rel="noopener">${esc(r.sym)}</a>`, cl: () => "nm"},
+  {k: "label", t: "Setup", f: r => esc(r.label)},
+  {k: "sector", t: "Sector", f: r => esc(r.sector)},
+  {k: "rs", t: "RS", r: 1},
+  {k: "why", t: "The reason against", f: r => `<span class="dn">✗ ${esc(r.flags[0][1])}</span>`},
+], NR, "q");
+const RS_ = AP.reasons || [], mx = Math.max(1, ...RS_.map(r => r[1]));
+$("rej").innerHTML = RS_.length ? RS_.map(r => `<div class="rjr"><span>${esc(r[0])}</span><i style="width:${r[1] / mx * 100}%"></i><b>${r[1]}</b></div>`).join("")
+  : '<p class="empty">Nothing was rejected.</p>';

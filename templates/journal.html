@@ -1,0 +1,47 @@
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#new">Add a trade</a><a href="#open">Open trades</a><a href="#review">Weekend review</a><a href="#stats">My numbers</a><a href="#all">All trades</a><a href="index.html">A+ list →</a></nav>
+
+<section class="sec" id="new" style="--acc:var(--y);--ic:'+'">
+  <div class="sh"><h2>Add a trade</h2></div>
+  <p class="desc">Write down every trade on the day you take it, including why. Tap "Add to journal" on an A+ card and this form fills itself.</p>
+  <form id="f" class="jf" autocomplete="off">
+    <label>Date<input name="date" type="date" required></label>
+    <label>Stock<input name="sym" required placeholder="e.g. PARAS" style="text-transform:uppercase"></label>
+    <label>Setup<select name="setup"><option>Breakout today</option><option>Ready at pivot</option><option>Pullback to EMA</option><option>Falling channel breakout</option><option>Rectangle breakout</option><option>Breakout + retest</option><option>Retest at 50 EMA</option><option>Launch · Rest · Release</option><option>Launch and coil</option><option>Other</option></select></label>
+    <label>Was it on the A+ list?<select name="aplus"><option value="yes">Yes, A+</option><option value="no">No (rule break)</option></select></label>
+    <label>Market that day<select name="mode"><option value="full">Full size</option><option value="half">Half size</option><option value="cash">No new trades</option></select></label>
+    <label>Buy price (₹)<input name="entry" type="number" step="any" min="0" required></label>
+    <label>Stop loss (₹)<input name="stop" type="number" step="any" min="0" required></label>
+    <label>Quantity<input name="qty" type="number" step="1" min="1" required></label>
+    <label class="wide">Why I took it<input name="why" placeholder="e.g. tight base at pivot, sector #1, volume 2x"></label>
+    <input name="id" type="hidden"><input name="sector" type="hidden">
+    <div class="acts wide"><button class="pill" type="submit" style="background:var(--y);color:#18181b">Save trade</button><span class="ok" id="fmsg"></span></div>
+  </form>
+  <p class="fine" id="riskline"></p>
+</section>
+
+<section class="sec" id="open" style="--acc:var(--g);--ic:'◷'">
+  <div class="sh"><h2>Open trades <span class="cnt" id="openn"></span></h2></div>
+  <div id="opens"></div>
+</section>
+
+<section class="sec" id="review" style="--acc:var(--pk);--ic:'✎'">
+  <div class="sh"><h2>Weekend review</h2>
+    <div class="tabs" id="rng"><button class="pill sm" data-d="7" aria-pressed="true">Last 7 days</button><button class="pill sm" data-d="30">30 days</button><button class="pill sm" data-d="3650">All</button></div></div>
+  <p class="desc">Go through every loss. Was it a <b>good loss</b> (you followed every rule and the market just didn't cooperate) or a <b>mistake</b>? Good losses are the cost of doing business. Mistakes are what you fix.</p>
+  <div class="kpis" id="rk"></div>
+  <div id="losses"></div>
+</section>
+
+<section class="sec" id="stats" style="--acc:var(--c);--ic:'Σ'">
+  <div class="sh"><h2>My numbers</h2></div>
+  <p class="desc">R = profit or loss measured in units of your planned risk. +2R means you made twice what you risked; −1R means the stop was hit as planned. You make money over time when the average R per trade (expectancy) is above zero.</p>
+  <div class="kpis" id="sk"></div>
+  <div class="scroll" style="margin-top:14px"><table id="bysetup"></table></div>
+</section>
+
+<section class="sec" id="all" style="--acc:var(--o);--ic:'≡'">
+  <div class="sh"><h2>All trades <span class="cnt" id="alln"></span></h2>
+    <div class="acts" style="margin:0"><button class="pill sm" type="button" id="exp">Download backup (CSV)</button><label class="pill sm" style="cursor:pointer">Restore backup<input type="file" id="imp" accept=".csv" hidden></label></div></div>
+  <p class="fine">Your journal is saved in this browser only. Download a backup every weekend. To move it to your phone, download here and restore it there.</p>
+  <div class="scroll"><table id="tt"></table></div>
+</section>

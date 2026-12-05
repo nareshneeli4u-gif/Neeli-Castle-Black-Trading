@@ -4,11 +4,18 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(os.path.dirname(HERE), "templates")
-PAGES = {"index.html": "market", "top10.html": "top10", "patterns.html": "patterns", "positional.html": "positional", "invest.html": "invest", "swing.html": "swing", "cooking.html": "cooking", "ipos.html": "ipos"}
+PAGES = {"index.html": "aplus", "market.html": "market", "journal.html": "journal", "top10.html": "top10", "patterns.html": "patterns", "positional.html": "positional", "invest.html": "invest", "swing.html": "swing", "cooking.html": "cooking", "ipos.html": "ipos"}
 
 
 def _data_for(page, D):
     keep = {"asof", "asof_txt", "n", "note", "built", "built_txt", "read", "reads", "top_secs", "counts", "swing_counts", "verdict"}
+    if page == "journal":
+        return {k: D[k] for k in keep}
+    if page == "aplus":
+        d = {k: D[k] for k in keep | {"ap", "chart_dates"}}
+        want = {s["sym"] for s in D["ap"]["aplus"] + D["ap"]["more"] + D["ap"]["near"]}
+        d["charts"] = {k: v for k, v in D["charts"].items() if k in want}
+        return d
     if page == "market":
         keep |= {"lede", "today", "yday", "strip", "hist", "lead", "sectors", "indices", "adv", "dec"}
         d = {k: D[k] for k in keep}
@@ -61,13 +68,23 @@ def write_all(D, out):
             f.write(html)
 
 
+def _num(x):
+    try:
+        import numpy as np
+        if isinstance(x, np.generic):
+            return x.item()
+    except Exception:
+        pass
+    return str(x)
+
+
 def write_page(fname, page, data, out):
     """Write one page from data prepared elsewhere (used by the backtest)."""
     shell = open(os.path.join(TPL, "shell.html"), encoding="utf-8").read()
     common_js = open(os.path.join(TPL, "common.js"), encoding="utf-8").read()
     body = open(os.path.join(TPL, page + ".html"), encoding="utf-8").read()
     js = open(os.path.join(TPL, page + ".js"), encoding="utf-8").read()
-    blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False, default=str).replace("</", "<\\/")
+    blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False, default=_num).replace("</", "<\\/")
     html = (shell.replace("{{PAGE}}", page).replace("{{BODY}}", body).replace("{{DATA}}", blob)
             .replace("{{COMMON_JS}}", common_js).replace("{{PAGE_JS}}", js))
     with open(os.path.join(out, fname), "w", encoding="utf-8") as f:

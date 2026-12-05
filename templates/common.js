@@ -41,7 +41,7 @@ async function copyText(t, okMsg) {
 }
 
 // account settings for quantity
-const ACC = (() => { try { return Object.assign({cap: 500000, risk: 0.5}, JSON.parse(store("msd-acct") || "{}")); } catch (e) { return {cap: 500000, risk: 0.5}; } })();
+const ACC = (() => { try { return Object.assign({cap: 500000, risk: 1}, JSON.parse(store("msd-acct") || "{}")); } catch (e) { return {cap: 500000, risk: 1}; } })();
 function qtyFor(p) {
   if (!p || !(p.entry > p.stop)) return null;
   const per = p.entry - p.stop;

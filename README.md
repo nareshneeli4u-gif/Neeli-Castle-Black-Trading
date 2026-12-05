@@ -2,7 +2,9 @@
 
 Your own stock dashboard. Every trading evening it downloads NSE's closing data, works out the strongest sectors and the best swing setups for the next day, and updates three web pages:
 
-- **Market** (index.html): market mood, leading sectors, highs vs lows, all sectors ranked
+- **A+ Today** (index.html, the main page): market cycle → sector rotation → Stage 2 leaders in focus sectors → reasons not to trade → the A+ list with position sizes (0.5–1% risk, 10–40% position)
+- **Journal** (journal.html): log trades, weekend review of losses, your numbers in R (saved in your browser; download a backup weekly)
+- **Market** (market.html): market mood, leading sectors, highs vs lows, all sectors ranked
 - **Swing setups** (swing.html): Breakouts, Near-pivot setups and Pullbacks, each with entry, stop, quantity and targets, plus the full Stage 2 list
 - **Cooking** (cooking.html): early signs (base tightening, change of character, RS line leading, pocket pivots, volume dry-up, coiling) to put on a watchlist
 
@@ -23,6 +25,11 @@ Your own stock dashboard. Every trading evening it downloads NSE's closing data,
    The first run downloads about 15 months of history and takes about 10 minutes. After that it runs by itself every weekday evening.
 
 Until the first run finishes, the pages show sample data with a red "SAMPLE DATA" note.
+
+## Daily email (optional)
+
+Every trading evening between about 7:30 and 8 PM you get one email with everything: the verdict, market mood, all swing setups with entry and stop, leading and all sectors, early setups, new IPOs and the Stage 2 leaders, with the full lists attached as CSV files.
+To switch it on, add three secrets under **Settings → Secrets and variables → Actions**: `MAIL_USER` (your Gmail), `MAIL_PASS` (a Gmail App Password from myaccount.google.com/apppasswords) and `MAIL_TO` (where to send it).
 
 ## Changing the filters
 

@@ -51,6 +51,17 @@ def log(*a):
 
 # ------------------------------------------------------------------ data
 
+def _py(x):
+    """numpy numbers -> plain Python numbers, for writing JSON."""
+    if isinstance(x, (np.integer,)):
+        return int(x)
+    if isinstance(x, (np.floating,)):
+        return float(x)
+    if isinstance(x, np.ndarray):
+        return x.tolist()
+    return str(x)
+
+
 def parse_old_cm(raw):
     """cmDDMONYYYYbhav.csv.zip (the format NSE used until July 2024)."""
     z = zipfile.ZipFile(io.BytesIO(raw))
@@ -133,6 +144,15 @@ def load_all(dirs, start):
             df["date"] = pd.Timestamp(f[:8])
             parts.append(df)
     b = pd.concat(parts, ignore_index=True)
+    # drop "stale" days: a file that repeats the previous day's prices (NSE sometimes serves one on holidays)
+    cp = b[b["series"] == "EQ"].pivot_table(index="date", columns="symbol", values="close", aggfunc="last").sort_index()
+    same = (cp == cp.shift(1)).sum(axis=1) / cp.notna().sum(axis=1).clip(lower=1)
+    stale = list(same[same > 0.9].index)
+    if stale:
+        log(f"dropping {len(stale)} days that repeat the previous day's prices, e.g. {[d.strftime('%Y-%m-%d') for d in stale[:5]]}")
+        b = b[~b["date"].isin(stale)]
+    yc = b.drop_duplicates("date")["date"].dt.year.value_counts().sort_index()
+    log("trading days per year:", ", ".join(f"{y}: {n}" for y, n in yc.items()))
     est = b["vol"] * b["close"] / 1e7          # older slim files have no traded value: estimate it
     b["val_cr"] = b["val_cr"].fillna(est) if "val_cr" in b else est
     return b
@@ -408,7 +428,7 @@ def run(data_dirs, uni, start, capital, out, note=""):
             units = capital / (bo * (1 + BUY_COST))
             bcurve = bc * units
             years = (bcurve.index[-1] - bcurve.index[0]).days / 365.25
-            bench = {"final": round(float(bcurve.iloc[-1])), "cagr": round(((bcurve.iloc[-1] / capital) ** (1 / years) - 1) * 100, 1),
+            bench = {"final": round(float(bcurve.iloc[-1])), "cagr": round(((float(bcurve.iloc[-1]) / capital) ** (1 / years) - 1) * 100, 1),
                      "maxdd": round(float((bcurve / bcurve.cummax() - 1).min()) * 100, 1), "curve": bcurve}
     mc = monte_carlo(res["main"]["trades"], res["main"]["stats"]["years"])
 
@@ -432,7 +452,7 @@ def run(data_dirs, uni, start, capital, out, note=""):
     pd.DataFrame(res["main"]["trades"]).to_csv(os.path.join(out, "backtest_trades.csv"), index=False)
     with open(os.path.join(out, "backtest.json"), "w") as f:
         json.dump({"asof": D["asof"], "start": D["start_txt"], "capital": capital, "mc": mc, "bench": D["bench"] and {k: v for k, v in D["bench"].items() if k != "curve"},
-                   "variants": {k: {"label": v["label"], "stats": v["stats"]} for k, v in D["variants"].items()}}, f, indent=1)
+                   "variants": {k: {"label": v["label"], "stats": v["stats"]} for k, v in D["variants"].items()}}, f, indent=1, default=_py)
     log(f"done in {time.time() - t0:.0f}s")
     return D
 
