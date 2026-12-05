@@ -77,7 +77,9 @@ def download_history(bt_dir, start, end):
             ddmmyyyy = d.strftime("%d%m%Y")
             urls = []
             if d < dt.date(2024, 7, 8):
-                urls.append(("old", f"{fetch.BASE}/content/historical/EQUITIES/{d.year}/{MON[d.month - 1]}/cm{d.strftime('%d')}{MON[d.month - 1]}{d.year}bhav.csv.zip"))
+                path = f"/content/historical/EQUITIES/{d.year}/{MON[d.month - 1]}/cm{d.strftime('%d')}{MON[d.month - 1]}{d.year}bhav.csv.zip"
+                urls.append(("old", fetch.BASE + path))
+                urls.append(("old", "https://archives.nseindia.com" + path))   # NSE's second server
             else:
                 urls.append(("udiff", f"{fetch.BASE}/content/cm/BhavCopy_NSE_CM_0_0_0_{key}_F_0000.csv.zip"))
             urls.append(("full", f"{fetch.BASE}/products/content/sec_bhavdata_full_{ddmmyyyy}.csv"))
@@ -99,8 +101,10 @@ def download_history(bt_dir, start, end):
                     df.to_csv(f, index=False)
                 got += 1
                 blocked = 0
-                if got % 50 == 0:
+                if got % 100 == 0:
                     log("downloaded", got, "days, now at", key)
+            elif d.year >= 2017 and len(missing) % 100 == 99:
+                log("no file for", key, "statuses", statuses)
             elif all(s == 404 for s in statuses):
                 missing.add(key)
             else:
@@ -375,12 +379,18 @@ def monte_carlo(trades, years, n=5000, seed=11):
 def run(data_dirs, uni, start, capital, out, note=""):
     t0 = time.time()
     warm = start - dt.timedelta(days=420)
+    log("step 2 of 4: reading the price files")
     bhav = load_all(data_dirs, warm)
-    log(f"loaded {bhav['date'].nunique()} trading days in {time.time() - t0:.0f}s")
+    days = sorted(bhav["date"].unique())
+    log(f"loaded {len(days)} trading days ({pd.Timestamp(days[0]).date()} to {pd.Timestamp(days[-1]).date()}), {len(bhav):,} rows, in {time.time() - t0:.0f}s")
+    if pd.Timestamp(days[0]) > pd.Timestamp(start):
+        log(f"NOTE: data starts later than {start}; the backtest will start from the first date with enough history")
+    log("step 3 of 4: working out the Top 10 for every day")
     X = build(bhav, uni)
     dates = X["c"].index
     start_i = int(np.searchsorted(dates, pd.Timestamp(start)))
-    start_i = max(start_i, 1)
+    start_i = max(start_i, min(260, len(dates) - 2), 1)   # needs about a year of history before the first trade
+    log(f"step 4 of 4: trading from {dates[start_i].date()} ({len(X['top'])} days had a Top 10)")
     res = {}
     for key, kw, label in (("main", {}, "Your rules: exit on a close below the 21-day EMA"),
                            ("fast", {"exit_ema": "e10"}, "Faster exit: close below the 10-day EMA"),
@@ -432,10 +442,19 @@ def main():
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--sample", action="store_true")
     ap.add_argument("--start", default="2019-01-01")
-    ap.add_argument("--capital", type=float, default=225000)
+    ap.add_argument("--capital", default="225000")
     ap.add_argument("--out", default=os.path.join(ROOT, "docs"))
     a = ap.parse_args()
-    start = dt.date.fromisoformat(a.start)
+    try:   # be forgiving with what is typed in the Run workflow boxes
+        start = dt.date.fromisoformat((a.start or "").strip() or "2019-01-01")
+    except ValueError:
+        log(f"could not read the start date '{a.start}', using 2019-01-01")
+        start = dt.date(2019, 1, 1)
+    try:
+        a.capital = float(str(a.capital).replace(",", "").replace("₹", "").strip() or 225000)
+    except ValueError:
+        log(f"could not read the capital '{a.capital}', using 225000")
+        a.capital = 225000.0
     if a.sample:
         from . import sample_data
         sd = os.path.join(ROOT, "sample_bt")
@@ -446,6 +465,7 @@ def main():
     bt_dir = os.path.join(ROOT, "data_bt")
     if not a.offline:
         today = dt.datetime.now(fetch.IST).date()
+        log("step 1 of 4: downloading NSE daily files that are not held yet")
         n = download_history(bt_dir, start - dt.timedelta(days=420), today)
         log("downloaded", n, "new days")
     upath = os.path.join(ROOT, "data", "universe.csv")
@@ -454,4 +474,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import traceback
+    try:
+        main()
+    except Exception:
+        log("FAILED. Details for Claude:")
+        traceback.print_exc()
+        raise SystemExit(1)
