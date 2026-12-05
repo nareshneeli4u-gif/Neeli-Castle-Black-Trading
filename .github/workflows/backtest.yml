@@ -7,7 +7,7 @@ on:
         description: "Start date (YYYY-MM-DD)"
         default: "2019-01-01"
       capital:
-        description: "Starting money in rupees"
+        description: "Starting money in rupees (numbers only)"
         default: "225000"
 
 permissions:
@@ -27,19 +27,31 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: Keep the old NSE files between runs
-        uses: actions/cache@v4
+      - name: Bring back NSE files downloaded by earlier runs
+        uses: actions/cache/restore@v4
         with:
           path: data_bt
           key: nse-history-${{ github.run_id }}
           restore-keys: nse-history-
       - name: Download history and run the backtest
-        run: python -m scanner.backtest --start "${{ inputs.start }}" --capital "${{ inputs.capital }}"
-      - name: Save the results page
         run: |
+          set -o pipefail
+          python -u -m scanner.backtest --start "${{ inputs.start }}" --capital "${{ inputs.capital }}" 2>&1 | tee backtest_log.txt
+      - name: Keep the downloaded NSE files for next time (even if the run failed)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data_bt
+          key: nse-history-${{ github.run_id }}
+      - name: Save the results page and the run log
+        if: always()
+        run: |
+          mkdir -p docs
+          { echo "Backtest run ${{ github.run_number }}, $(date -u)"; tail -n 300 backtest_log.txt 2>/dev/null; } > docs/backtest_log.txt
           git config user.name "sector-desk-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/backtest.html docs/backtest.json docs/backtest_trades.csv
+          git add docs/backtest_log.txt
+          git add docs/backtest.html docs/backtest.json docs/backtest_trades.csv 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Backtest $(date -u +%F)"
           git pull --rebase -X theirs origin main || true
           git push
