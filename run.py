@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from . import analyze, fetch, render
+from . import analyze, fetch, industry, mailer, render
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -31,6 +31,8 @@ def main():
         data_dir = os.path.join(ROOT, "sample_data")
         if not os.path.isdir(os.path.join(data_dir, "bhav")):
             sample_data.make(data_dir)
+        if not os.path.exists(os.path.join(data_dir, "industry.csv")):
+            sample_data.make_groups(data_dir)
         note = "SAMPLE DATA: made-up prices for testing the layout. Not real stocks."
     elif not a.offline:
         print(fetch.update(data_dir), flush=True)
@@ -38,14 +40,33 @@ def main():
     bhav, idx, uni = fetch.load(data_dir)
     if bhav.empty:
         sys.exit("No price data yet.")
-    D = analyze.analyze(bhav, idx, uni)
+    if not a.sample and not a.offline:
+        try:                                    # NSE's industry classification, a few hundred stocks a night
+            last = bhav[bhav["date"] == bhav["date"].max()]
+            print("[industry]", industry.update(data_dir, last), flush=True)
+        except Exception as e:                  # never let this stop the website update
+            print("[industry] skipped:", type(e).__name__, e, flush=True)
+    try:
+        import shutil
+        lg = os.path.join(data_dir, "industry_log.json")
+        if os.path.exists(lg):
+            os.makedirs(a.out, exist_ok=True)
+            shutil.copy(lg, os.path.join(a.out, "industry_log.json"))
+    except Exception:
+        pass
+    D = analyze.analyze(bhav, idx, uni, industry.load(data_dir), industry.load_themes(data_dir))
     D["note"] = note
     D["built"] = dt.datetime.now(fetch.IST).strftime("%Y-%m-%dT%H:%M")
     D["built_txt"] = dt.datetime.now(fetch.IST).strftime("%d %b %Y, %I:%M %p")
     render.write_all(D, a.out)
     with open(os.path.join(a.out, "summary.json"), "w") as f:
         json.dump({"asof": D["asof"], "stocks": D["n"], "swing": len(D["swing"]), "cooking": len(D["cooking"]),
-                   "stage2": D["counts"]["stage2"], "seconds": round(time.time() - t0, 1)}, f)
+                   "stage2": D["counts"]["stage2"], "classified": D["ap"].get("n_classified", 0),
+                   "industries": len(D["ap"]["levels"]["industry"]), "themes": len(D["ap"]["levels"]["theme"]), "seconds": round(time.time() - t0, 1)}, f)
+    try:
+        print("[mail]", mailer.maybe_send(D, data_dir), flush=True)
+    except Exception as e:  # an email problem must never stop the website update
+        print("[mail] could not send:", type(e).__name__, e, flush=True)
     print(f"built pages for {D['asof']}: {D['n']} stocks, {len(D['swing'])} swing setups, {len(D['cooking'])} early setups "
           f"in {time.time() - t0:.0f}s", flush=True)
 

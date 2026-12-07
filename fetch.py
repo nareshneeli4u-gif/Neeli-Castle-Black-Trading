@@ -126,7 +126,8 @@ def update(data_dir, today=None):
 
     got, failed, d, trading_seen, blocked = 0, 0, today, len(have), 0
     # Walk back over calendar days until we hold enough trading days.
-    limit = today - dt.timedelta(days=int(settings.HISTORY_DAYS * 1.5) + 20)
+    limit = today - dt.timedelta(days=int(settings.LONG_DAYS * 1.47) + 20)
+    recent = today - dt.timedelta(days=int(settings.HISTORY_DAYS * 1.47) + 10)   # full detail kept only this far back
     while d >= limit:
         key = d.strftime("%Y%m%d")
         if d.weekday() < 5 and key not in have and key not in missing:
@@ -139,13 +140,16 @@ def update(data_dir, today=None):
                 df = parse_udiff(raw) if raw else None
             not_there = st1 == 404 and net.status == 404
             if df is not None and not df.empty:
+                if d < recent:   # older days: keep only what the weekly / monthly views need
+                    df = df[["symbol", "series", "open", "high", "low", "close", "prev", "vol"]]
                 _write(os.path.join(bdir, key + ".csv.gz"), df)
                 have.add(key)
                 got += 1
                 trading_seen += 1
-                iraw = net.get(f"{BASE}/content/indices/ind_close_all_{ddmmyyyy}.csv")
-                if iraw:
-                    _write(os.path.join(idir, key + ".csv.gz"), parse_index(iraw))
+                if d >= recent:
+                    iraw = net.get(f"{BASE}/content/indices/ind_close_all_{ddmmyyyy}.csv")
+                    if iraw:
+                        _write(os.path.join(idir, key + ".csv.gz"), parse_index(iraw))
                 log("saved", key)
                 blocked = 0
             elif not_there and d < today - dt.timedelta(days=3):
@@ -157,19 +161,24 @@ def update(data_dir, today=None):
                     log("NSE is refusing downloads right now; stopping and keeping what we have")
                     break
             time.sleep(0.35)
-        if len(have) >= settings.HISTORY_DAYS and d < today - dt.timedelta(days=10):
+        if len(have) >= settings.LONG_DAYS and d < today - dt.timedelta(days=10):
+            break
+        if got >= settings.MAX_NEW_PER_RUN:
+            log(f"downloaded {got} days this run; the rest of the history comes next run")
             break
         d -= dt.timedelta(days=1)
 
     with open(miss_path, "w") as f:
         f.write("\n".join(sorted(missing)))
     # trim old files
-    keep = sorted(have)[-settings.HISTORY_DAYS:]
+    keep = sorted(have)[-settings.LONG_DAYS:]
+    keep_idx = set(keep[-settings.HISTORY_DAYS:])
+    keep = set(keep)
     for f in os.listdir(bdir):
         if f[:8] not in keep:
             os.remove(os.path.join(bdir, f))
     for f in os.listdir(idir):
-        if f[:8] not in keep:
+        if f[:8] not in keep_idx:
             os.remove(os.path.join(idir, f))
 
     uni = update_universe(net, data_dir)

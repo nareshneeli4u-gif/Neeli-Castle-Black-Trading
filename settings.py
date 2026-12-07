@@ -6,6 +6,12 @@ Every setting has a plain-English note.
 # How many trading days of history to keep (about 1.3 years). Needed for 52-week highs and the 200-day average.
 HISTORY_DAYS = 320
 
+# Longer history kept only for the weekly (Positional) and monthly (Investment) views: about 4 years.
+LONG_DAYS = 1000
+
+# The first run after an upgrade downloads a lot; this caps one run so NSE is not flooded. The rest comes next run.
+MAX_NEW_PER_RUN = 900
+
 # Ignore stocks that trade less than this many rupees crore a day (20-day average). Thin stocks are hard to trade.
 MIN_TURNOVER_CR = 5.0
 
@@ -38,3 +44,7 @@ MAX_STAGE2_TABLE = 200
 
 # Bars shown in the small charts
 CHART_BARS = 70
+
+# --- Positional (weekly) and Investment (monthly) lists ---
+MAX_POSITIONAL = 40
+MAX_INVEST = 40

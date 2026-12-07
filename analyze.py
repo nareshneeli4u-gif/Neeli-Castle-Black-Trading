@@ -16,6 +16,9 @@ import re
 import numpy as np
 import pandas as pd
 
+from . import aplus as AX
+from . import longterm as LT
+from . import patterns as PT
 from . import settings as S
 
 ETF_RE = re.compile(r"(BEES|ETF|IETF|BETF|CASE|ADD|BETA|GROWW|LIQUID|GILT|GSEC|SDL|BOND|NIFTY|SENSEX|BANKNF|SILVER\d*$|GOLD\d*$|^MO[A-Z0-9]+$)")
@@ -39,7 +42,10 @@ def build_panels(bhav):
     b = bhav.copy()
     b["_eq"] = (b["series"] == "EQ").astype(int)
     b = b.sort_values(["date", "symbol", "_eq"], ascending=[True, True, False]).drop_duplicates(["date", "symbol"])
-    P = {k: b.pivot(index="date", columns="symbol", values=k).sort_index() for k in ["open", "high", "low", "close", "prev", "vol", "val_cr", "deliv"]}
+    P = {k: b.pivot(index="date", columns="symbol", values=k).sort_index() for k in ["open", "high", "low", "close", "prev", "vol", "val_cr", "deliv"] if k in b.columns}
+    for k in ("val_cr", "deliv"):
+        if k not in P:   # older files may not carry these columns
+            P[k] = P["close"] * np.nan
     c = P["close"]
     # Split / bonus adjustment: NSE's "previous close" already reflects the change, our stored close does not.
     ratio = P["prev"] / c.ffill().shift(1)
@@ -101,8 +107,9 @@ def linfit_r2(y):
 
 # ---------------------------------------------------------------- main
 
-def analyze(bhav, idx, uni):
-    P = build_panels(bhav)
+def analyze(bhav, idx, uni, ind=None, themes=None):
+    P_full = build_panels(bhav)
+    P = {k: x.iloc[-S.HISTORY_DAYS:] for k, x in P_full.items()}   # daily work uses the last ~15 months
     c, h, l, o, v, val = P["close"], P["high"], P["low"], P["open"], P["vol"], P["val_cr"]
     dates = c.index
     T = len(dates) - 1
@@ -303,6 +310,49 @@ def analyze(bhav, idx, uni):
             out_sw.append(s)
     swing_syms = {s["sym"] for s in out_sw}
 
+    # ---------- Top 10: the most complete breakout setups in the whole market
+    sec_rank = {s: i + 1 for i, s in enumerate(secs.index)}
+    cands = []
+    for r in M[(M["stage2"]) & (M["rs"] >= S.MIN_RS)].itertuples():
+        broke = r.close > r.pivot and r.prev_close <= r.pivot * 1.005 and r.vtoday >= S.BREAKOUT_VOL_X
+        if not (broke or 0 <= r.below <= 6):
+            continue
+        kind = "breakout" if broke else "ready"
+        p = plan(r, kind)
+        b = nz(r.rs) / 99 * 20
+        srank = sec_rank.get(r.sector, 99)
+        b += 12 if srank <= S.TOP_SECTORS else 6 if srank <= 12 else 0
+        b += max(0, min(15, (12 - r.rng10) / 8 * 15)) + (5 if r.contract else 0)
+        b += 15 if broke or r.below <= 3 else 8
+        b += (6 if r.vdry <= 0.8 else 3 if r.vdry <= 1 else 0) + min(4, 2 * r.ppv15)
+        b += nz(r.r2) * 12 + r.stack * 1.2
+        b += 5 if r.from_high >= -5 else 3 if r.from_high >= -15 else 0
+        if p["wide"]:
+            b -= 10
+        above = [n for n, e in (("10", r.e10), ("21", r.e21), ("50", r.e50)) if r.close > e]
+        vol_ok = broke or r.vdry <= 0.9 or r.ppv15 >= 1
+        checks = [
+            ["Leading sector", srank <= S.TOP_SECTORS, f"{r.sector} is #{srank} of {len(secs)} sectors" if srank < 99 else "sector not ranked"],
+            ["Stage 2", True, f"above rising 50/150/200-day lines, {abs(r.from_high):.1f}% from 52-week high"],
+            ["Linear price structure", nz(r.r2) >= 0.75, f"trend straightness {nz(r.r2):.2f} (1.00 = perfectly straight)"],
+            ["Tight contraction near pivot", r.rng10 <= S.TIGHT_RANGE_PCT and (broke or r.below <= 6),
+             (f"broke out of a {r.rng10:.1f}% range" if broke else f"last 10 days moved {r.rng10:.1f}%, {r.below:.1f}% under pivot ₹{r.pivot:,.2f}") + (", swings shrinking" if r.contract else "")],
+            ["Volume near key levels", bool(vol_ok),
+             f"breakout volume {r.vtoday:.1f}x average" if broke else f"volume {r.vdry:.2f}x average (quiet)" + (f", {int(r.ppv15)} pocket pivot{'s' if r.ppv15 != 1 else ''}" if r.ppv15 else "")],
+            ["Above key EMAs", len(above) == 3, ("above the " + "/".join(above) + "-day EMA") if above else "below the 10/21/50-day EMAs"],
+        ]
+        cands.append({"kind": kind, "plan": p, "beauty": int(round(max(0, min(100, b)))), "checks": checks,
+                      "met": sum(1 for c in checks if c[1]), **row_out(r, names)})
+    cands.sort(key=lambda x: (-x["met"], -x["beauty"]))
+    top10, per_sec = [], {}
+    for cd in cands:
+        if per_sec.get(cd["sector"], 0) >= 2:
+            continue
+        per_sec[cd["sector"]] = per_sec.get(cd["sector"], 0) + 1
+        top10.append(cd)
+        if len(top10) == 10:
+            break
+
     # ---------- cooking (early setups)
     cook = []
     lo_hist = l
@@ -378,12 +428,66 @@ def analyze(bhav, idx, uni):
         })
     ipos.sort(key=lambda d: (0 if d["tags"] and d["tags"][0] in ("ipo_break", "ipo_base") else 1, -d["score"]))
 
+    # ---------- chart patterns (falling channel, retest, rectangle, launch and coil)
+    nb = S.CHART_BARS
+    start = T - nb + 1
+    def to_chart(ln):
+        i0, y0, i1, y1, kind = ln
+        j0, j1 = i0 - start, i1 - start
+        if j1 <= 0:
+            return None
+        if j0 < 0:
+            y0 = y0 + (y1 - y0) * (0 - j0) / (j1 - j0) if j1 != j0 else y0
+            j0 = 0
+        return [int(j0), r1(y0, 2), int(j1), r1(y1, 2), kind]
+    v50_last, e50v = L(v50), e50
+    pats = []
+    for x in syms:
+        try:
+            hs = PT.detect(o[x].values, h[x].values, l[x].values, c[x].values, v[x].values, e50v[x].values, v50_last[x], M.at[x, "atrp"])
+        except Exception:
+            continue
+        r = M.loc[x]
+        for hit in hs:
+            e_, s_ = float(hit["entry"]), float(hit["stop"])
+            if not (e_ > s_ > 0):
+                continue
+            risk = (e_ - s_) / e_ * 100
+            tg = hit.get("target") or e_ + 2 * (e_ - s_)
+            pats.append({"p": hit["p"], "early": hit["early"], "note": hit["note"],
+                         "plan": {"entry": r1(e_, 2), "stop": r1(s_, 2), "risk": r1(risk, 1), "target": r1(tg, 2), "t2": r1(e_ + 2 * (e_ - s_), 2),
+                                  "wide": bool(risk > S.MAX_RISK_PCT)},
+                         "lines": [z for z in (to_chart(ln) for ln in hit["lines"]) if z],
+                         "above200": bool(pd.notna(r["e200"]) and r["close"] > r["e200"]),
+                         **row_out(next(M.loc[[x]].itertuples()), names)})
+    # best first inside each pattern: confirmed before early, then stocks above the 200 EMA, then score
+    pats.sort(key=lambda d: (d["p"], d["early"], not d["above200"], -d["score"]))
+    kept, per = [], {}
+    for d in pats:
+        key = (d["p"], d["early"])
+        per[key] = per.get(key, 0) + 1
+        if per[key] <= 20:
+            kept.append(d)
+    pats = kept
+
     # ---------- Stage 2 table
     st2 = M[M["stage2"]].sort_values(["rs", "score"], ascending=False).head(S.MAX_STAGE2_TABLE)
     stage2_rows = [row_out(r, names) for r in st2.itertuples()]
 
+    # ---------- A+ list: market cycle, sector rotation, reasons not to trade
+    try:
+        AP = AX.build({"c": c, "h": h, "l": l, "v": v, "e21": e21, "e50": e50, "v50": v50, "M": M, "syms": syms, "sector": sector,
+                   "names": names, "T": T, "dates": dates, "reads": reads, "P_full": P_full, "idx": idx, "sector_stats": sector_stats,
+                   "secs": secs, "cands": cands, "swing_all": swing, "pats": pats,
+                   "ind": ind if ind is not None else pd.DataFrame(), "themes": themes or {}})
+    except Exception as e:      # a problem here must never stop the rest of the site from updating
+        import traceback
+        traceback.print_exc()
+        AP = {"cycle": {"mode": "half", "stage": 1, "stage_txt": "unknown", "stage_say": f"Could not work out the cycle today ({type(e).__name__}).", "hist": {"d": [], "s": [], "p200": []}},
+              "levels": {"sector": [], "industry": [], "theme": []}, "focus": {"sector": [], "industry": [], "theme": []}, "n_classified": 0, "aplus": [], "more": [], "near": [], "n_cands": 0, "n_checked": 0, "reasons": [], "rules": {}, "weeks": []}
+
     # ---------- charts for listed stocks
-    want = [s["sym"] for s in out_sw] + [s["sym"] for s in cook] + [r["sym"] for r in stage2_rows[:40]] + [d["sym"] for d in ipos]
+    want = [d["sym"] for d in AP["aplus"] + AP["more"] + AP["near"]] + [d["sym"] for d in pats] + [s["sym"] for s in top10] + [s["sym"] for s in out_sw] + [s["sym"] for s in cook] + [r["sym"] for r in stage2_rows[:40]] + [d["sym"] for d in ipos]
     ipo_pv = {d["sym"]: d["hi_since"] for d in ipos}
     nb = S.CHART_BARS
     charts = {}
@@ -451,11 +555,14 @@ def analyze(bhav, idx, uni):
     n50 = next((s for s in strip if s["name"] == "Nifty 50"), None)
     lede = " ".join(p for p in parts if p)
 
+    LONG = LT.analyze_long(P_full, syms, M, names, top_secs)
+
     VERD = {"strength": "full", "healthy": "full", "mixed": "half", "soft": "cash", "weak": "cash"}
     verdict = {"now": VERD.get(read, "half"), "last": [VERD.get(x) if x else None for x in reads[-10:]]}
 
     return {
-        "verdict": verdict, "ipos": ipos,
+        "ap": AP, "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
+        "charts_m": LONG["charts_m"], "weeks": LONG["weeks"], "months": LONG["months"], "top10": top10, "top10_pool": len(cands), "patterns": pats,
         "asof": last.strftime("%Y-%m-%d"), "asof_txt": last.strftime("%d %b %Y"), "n": len(syms), "adv": adv, "dec": dec,
         "read": read, "reads": READS, "lede": lede, "today": today, "yday": yday, "strip": strip,
         "hist": {"dates": [d.strftime("%d/%m/%y") for d in dates], "read": reads, "p50": [r1(x, 1) for x in p50], "n1": [r1(x, 0) for x in n1],
