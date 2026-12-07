@@ -107,7 +107,7 @@ def linfit_r2(y):
 
 # ---------------------------------------------------------------- main
 
-def analyze(bhav, idx, uni):
+def analyze(bhav, idx, uni, ind=None, themes=None):
     P_full = build_panels(bhav)
     P = {k: x.iloc[-S.HISTORY_DAYS:] for k, x in P_full.items()}   # daily work uses the last ~15 months
     c, h, l, o, v, val = P["close"], P["high"], P["low"], P["open"], P["vol"], P["val_cr"]
@@ -478,12 +478,13 @@ def analyze(bhav, idx, uni):
     try:
         AP = AX.build({"c": c, "h": h, "l": l, "v": v, "e21": e21, "e50": e50, "v50": v50, "M": M, "syms": syms, "sector": sector,
                    "names": names, "T": T, "dates": dates, "reads": reads, "P_full": P_full, "idx": idx, "sector_stats": sector_stats,
-                   "secs": secs, "cands": cands, "swing_all": swing, "pats": pats})
+                   "secs": secs, "cands": cands, "swing_all": swing, "pats": pats,
+                   "ind": ind if ind is not None else pd.DataFrame(), "themes": themes or {}})
     except Exception as e:      # a problem here must never stop the rest of the site from updating
         import traceback
         traceback.print_exc()
         AP = {"cycle": {"mode": "half", "stage": 1, "stage_txt": "unknown", "stage_say": f"Could not work out the cycle today ({type(e).__name__}).", "hist": {"d": [], "s": [], "p200": []}},
-              "rotation": [], "focus": [], "rot_in": [], "rot_out": [], "aplus": [], "more": [], "near": [], "n_cands": 0, "n_checked": 0, "reasons": [], "rules": {}, "weeks": []}
+              "levels": {"sector": [], "industry": [], "theme": []}, "focus": {"sector": [], "industry": [], "theme": []}, "n_classified": 0, "aplus": [], "more": [], "near": [], "n_cands": 0, "n_checked": 0, "reasons": [], "rules": {}, "weeks": []}
 
     # ---------- charts for listed stocks
     want = [d["sym"] for d in AP["aplus"] + AP["more"] + AP["near"]] + [d["sym"] for d in pats] + [s["sym"] for s in top10] + [s["sym"] for s in out_sw] + [s["sym"] for s in cook] + [r["sym"] for r in stage2_rows[:40]] + [d["sym"] for d in ipos]

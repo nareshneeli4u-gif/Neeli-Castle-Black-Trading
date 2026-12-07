@@ -6,6 +6,8 @@ against them make the A+ list; stocks with one reason are shown as "near misses"
 import numpy as np
 import pandas as pd
 
+from . import industry as IND
+from . import rotation as RT
 from . import settings as S
 
 # risk rules (per trade, on total capital)
@@ -119,46 +121,26 @@ def build(ctx):
     trend = "improving" if p50ago is not None and p50n is not None and p50n > p50ago + 5 else "worsening" if p50ago is not None and p50n is not None and p50n < p50ago - 5 else "steady"
     cycle["breadth_trend"] = trend
 
-    # ------------------------------------------------------------ 2. sector rotation
-    lr_d = np.log(c / c.shift(1)).clip(-0.2, 0.2)
-    sec_of = sector.reindex(lr_d.columns)
-    counts = sec_of.value_counts()
-    good = [s for s, n in counts.items() if n >= 4 and s != "Other"]
-    sec_lr = lr_d.T.groupby(sec_of).mean().T[good]
-    mkt_lr = lr_d.mean(axis=1)
-    rel = np.exp(sec_lr.sub(mkt_lr, axis=0).fillna(0).cumsum())          # sector vs market
-    ratio = 100 * rel / rel.rolling(63, min_periods=40).mean()           # >100: beating the market lately
-    mom = 100 * ratio / ratio.shift(10)                                  # >100: getting stronger
-    sector_stats = ctx["sector_stats"]
-    weeks = [T - 5 * k for k in range(11, -1, -1) if T - 5 * k > 60]
-    rank_hist = {}
-    for t in weeks:
-        st = sector_stats(t)
-        for i, s in enumerate(st.index):
-            rank_hist.setdefault(s, {})[t] = i + 1
-    secs = ctx["secs"]
-    rot = []
-    for i, (s, row) in enumerate(secs.iterrows()):
-        if s not in ratio.columns:
-            continue
-        rr, mm = ratio[s].iloc[-1], mom[s].iloc[-1]
-        if pd.isna(rr) or pd.isna(mm):
-            continue
-        q = "leading" if rr >= 100 and mm >= 100 else "weakening" if rr >= 100 else "improving" if mm >= 100 else "lagging"
-        trail = [[r1(ratio[s].iloc[t], 2), r1(mom[s].iloc[t], 2)] for t in range(max(0, T - 35), T + 1, 5)]
-        ranks = [rank_hist.get(s, {}).get(t) for t in weeks]
-        r4 = rank_hist.get(s, {}).get(T - 20)
-        bonus = {"leading": 20, "improving": 10, "weakening": -5, "lagging": -30}[q]
-        heat = float(row["score"]) + bonus + float(row["st2"]) * 0.2
-        rot.append({"name": s, "rank": i + 1, "score": int(row["score"]), "q": q, "ratio": r1(rr, 1), "mom": r1(mm, 1), "trail": trail,
-                    "ranks": ranks, "r4": r4, "n": int(row["n"]), "r21": r1(row["r21"]), "r63": r1(row["r63"]), "st2": r1(row["st2"], 0),
-                    "nh": r1(row["nh"], 0), "heat": heat})
-    rot.sort(key=lambda d: -d["heat"])
-    focus = [d["name"] for d in rot if d["q"] in ("leading", "improving") or (d["q"] == "weakening" and d["score"] >= 85)][:6]
-    for d in rot:
-        d["focus"] = d["name"] in focus
-    rotating_in = [d["name"] for d in rot if d["r4"] and d["rank"] <= 12 and d["r4"] - d["rank"] >= 8][:6]
-    rotating_out = [d["name"] for d in rot if d["r4"] and d["r4"] <= 7 and (d["rank"] > 12 or d["q"] in ("weakening", "lagging"))][:6]
+    # ------------------------------------------------------------ 2. rotation: sectors, industry groups, themes
+    SP = RT.stock_panels(cf)
+    sec_of = sector.reindex(syms)
+    sec_m = {g: list(ix) for g, ix in sec_of.groupby(sec_of).groups.items() if g != "Other" and len(ix) >= 4}
+    ind_of, theme_m, n_classified = IND.groups_for(syms, sector, ctx.get("ind", pd.DataFrame()), ctx.get("themes", {}))
+    ind_m = {g: list(ix) for g, ix in ind_of.groupby(ind_of).groups.items() if g != "Other" and len(ix) >= 3}
+    levels = {"sector": RT.level(sec_m, SP, dates), "industry": RT.level(ind_m, SP, dates), "theme": RT.level(theme_m, SP, dates)}
+    focus = {"sector": RT.pick_focus(levels["sector"], 6), "industry": RT.pick_focus(levels["industry"], 10), "theme": RT.pick_focus(levels["theme"], 5)}
+    for lv, rows in levels.items():
+        for d in rows:
+            d["focus"] = d["name"] in focus[lv]
+            mem = [x for x in (sec_m if lv == "sector" else ind_m if lv == "industry" else theme_m).get(d["name"], []) if x in M.index]
+            lead = M.loc[mem][M.loc[mem, "stage2"]].sort_values("rs", ascending=False) if mem else M.iloc[:0]
+            d["leaders"] = list(lead.index[:3])
+            d["st2"] = r1(M.loc[mem, "stage2"].mean() * 100, 0) if mem else None
+    stock_themes = {}
+    for t, mem in theme_m.items():
+        for x in mem:
+            stock_themes.setdefault(x, []).append(t)
+    row_of = {lv: {d["name"]: d for d in rows} for lv, rows in levels.items()}
 
     # ------------------------------------------------------------ 3. candidates
     # heavy-volume down days in the last 20 sessions (sellers at work)
@@ -195,12 +177,14 @@ def build(ctx):
         if not entry > stop > 0:
             continue
         stop_pct = (entry - stop) / entry * 100
-        srow = next((d for d in rot if d["name"] == r["sector"]), None)
+        grp = ind_of.get(sym, r["sector"])
+        srow = row_of["industry"].get(grp) or row_of["sector"].get(r["sector"])
+        hot_th = [t for t in stock_themes.get(sym, []) if t in focus["theme"]]
         flags = []
         def flag(key, txt):
             flags.append([key, txt])
-        if r["sector"] not in focus:
-            flag("sector", f"{r['sector']} is not a focus sector" + (f" (#{srow['rank']}, {QUAD[srow['q']].lower()})" if srow else ""))
+        if grp not in focus["industry"] and not hot_th:
+            flag("sector", f"{grp} is not a focus industry" + (f" (#{srow['rank']} of {len(levels['industry'])}, {QUAD.get(srow['q'], '?').lower()})" if srow else ""))
         if pd.isna(r["rs"]) or r["rs"] < 80:
             flag("rs", f"RS only {int(r['rs']) if pd.notna(r['rs']) else '–'} (A+ needs 80 or more)")
         ext21 = (r["close"] / r["e21"] - 1) * 100
@@ -237,7 +221,8 @@ def build(ctx):
                    + (8 if srow and srow["q"] == "leading" else 4 if srow and srow["q"] == "improving" else 0)
                    + ((r["rs"] - 80) / 4 if pd.notna(r["rs"]) else 0))
         rec = {
-            "sym": sym, "name": names.get(sym, ""), "sector": r["sector"], "srank": srow["rank"] if srow else None, "squad": srow["q"] if srow else None,
+            "sym": sym, "name": names.get(sym, ""), "sector": r["sector"], "group": grp, "themes": stock_themes.get(sym, []), "hot": hot_th,
+            "srank": srow["rank"] if srow else None, "squad": srow["q"] if srow else None, "nlv": len(levels["industry"]),
             "kind": st["kind"], "label": st["label"], "why": st["why"], "pat": st["pat"], "lines": st["lines"],
             "close": r1(r["close"], 2), "chg": r1(r["chg"]), "rs": int(r["rs"]) if pd.notna(r["rs"]) else None,
             "from_high": r1(r["from_high"]), "rng10": r1(r["rng10"]), "vdry": r1(r["vdry"], 2), "vtoday": r1(r["vtoday"], 1),
@@ -252,14 +237,14 @@ def build(ctx):
             near.append(rec)
     out.sort(key=lambda d: -d["qs"])
     near.sort(key=lambda d: (d["flags"][0][0] == "sector", -d["qs"]))
-    REASON = {"sector": "not in a focus sector", "rs": "RS under 80", "ext": "extended / chasing", "wide": "stop too wide for the size rule",
+    REASON = {"sector": "not in a focus industry or theme", "rs": "RS under 80", "ext": "extended / chasing", "wide": "stop too wide for the size rule",
               "tight": "stop too tight", "overhead": "overhead supply", "vol": "weak breakout volume", "close": "weak close",
               "loose": "loose base", "dist": "heavy selling days", "gap": "big candle today", "climax": "late, stretched move",
               "liq": "low liquidity", "choppy": "choppy trend"}
     reasons = sorted(([REASON[k], n] for k, n in reject_count.items()), key=lambda x: -x[1])
     return {
-        "cycle": cycle, "rotation": rot, "focus": focus, "rot_in": rotating_in, "rot_out": rotating_out,
+        "cycle": cycle, "levels": levels, "focus": focus, "n_classified": n_classified,
         "aplus": out[:MAX_APLUS], "more": out[MAX_APLUS:MAX_APLUS + 8], "near": near[:12], "n_cands": len(setups), "n_checked": sum(1 for s in setups if s in M.index and M.at[s, "stage2"]),
         "reasons": reasons, "rules": {"risk_full": RISK_FULL, "risk_half": RISK_HALF, "pos_min": POS_MIN, "pos_max": POS_MAX, "max_stop": r1(max_stop, 1)},
-        "weeks": [dates[t].strftime("%d %b") for t in weeks],
+        "weeks": [d.strftime("%d %b") for d in list(cf.index[::-1][::5][:12])[::-1]],
     }

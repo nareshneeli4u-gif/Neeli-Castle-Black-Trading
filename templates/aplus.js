@@ -35,7 +35,7 @@ const nA = (AP.aplus || []).length;
 const sIcon = {1: "1", 2: "2", 3: "3", 4: "4"};
 $("flow").innerHTML = [
   ["1 · Market", `${CY.stage_txt || "–"}`, `${CY.p50 ?? "–"}% of stocks above 50-day avg`],
-  ["2 · Sectors", `${(AP.focus || []).length} focus sectors`, (AP.focus || []).slice(0, 3).join(", ")],
+  ["2 · Groups", `${((AP.focus || {}).industry || []).length} industries · ${((AP.focus || {}).theme || []).length} themes`, [...((AP.focus || {}).theme || []).slice(0, 2), ...((AP.focus || {}).industry || []).slice(0, 2)].join(", ")],
   ["3 · Stocks", `${AP.n_checked || 0} Stage 2 setups checked`, "breakouts, pivots, pullbacks, patterns"],
   ["4 · Reasons not to", `${(AP.n_checked || 0) - nA - (AP.more || []).length} rejected`, "extended, weak sector, wide stop…"],
   ["A+", `${nA + (AP.more || []).length} passed`, nA ? `best ${nA} below` : "none today"],
@@ -68,13 +68,38 @@ if ((CY.size || []).length) {
     CY.size.map((s, i) => `<tr><td class="nm">${i === 0 ? "★ " : ""}${esc(s.name)}</td><td class="r ${cls(s.r21)}">${pct(s.r21)}</td><td class="r ${cls(s.r63)}">${pct(s.r63)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
-// ---------- 2. rotation chart
+// ---------- 2. rotation: sectors / industries / themes
+const LV = AP.levels || {sector: [], industry: [], theme: []};
+const LVN = {sector: "Sectors", industry: "Industries", theme: "Themes"};
+const PER = {"1D": "1 day", "1W": "1 week", "3W": "3 weeks", "6W": "6 weeks"};
+let lv = "industry", per = "3W", quad = "all", showAll = false;
+try { const x = JSON.parse(store("msd-rot") || "{}"); if (LV[x.lv]) lv = x.lv; if (PER[x.per]) per = x.per; } catch (e) {}
+if (!LV[lv].length) lv = "sector";
+const QC = {leading: "#1f8a5b", improving: "#3b5bd6", weakening: "#b07c00", lagging: "#c0392b"};
+function seg(el, items, cur, cb) {
+  el.innerHTML = items.map(([k, t]) => `<button class="pill sm" type="button" data-k="${k}" aria-pressed="${k === cur}">${t}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; cb(b.dataset.k); };
+}
+function drawLevelTabs() {
+  seg($("lvl"), Object.keys(LVN).map(k => [k, `${LVN[k]} (${LV[k].length})`]), lv, k => { lv = k; quad = "all"; store("msd-rot", JSON.stringify({lv, per})); drawRotAll(); });
+  seg($("per"), Object.keys(PER).map(k => [k, k]), per, k => { per = k; store("msd-rot", JSON.stringify({lv, per})); drawRotAll(); });
+  seg($("qf"), [["all", "All"], ...["leading", "improving", "weakening", "lagging"].map(k => [k, `<i class="qd" style="background:${QC[k]}"></i>${QN[k]}`])], quad, k => { quad = k; drawRotAll(); });
+}
+function drawMovers() {
+  const R = LV[lv].filter(d => d.was && d.was[per] != null).map(d => ({...d, ch: d.was[per] - d.rank}));
+  const row = d => `<div class="mvr"><span class="nm">${d.focus ? "★ " : ""}${esc(d.name)}</span><span class="mono">#${d.was[per]} → <b>#${d.rank}</b></span><span class="${d.ch > 0 ? "up" : "dn"} mono">${d.ch > 0 ? "▲" : "▼"} ${Math.abs(d.ch)}</span></div>`;
+  const up = R.filter(d => d.ch > 0).sort((a, b) => b.ch - a.ch).slice(0, 6), dn = R.filter(d => d.ch < 0).sort((a, b) => a.ch - b.ch).slice(0, 6);
+  $("movers").innerHTML = `<div><h3 class="h3 up">Climbers · ${PER[per]}</h3>${up.map(row).join("") || '<p class="empty">No group moved up.</p>'}</div>
+    <div><h3 class="h3 dn">Fallers · ${PER[per]}</h3>${dn.map(row).join("") || '<p class="empty">No group moved down.</p>'}</div>`;
+}
 function drawRot() {
-  const el = $("rot"), W = el.clientWidth || 600, H = W < 520 ? Math.round(W * 1.15) : Math.min(460, Math.max(320, W * 0.62)), P = 30;
-  const R = AP.rotation || [];
-  const xs = R.flatMap(d => d.trail.map(t => t[0])).filter(x => x != null), ys = R.flatMap(d => d.trail.map(t => t[1])).filter(x => x != null);
+  const el = $("rot"), W = el.clientWidth || 600, H = W < 520 ? Math.round(W * 1.15) : Math.min(480, Math.max(320, W * 0.62)), P = 30;
+  const R = LV[lv].filter(d => d.q && (quad === "all" || d.q === quad));
+  const named = R.filter(d => d.focus || quad !== "all" && R.length <= 14);
+  const pts0 = R.flatMap(d => (named.includes(d) ? d.trail : d.trail.slice(-1))).filter(t => t[0] != null && t[1] != null);
+  const xs = pts0.map(t => t[0]), ys = pts0.map(t => t[1]);
   const span = (a, c) => Math.max(Math.abs(Math.max(...a, c) - c), Math.abs(Math.min(...a, c) - c), 1) * 1.12;
-  const sx = span(xs, 100), sy = span(ys, 100);
+  const sx = span(xs.length ? xs : [100], 100), sy = span(ys.length ? ys : [100], 100);
   const X = v => P + (v - 100 + sx) / (2 * sx) * (W - 2 * P), Y = v => H - P - (v - 100 + sy) / (2 * sy) * (H - 2 * P);
   const cx = X(100), cy = Y(100), ink = css("--ink"), mut = css("--mut");
   let s = `<rect x="${cx}" y="${P}" width="${W - P - cx}" height="${cy - P}" fill="#b9e6c9" opacity=".35"/>
@@ -85,51 +110,66 @@ function drawRot() {
   const lab = (x, y, t, a) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" font-weight="700" font-family="JetBrains Mono,monospace" fill="${ink}" opacity=".7">${t}</text>`;
   s += lab(W - P - 4, P + 14, "LEADING", "end") + lab(P + 4, P + 14, "IMPROVING", "start") + lab(P + 4, H - P - 6, "LAGGING", "start") + lab(W - P - 4, H - P - 6, "WEAKENING", "end");
   s += `<text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${mut}">← weaker than market · stronger than market →</text>`;
-  R.filter(d => !d.focus).forEach(d => {          // other sectors: a faint dot only
+  R.filter(d => !named.includes(d)).forEach(d => {
     const t = d.trail[d.trail.length - 1]; if (!t || t[0] == null || t[1] == null) return;
-    s += `<circle cx="${X(t[0])}" cy="${Y(t[1])}" r="4" fill="${mut}" opacity=".45"><title>${esc(d.name)}: ${QN[d.q]}, rank #${d.rank}</title></circle>`;
+    s += `<circle cx="${X(t[0])}" cy="${Y(t[1])}" r="4.5" fill="${QC[d.q]}" opacity=".45"><title>${esc(d.name)}: ${QN[d.q]}, rank #${d.rank}</title></circle>`;
   });
-  R.filter(d => d.focus).forEach(d => {           // focus sectors: tail, dot and name
+  named.forEach(d => {
     const pts = d.trail.filter(t => t[0] != null && t[1] != null); if (!pts.length) return;
-    const col = {leading: "#1f8a5b", improving: "#3b5bd6", weakening: "#b07c00", lagging: "#c0392b"}[d.q];
+    const col = QC[d.q];
     s += `<polyline points="${pts.map(t => X(t[0]) + "," + Y(t[1])).join(" ")}" fill="none" stroke="${col}" stroke-width="2" opacity=".75"/>`;
     pts.slice(0, -1).forEach(t => { s += `<circle cx="${X(t[0])}" cy="${Y(t[1])}" r="2" fill="${col}" opacity=".6"/>`; });
     const L = pts[pts.length - 1], lx = X(L[0]), right = lx > W - 170;
     s += `<circle cx="${lx}" cy="${Y(L[1])}" r="7" fill="${col}" stroke="${ink}" stroke-width="1.2"><title>${esc(d.name)}: ${QN[d.q]}, rank #${d.rank}</title></circle>`;
-    s += `<text x="${lx + (right ? -11 : 11)}" y="${Y(L[1]) + 4}" text-anchor="${right ? "end" : "start"}" font-size="12" font-weight="700" fill="${ink}" paint-order="stroke" stroke="${css("--paper")}" stroke-width="3">${esc(d.name.length > 24 ? d.name.slice(0, 23) + "…" : d.name)}</text>`;
+    s += `<text x="${lx + (right ? -11 : 11)}" y="${Y(L[1]) + 4}" text-anchor="${right ? "end" : "start"}" font-size="12" font-weight="700" fill="${ink}" paint-order="stroke" stroke="${css("--paper")}" stroke-width="3">${esc(d.name.length > 26 ? d.name.slice(0, 25) + "…" : d.name)}</text>`;
   });
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Sector rotation chart">${s}</svg>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Rotation chart">${s}</svg>`;
 }
-drawRot();
-window.addEventListener("resize", () => { clearTimeout(window._rt); window._rt = setTimeout(drawRot, 200); });
-$("mov").innerHTML = `<div class="movr"><b>Money coming in:</b> ${(AP.rot_in || []).length ? AP.rot_in.map(s => `<span class="tag k-ready">${esc(s)}</span>`).join(" ") : '<span class="empty">no big moves up in the last 4 weeks</span>'}</div>
-  <div class="movr"><b>Money going out:</b> ${(AP.rot_out || []).length ? AP.rot_out.map(s => `<span class="tag k-out">${esc(s)}</span>`).join(" ") : '<span class="empty">no leader has dropped out</span>'}</div>`;
 const spark = rk => { const v = rk.filter(x => x != null); if (v.length < 2) return ""; const mx = Math.max(...v, 10), w = 84, h = 22;
   const pts = rk.map((r, i) => r == null ? null : `${i / (rk.length - 1) * w},${(r - 1) / (mx - 1 || 1) * (h - 4) + 2}`).filter(Boolean).join(" ");
   return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="rank over 12 weeks"><polyline points="${pts}" fill="none" stroke="${css("--teal")}" stroke-width="1.8"/></svg>`; };
-table($("rottab"), [
-  {k: "rank", t: "#", r: 1},
-  {k: "name", t: "Sector", f: r => `${r.focus ? "★ " : ""}<a class="secl" href="swing.html" data-sector="${esc(r.name)}">${esc(r.name)}</a>`, cl: () => "nm"},
-  {k: "q", t: "Phase", f: r => `<span class="tag q-${r.q}">${QN[r.q]}</span>`},
-  {k: "r4", t: "Rank 4 wks ago", r: 1, f: r => r.r4 ? `${r.r4} <span class="mv ${r.r4 > r.rank ? "up" : r.r4 < r.rank ? "dn" : ""}">${r.r4 > r.rank ? "▲" + (r.r4 - r.rank) : r.r4 < r.rank ? "▼" + (r.rank - r.r4) : ""}</span>` : "–"},
-  {k: "ranks", t: "12-week rank (up = better)", f: r => spark(r.ranks)},
-  {k: "r21", t: "1M", r: 1, f: r => `<span class="${cls(r.r21)}">${pct(r.r21)}</span>`},
-  {k: "r63", t: "3M", r: 1, f: r => `<span class="${cls(r.r63)}">${pct(r.r63)}</span>`},
-  {k: "st2", t: "% Stage 2", r: 1, f: r => (r.st2 ?? "–") + "%"},
-  {k: "n", t: "Stocks", r: 1},
-], (AP.rotation || []).map(r => ({...r, rank: r.rank})), "rank");
-// sort ascending by rank first time
-$("rottab").querySelector('th[data-k="rank"]').click();
+const pts_ = (v, d) => `${v ?? "–"}%${d ? ` <span class="mv ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : ""}${d}</span>` : ""}`;
+function drawRotTable() {
+  const fresh = $("rottab").cloneNode(false); $("rottab").replaceWith(fresh);
+  const all = LV[lv].filter(d => quad === "all" || d.q === quad).map(d => ({...d, ch: d.was && d.was[per] != null ? d.was[per] - d.rank : null}));
+  const R = showAll ? all : all.slice(0, 20);
+  $("rotmore").innerHTML = all.length > 20 ? `<button class="pill sm" type="button">${showAll ? "Show top 20 only" : `Show all ${all.length}`}</button>` : "";
+  table(fresh, [
+    {k: "rank", t: "#", r: 1},
+    {k: "name", t: {sector: "Sector", industry: "Industry", theme: "Theme"}[lv], f: r => `<div class="gname">${r.focus ? "★ " : ""}${esc(r.name)}</div><div class="fine" style="margin:0">${r.n} stocks</div>`, cl: () => "nm"},
+    {k: "q", t: "Verdict", f: r => r.q ? `<span class="tag q-${r.q}">${QN[r.q]}</span>` : "–"},
+    {k: "ch", t: `Rank ${per} ago → now`, r: 1, f: r => r.ch == null ? "–" : `${r.was[per]} → <b>${r.rank}</b> <span class="mv ${r.ch > 0 ? "up" : r.ch < 0 ? "dn" : ""}">${r.ch > 0 ? "▲" + r.ch : r.ch < 0 ? "▼" + (-r.ch) : ""}</span>`},
+    {k: "hist", t: "12-week rank", f: r => spark(r.hist)},
+    {k: "p50", t: "Above 50-DMA (5d)", r: 1, f: r => pts_(r.p50, r.p50d)},
+    {k: "nh", t: "Near 52W high (5d)", r: 1, f: r => pts_(r.nh, r.nhd)},
+    {k: "rs", t: "Median RS", r: 1},
+    {k: "r21", t: "1M", r: 1, f: r => `<span class="${cls(r.r21)}">${pct(r.r21)}</span>`},
+    {k: "r63", t: "3M", r: 1, f: r => `<span class="${cls(r.r63)}">${pct(r.r63)}</span>`},
+    {k: "steam", t: "Steam", f: r => `<span class="${r.steam === "Gaining" ? "up" : r.steam === "Fading" ? "dn" : ""}">${r.steam}</span>`},
+    {k: "leaders", t: "Leaders (Stage 2, best RS)", f: r => (r.leaders || []).map(x => `<a href="${tvUrl(x)}" target="_blank" rel="noopener">${esc(x)}</a>`).join(" ") || "–"},
+  ], R, "rank");
+  fresh.querySelector('th[data-k="rank"]').click();
+}
+$("rotmore").addEventListener("click", e => { if (e.target.closest("button")) { showAll = !showAll; drawRotTable(); } });
+function drawRotAll() { drawLevelTabs(); drawMovers(); drawRot(); drawRotTable();
+  const F = (AP.focus || {})[lv] || [];
+  $("focusline").innerHTML = `<b>Focus ${LVN[lv].toLowerCase()} today:</b> ${F.length ? F.map(x => `<span class="tag k-ready">${esc(x)}</span>`).join(" ") : '<span class="empty">none in Leading or Improving</span>'}`;
+  $("classnote").textContent = lv === "industry" && AP.n_classified < (D.n || 0) * 0.8
+    ? `NSE industry details are known for ${AP.n_classified} of ${D.n} stocks so far (a few hundred are added each evening). Until then, the others are grouped by sector.` : "";
+}
+drawRotAll();
+window.addEventListener("resize", () => { clearTimeout(window._rt); window._rt = setTimeout(drawRot, 200); });
 
 // ---------- 3. A+ cards
-const PASS = ["Stage 2", "Real setup", "Focus sector", "RS 80+", "Not extended", "Stop fits size rule", "No overhead supply", "Tight base", "No big sellers", "Not a chase", "Liquid & smooth"];
+const PASS = ["Stage 2", "Real setup", "Focus industry/theme", "RS 80+", "Not extended", "Stop fits size rule", "No overhead supply", "Tight base", "No big sellers", "Not a chase", "Liquid & smooth"];
 function card(a, i, extra) {
   const z = sizeOf(a);
   return `<article class="card">
     <div class="ch"><div style="display:flex;gap:12px;align-items:flex-start">
       <span class="rk" style="flex:none;${i === 0 && !extra ? "background:var(--y);color:#18181b" : ""}">${i + 1}</span>
       <div><h3><a href="${tvUrl(a.sym)}" target="_blank" rel="noopener">${esc(a.sym)}</a> ${rsb(a.rs)}</h3>
-      <div class="sub">${esc(a.name || "")}${a.name ? " · " : ""}${esc(a.sector)}${a.srank ? ` (#${a.srank}, ${QN[a.squad]})` : ""}</div>
+      <div class="sub">${esc(a.name || "")}${a.name ? " · " : ""}${esc(a.group || a.sector)}${a.srank ? ` (#${a.srank} of ${a.nlv}${a.squad ? ", " + QN[a.squad] : ""})` : ""}</div>
+      ${(a.themes || []).length ? `<div class="sub">${a.themes.map(t => (a.hot || []).includes(t) ? `<b>🔥 ${esc(t)}</b>` : esc(t)).join(" · ")}</div>` : ""}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="tag ${a.kind === "breakout" || a.kind === "pattern" ? "k-breakout" : a.kind === "ready" ? "k-ready" : "k-pullback"}">${esc(a.label)}</span><span class="tag st2">A+ · 0 reasons against</span></div></div></div>
       <div class="score" title="Quality out of 100">${a.q}<small>quality</small></div></div>
     <p class="why">${esc(a.why || "")}</p>
@@ -176,7 +216,7 @@ $("nearn").textContent = NR.length;
 table($("neartab"), [
   {k: "sym", t: "Stock", f: r => `<a href="${tvUrl(r.sym)}" target="_blank" rel="noopener">${esc(r.sym)}</a>`, cl: () => "nm"},
   {k: "label", t: "Setup", f: r => esc(r.label)},
-  {k: "sector", t: "Sector", f: r => esc(r.sector)},
+  {k: "group", t: "Industry", f: r => esc(r.group || r.sector)},
   {k: "rs", t: "RS", r: 1},
   {k: "why", t: "The reason against", f: r => `<span class="dn">✗ ${esc(r.flags[0][1])}</span>`},
 ], NR, "q");

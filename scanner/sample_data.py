@@ -154,3 +154,22 @@ def make(data_dir, n_stocks=420, n_days=1000, seed=7, end=dt.date(2026, 12, 3)):
 if __name__ == "__main__":
     import sys
     print(make(sys.argv[1]))
+
+
+def make_groups(data_dir, seed=11):
+    """Fake NSE industry classification and themes for the sample stocks (testing only)."""
+    import random
+    rnd = random.Random(seed)
+    uni = pd.read_csv(os.path.join(data_dir, "universe.csv"))
+    rows = []
+    for _, r in uni.iterrows():
+        sec = r["industry"]
+        k = rnd.randint(0, 4)
+        rows.append({"symbol": r["symbol"], "macro": sec, "sector": sec, "industry": f"{sec} - type {k % 2 + 1}",
+                     "basic": f"{sec} - group {k + 1}" if rnd.random() < 0.9 else "", "checked": "2026-12-01"})
+    pd.DataFrame(rows).to_csv(os.path.join(data_dir, "industry.csv"), index=False)
+    syms = list(uni["symbol"])
+    with open(os.path.join(data_dir, "themes.txt"), "w") as f:
+        for i, name in enumerate(["Defence", "Railways", "PSU Banks", "Capital Markets", "Renewable Energy", "EMS", "Hospitals", "Tiny theme"]):
+            mem = rnd.sample(syms, 2 if name == "Tiny theme" else rnd.randint(6, 14))
+            f.write(f"{name}: {', '.join(mem)}\n")
