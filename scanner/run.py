@@ -46,6 +46,14 @@ def main():
             print("[industry]", industry.update(data_dir, last), flush=True)
         except Exception as e:                  # never let this stop the website update
             print("[industry] skipped:", type(e).__name__, e, flush=True)
+    try:
+        import shutil
+        lg = os.path.join(data_dir, "industry_log.json")
+        if os.path.exists(lg):
+            os.makedirs(a.out, exist_ok=True)
+            shutil.copy(lg, os.path.join(a.out, "industry_log.json"))
+    except Exception:
+        pass
     D = analyze.analyze(bhav, idx, uni, industry.load(data_dir), industry.load_themes(data_dir))
     D["note"] = note
     D["built"] = dt.datetime.now(fetch.IST).strftime("%Y-%m-%dT%H:%M")
