@@ -248,7 +248,7 @@ def build(x):
         rows = [row(d["sym"], d["notes"][d["tags"].index(t)], [name]) for d in x["cooking"] if t in d["tags"]]
         add("cook_" + t, name, "Setups & patterns", CI[t], "Early signs that something is cooking.", rows)
     add("ipo", "IPO bases", "Setups & patterns", "✦", "Recent listings basing near or breaking out of their post-listing high.",
-        [row(d["sym"], (d["notes"] or [""])[0], ["IPO"]) for d in x["ipos"]])
+        [row(d["sym"], (d["notes"] or [""])[0], ["IPO"]) for d in x["ipos"] if set(d.get("tags") or []) & {"ipo_break", "ipo_base", "ipo_first"}])
     add("weekly", "Weekly setups (positional)", "Setups & patterns", "W", "Weekly-candle breakouts, tight weeks and 10-week pullbacks.",
         [row(d["sym"], (d["notes"] or [""])[0], ["Weekly"], d.get("plan")) for d in x["positional"]])
     add("monthly", "Monthly setups (investment)", "Setups & patterns", "M", "Monthly-candle breakouts and long bases for investing.",
