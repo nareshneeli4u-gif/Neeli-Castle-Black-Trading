@@ -1,0 +1,43 @@
+{
+ "nse_codes": [
+  403,
+  403,
+  403,
+  403,
+  403,
+  403
+ ],
+ "bse_code": 200,
+ "bse_rows": 5279,
+ "bse_sample": [
+  {
+   "SCRIP_CD": "500002",
+   "Scrip_Name": "ABB India Ltd",
+   "Status": "Active",
+   "GROUP": "A",
+   "FACE_VALUE": "2.00",
+   "ISIN_NUMBER": "INE117A01022",
+   "INDUSTRY": null,
+   "scrip_id": "ABB",
+   "Segment": "Equity",
+   "NSURL": "https://www.bseindia.com/stock-share-price/abb-india-ltd/abb/500002/",
+   "Issuer_Name": "ABB India Limited",
+   "Mktcap": "156853.52"
+  },
+  {
+   "SCRIP_CD": "500003",
+   "Scrip_Name": "Aegis Logistics Ltd",
+   "Status": "Active",
+   "GROUP": "A",
+   "FACE_VALUE": "1.00",
+   "ISIN_NUMBER": "INE208C01025",
+   "INDUSTRY": null,
+   "scrip_id": "AEGISLOG",
+   "Segment": "Equity",
+   "NSURL": "https://www.bseindia.com/stock-share-price/aegis-logistics-ltd/aegislog/500003/",
+   "Issuer_Name": "Aegis Logistics Ltd.",
+   "Mktcap": "53544.82"
+  }
+ ],
+ "bse": "matched 0 stocks"
+}
