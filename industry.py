@@ -21,8 +21,8 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COLS = ["symbol", "macro", "sector", "industry", "basic", "checked"]
-PER_RUN = 450          # stocks asked per evening
-TIME_BUDGET = 9 * 60   # seconds per evening, at most
+PER_RUN = 1300        # stocks asked per evening (stops at the time limit)
+TIME_BUDGET = 12 * 60  # seconds per evening, at most
 RECHECK_DAYS = 120
 
 
@@ -88,7 +88,7 @@ def update(data_dir, bhav_latest):
     rows, fails, t0 = [], 0, time.time()
     diag = {"nse_codes": []}
     for i, sym in enumerate(todo):
-        if time.time() - t0 > TIME_BUDGET or fails >= 8:
+        if time.time() - t0 > TIME_BUDGET or fails >= 4:
             break
         try:
             r = s.get("https://www.nseindia.com/api/quote-equity?symbol=" + urllib.parse.quote(sym), timeout=20)
@@ -101,7 +101,7 @@ def update(data_dir, bhav_latest):
             info = None
         if info is None:
             fails += 1
-            if fails in (3, 6):                         # refresh cookies and slow down
+            if fails == 2:                         # refresh cookies and slow down
                 time.sleep(5)
                 try:
                     s.get("https://www.nseindia.com/", timeout=15)
@@ -112,9 +112,9 @@ def update(data_dir, bhav_latest):
         rows.append({"symbol": sym, "macro": info.get("macro", ""), "sector": info.get("sector", ""), "industry": info.get("industry", ""),
                      "basic": info.get("basicIndustry", ""), "checked": today.isoformat()})
         time.sleep(0.35)
-    if len(rows) < 20 and fails >= 8:                # NSE refused: try BSE's full list of companies instead
+    if len(rows) < 20 and fails >= 4:                # NSE refused: try BSE's full list of companies instead
         try:
-            got = from_bse(s, todo, data_dir, diag)
+            got = from_bse(s, todo, data_dir, diag, t0 + TIME_BUDGET)
             rows = [r for r in got if r["symbol"] in set(todo)] or rows
         except Exception as e:
             diag["bse"] = f"{type(e).__name__}: {e}"[:200]
@@ -167,7 +167,7 @@ def _pick(rec, *names):
     return ""
 
 
-def from_bse(s, todo, data_dir, diag):
+def from_bse(s, todo, data_dir, diag, deadline):
     """BSE's list of active equity companies, matched to NSE symbols by ISIN (or by the same symbol)."""
     import io
     today = dt.date.today().isoformat()
@@ -190,19 +190,39 @@ def from_bse(s, todo, data_dir, diag):
         isin_sym = dict(zip(el["ISIN NUMBER"].astype(str).str.strip(), el["SYMBOL"].astype(str).str.strip()))
     except Exception as ex:
         diag["nse_isin"] = f"{type(ex).__name__}"
+    # BSE scrip code of each NSE symbol we want (matched by ISIN, else by the same symbol)
     want = set(todo)
-    rows, seen = [], set()
+    code_of = {}
     for rec in data:
         isin = _pick(rec, "ISIN_NUMBER", "ISIN")
         sym = isin_sym.get(isin) or _pick(rec, "scrip_id", "ScripId", "SCRIP_ID")
-        if sym not in want or sym in seen:
+        code = _pick(rec, "SCRIP_CD", "ScripCode")
+        if sym in want and code and sym not in code_of:
+            code_of[sym] = code
+    diag["bse_matched_codes"] = len(code_of)
+    rows, nfail = [], 0
+    for sym in todo:                                   # most traded first
+        if sym not in code_of or time.time() > deadline or nfail >= 10:
             continue
-        basic = _pick(rec, "ISubgroup Name", "ISubgroupName", "ISUBGROUP_NAME", "Basic Industry", "BasicIndustry")
-        indus = _pick(rec, "Igroup Name", "IgroupName", "IGROUP_NAME", "Industry New Name", "IndustryNewName", "INDUSTRY")
-        sect = _pick(rec, "Sector Name", "SectorName", "SECTOR_NAME", "Sector")
-        if not (basic or indus):
+        try:
+            r = s.get("https://api.bseindia.com/BseIndiaAPI/api/ComHeadernew/w?quotetype=EQ&scripcode=" + code_of[sym] + "&seriesid=",
+                      headers=h, timeout=20)
+            rec = r.json()
+        except Exception as e:
+            nfail += 1
+            diag.setdefault("bse_errors", []).append(type(e).__name__)
             continue
-        seen.add(sym)
-        rows.append({"symbol": sym, "macro": "", "sector": sect, "industry": indus, "basic": basic, "checked": today})
-    diag["bse"] = f"matched {len(rows)} stocks"
+        if "bse_quote_sample" not in diag:
+            diag["bse_quote_sample"] = rec
+        if isinstance(rec, list):
+            rec = rec[0] if rec else {}
+        basic = _pick(rec, "ISubGroup", "ISubgroup", "ISubGroupName", "BasicIndustry", "Basic Industry")
+        indus = _pick(rec, "IGroup", "IGroupName", "IndustryNew", "Industry New", "Industry")
+        sect = _pick(rec, "Sector", "SectorName", "SectorNew")
+        macro = _pick(rec, "MacroSector", "Macro")
+        nfail = 0
+        if basic or indus:
+            rows.append({"symbol": sym, "macro": macro, "sector": sect, "industry": indus, "basic": basic, "checked": today})
+        time.sleep(0.25)
+    diag["bse"] = f"classified {len(rows)} stocks from BSE stock pages"
     return rows

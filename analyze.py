@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from . import aplus as AX
+from . import scans as SCN
 from . import longterm as LT
 from . import patterns as PT
 from . import settings as S
@@ -106,6 +107,20 @@ def linfit_r2(y):
 
 
 # ---------------------------------------------------------------- main
+
+def _nifty500_gate(idx):
+    """Nifty 500 above its 50-day average? (the Tight-spot VCP market gate)"""
+    try:
+        ip = idx.pivot_table(index="date", columns="index", values="close").sort_index()
+        s = ip["Nifty 500"].dropna()
+        if len(s) < 50:
+            return None
+        sma = s.rolling(50).mean().iloc[-1]
+        ok = bool(s.iloc[-1] > sma)
+        return (ok, f"Nifty 500 {'above' if ok else 'BELOW'} its 50-day average ({s.iloc[-1]:,.0f} vs {sma:,.0f})" + ("" if ok else ": no new buys"))
+    except Exception:
+        return None
+
 
 def analyze(bhav, idx, uni, ind=None, themes=None):
     P_full = build_panels(bhav)
@@ -557,11 +572,25 @@ def analyze(bhav, idx, uni, ind=None, themes=None):
 
     LONG = LT.analyze_long(P_full, syms, M, names, top_secs)
 
+    # ---------- scans hub, search index and stock profiles
+    try:
+        SC = SCN.build({"c": c, "o": o, "h": h, "l": l, "v": v, "e10": e10, "e21": e21, "e50": e50, "s50": s50, "s150": s150,
+                        "v50": v50, "hi52": hi52, "lo52": lo52, "M": M, "syms": syms, "names": names, "dates": dates, "T": T, "AP": AP,
+                        "rs_prev": rank99(rs_rating(c, max(T - 5, 0))), "top10": top10, "swing": out_sw, "patterns": pats,
+                        "cooking": cook, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"],
+                        "s200": s200, "market_gate": _nifty500_gate(idx)})
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        SC = {"scans": [], "profiles": {}, "bars": {"d": [], "s": {}}, "index": []}
+    AP.pop("group_of", None)
+    AP.pop("themes_of", None)
+
     VERD = {"strength": "full", "healthy": "full", "mixed": "half", "soft": "cash", "weak": "cash"}
     verdict = {"now": VERD.get(read, "half"), "last": [VERD.get(x) if x else None for x in reads[-10:]]}
 
     return {
-        "ap": AP, "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
+        "ap": AP, "sc": SC, "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
         "charts_m": LONG["charts_m"], "weeks": LONG["weeks"], "months": LONG["months"], "top10": top10, "top10_pool": len(cands), "patterns": pats,
         "asof": last.strftime("%Y-%m-%d"), "asof_txt": last.strftime("%d %b %Y"), "n": len(syms), "adv": adv, "dec": dec,
         "read": read, "reads": READS, "lede": lede, "today": today, "yday": yday, "strip": strip,
