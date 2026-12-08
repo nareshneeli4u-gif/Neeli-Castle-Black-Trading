@@ -22,7 +22,14 @@ def r1(x, d=1):
     return None if np.isnan(x) or np.isinf(x) else round(x, d)
 
 
-def stock_panels(cf):
+def rsi14(cf):
+    d = cf.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean()
+    return 100 - 100 / (1 + up / dn.replace(0, np.nan))
+
+
+def stock_panels(cf, hf=None, lf=None, vf=None):
     """Per-stock daily panels used by every level (computed once)."""
     r21 = cf / cf.shift(21) - 1
     r63 = cf / cf.shift(63) - 1
@@ -35,7 +42,16 @@ def stock_panels(cf):
     rs = comp.rank(axis=1, pct=True) * 99
     lr = np.log(cf / cf.shift(1)).clip(-0.2, 0.2)
     k = min(K, len(cf))
-    return {"r21": r21.iloc[-k:], "r63": r63.iloc[-k:], "a50": a50.iloc[-k:], "nh": nh.iloc[-k:], "rs": rs.iloc[-k:],
+    extra = {}
+    a20 = (cf > cf.ewm(span=20, adjust=False).mean()).astype(float).where(cf.notna())
+    extra["a20"] = a20.iloc[-k:]
+    extra["rsi"] = rsi14(cf).iloc[-k:]
+    if hf is not None and lf is not None and vf is not None:
+        rng = (hf - lf).replace(0, np.nan)
+        mfv = (((cf - lf) - (hf - cf)) / rng).fillna(0) * vf
+        cmf = mfv.rolling(20, min_periods=10).sum() / vf.rolling(20, min_periods=10).sum().replace(0, np.nan)
+        extra["cmf"] = cmf.iloc[-k:]
+    return {**extra, "r21": r21.iloc[-k:], "r63": r63.iloc[-k:], "a50": a50.iloc[-k:], "nh": nh.iloc[-k:], "rs": rs.iloc[-k:],
             "lr": lr.iloc[-160:], "mkt": lr.iloc[-160:].mean(axis=1)}
 
 
@@ -57,6 +73,9 @@ def level(members, SP, dates):
         "p50": _agg(L, SP["a50"], "mean") * 100, "nh": _agg(L, SP["nh"], "mean") * 100, "rs": _agg(L, SP["rs"], "median"),
     }
     score = sum(m.rank(axis=0, pct=True) for m in met.values()) / len(met) * 100       # groups x days
+    side = {"a20": _agg(L, SP["a20"], "mean") * 100, "rsi": _agg(L, SP["rsi"], "median")}
+    if "cmf" in SP:
+        side["cmf"] = _agg(L, SP["cmf"], "mean")
     rank = score.rank(axis=0, ascending=False, method="first")
     k = score.shape[1]
     # rotation (RRG-style) from the groups' equal-weight daily returns vs the whole market
@@ -87,9 +106,30 @@ def level(members, SP, dates):
             "p50": r1(p50.iloc[-1], 0), "p50d": r1(d5, 0),
             "nh": r1(met["nh"].loc[g].iloc[-1], 0), "nhd": r1(met["nh"].loc[g].iloc[-1] - met["nh"].loc[g].iloc[-6], 0) if k > 6 else None,
             "rs": r1(met["rs"].loc[g].iloc[-1], 0), "steam": steam,
+            "a20": r1(side["a20"].loc[g].iloc[-1], 0), "rsi14": r1(side["rsi"].loc[g].iloc[-1], 0),
+            **_money(side, g, k),
         })
     out.sort(key=lambda d: d["rank"])
     return out
+
+
+def _money(side, g, k):
+    """Chaikin money flow (20 days) of the group: are big players accumulating or distributing?"""
+    if "cmf" not in side or g not in side["cmf"].index:
+        return {"cmf": None, "money": None}
+    cm = side["cmf"].loc[g]
+    now, ago = cm.iloc[-1], cm.iloc[-6] if k > 6 else cm.iloc[0]
+    if pd.isna(now):
+        return {"cmf": None, "money": None}
+    if now >= 0.05 and now >= ago:
+        m = "Accumulating"
+    elif now < -0.05 and now <= ago:
+        m = "Distributing"
+    elif now > ago + 0.02:
+        m = "Improving"
+    else:
+        m = "Neutral"
+    return {"cmf": r1(now, 3), "money": m}
 
 
 def heat(d):

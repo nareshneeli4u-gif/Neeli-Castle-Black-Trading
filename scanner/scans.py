@@ -336,6 +336,103 @@ def build(x):
         "The first big-volume day (3×+) after 15 quiet days, closing strongly above the 21 EMA (PRANAV type). Often the start of a move. "
         "Buy above today's high, stop under today's low.", [z[1] for z in wake[:40]])
 
+    # ---------------------------------------------------------------- "3 Patti" style (rebuilt from Screeningmantis' columns)
+    # What all 15 of their 08-Dec-2026 picks share:
+    #   card 1  trend   : price above the 10, 20, 50 (and 200) EMA, 0-22% above the 20 EMA, 10 EMA crossed above 20 EMA in the last ~25 days
+    #   card 2  breakout: a close above the 20-day high on 1.8x+ volume in the last 1-8 sessions, still holding above that level
+    #   card 3  rest    : today's volume at or below the 9-day average, RSI 50-76, price at or above the daily pivot (PP)
+    from .rotation import rsi14
+    ema20 = c.ewm(span=20, adjust=False).mean()
+    ema200 = c.ewm(span=200, adjust=False, min_periods=150).mean()
+    rsi = rsi14(c)
+    lvl_ind = {d["name"]: d for d in AP["levels"].get("industry", [])}
+    lvl_th = {d["name"]: d for d in AP["levels"].get("theme", [])}
+    lvl_sec = {d["name"]: d for d in AP["levels"].get("sector", [])}
+    n_ind_ = max(1, len(lvl_ind))
+    patti = []
+    for s in syms:
+        r = M.loc[s]
+        if r["turn"] < 3:
+            continue
+        cl, hs, ls, vs = c[s].values, h[s].values, l[s].values, v[s].values
+        n = len(cl)
+        if n < 40 or np.isnan(cl[-1]):
+            continue
+        E10, E20, E50 = e10[s].values, ema20[s].values, e50[s].values
+        E200 = ema200[s].iloc[-1]
+        # card 1: trend
+        if not (cl[-1] > E10[-1] and cl[-1] > E20[-1] and cl[-1] > E50[-1]) or E10[-1] <= E20[-1]:
+            continue
+        if pd.notna(E200) and cl[-1] < E200:
+            continue
+        f20 = (cl[-1] / E20[-1] - 1) * 100
+        if f20 > 22:
+            continue
+        cross = None
+        for k in range(0, 30):
+            if E10[-2 - k] <= E20[-2 - k]:
+                cross = k + 1
+                break
+        if cross is None or cross > 25:
+            continue
+        # card 2: a volume breakout in the last 1-8 sessions, still holding
+        bo = None
+        for k in range(1, 9):
+            i = n - 1 - k
+            if i < 21:
+                break
+            lvl = np.nanmax(hs[i - 20:i])
+            av = np.nanmean(vs[i - 20:i])
+            if cl[i] > lvl and av > 0 and vs[i] >= 1.8 * av:
+                bo = (i, lvl, vs[i] / av)
+                break
+        if bo is None:
+            continue
+        i, lvl, bovol = bo
+        if cl[-1] < lvl * 0.99:
+            continue
+        gain = (cl[-1] / lvl - 1) * 100
+        if gain > 25:
+            continue
+        # card 3: resting quietly, momentum healthy, above the daily pivot
+        v19 = vs[-1] / np.nanmean(vs[-10:-1]) if np.nanmean(vs[-10:-1]) > 0 else 9
+        if v19 > 1.05:
+            continue
+        rv = rsi[s].iloc[-1]
+        if not (50 <= rv <= 76):
+            continue
+        pp = (hs[-2] + ls[-2] + cl[-2]) / 3
+        r1_ = 2 * pp - ls[-2]
+        if cl[-1] < pp * 0.995:
+            continue
+        piv = "above R1" if cl[-1] > r1_ else "near R1" if cl[-1] >= r1_ * 0.99 else "between PP and R1"
+        # booming sector?
+        grp = group_of.get(s, r["sector"])
+        gi = lvl_ind.get(grp) or lvl_sec.get(r["sector"])
+        hot_th = [t for t in themes_of.get(s, []) if t in focus_th]
+        hot = grp in focus_ind or bool(hot_th) or (gi is not None and (gi.get("money") in ("Accumulating", "Improving")) and gi["rank"] <= max(10, n_ind_ // 3))
+        plan = {"entry": tick(np.nanmax(hs[-3:]) * 1.002)}
+        plan["stop"] = tick(max(np.nanmin(ls[-3:]), lvl * 0.97) * 0.995)
+        if plan["entry"] <= plan["stop"]:
+            plan["stop"] = tick(np.nanmin(ls[-5:]) * 0.99)
+        plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+        gtxt = f"{grp} #{gi['rank']}" + (f", money {gi['money'].lower()}" if gi and gi.get("money") else "") if gi else grp
+        tags = ["3 Patti"] + (["🔥 Booming sector"] if hot else [])
+        patti.append((rv, hot, row(s, f"Breakout {dates[i - n].strftime('%d %b')} on {bovol:.1f}× volume, {gain:+.1f}% above the breakout level; "
+                                     f"10×20 EMA cross {cross} day{'s' if cross > 1 else ''} ago; {f20:.1f}% over the 20 EMA; RSI {rv:.0f}; "
+                                     f"volume today {v19:.1f}× the 9-day average; price {piv}. Sector: {gtxt}"
+                                     + (f"; hot theme {', '.join(hot_th)}" if hot_th else ""), tags, plan)))
+    patti.sort(key=lambda z: -z[0])                         # RSI high to low, as Screeningmantis sorts
+    add("patti3", "3 Patti (all)", "Swing", "♠",
+        "Rebuilt from the Screeningmantis '3 Patti' columns: (1) trend: above the 10/20/50/200 EMA, 10 EMA crossed over the 20 EMA within ~25 days; "
+        "(2) breakout: closed above the 20-day high on 1.8×+ volume in the last 1–8 days and still holding; "
+        "(3) rest: today's volume at or below the 9-day average, RSI 50–76, price at or above the daily pivot. Sorted by RSI. "
+        "Not their exact code: a close copy built from what their table shows.", [z[2] for z in patti[:60]])
+    add("patti3_hot", "3 Patti in booming sectors", "Swing", "♠",
+        "The 3 Patti list kept only for stocks whose industry or theme is hot today: a focus industry/theme on the A+ page, "
+        "or a top-ranked industry where money flow is accumulating or improving. As their own users say: strong sector first, then the stock.",
+        [z[2] for z in patti if z[1]][:40])
+
     # ---------------------------------------------------------------- existing lists as scans
     add("aplus", "A+ setups", "Swing", "A+", "Stage 2 leaders in the hottest industries and themes that passed every check.",
         [row(d["sym"], d["label"] + " · " + (d["why"] or ""), [d["label"]], d) for d in AP["aplus"] + AP["more"]])

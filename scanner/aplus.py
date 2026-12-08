@@ -122,7 +122,7 @@ def build(ctx):
     cycle["breadth_trend"] = trend
 
     # ------------------------------------------------------------ 2. rotation: sectors, industry groups, themes
-    SP = RT.stock_panels(cf)
+    SP = RT.stock_panels(cf, P_full["high"].reindex(columns=syms), P_full["low"].reindex(columns=syms), P_full["vol"].reindex(columns=syms))
     sec_of = sector.reindex(syms)
     sec_m = {g: list(ix) for g, ix in sec_of.groupby(sec_of).groups.items() if g != "Other" and len(ix) >= 4}
     ind_of, theme_m, n_classified = IND.groups_for(syms, sector, ctx.get("ind", pd.DataFrame()), ctx.get("themes", {}))
