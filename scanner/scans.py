@@ -226,6 +226,73 @@ def build(x):
         "Schaap's ADXcellence: an established trend (ADX was above 25) pulls back to the 21 EMA while ADX cools and -DI never crosses above +DI. "
         "Buy when price turns back up over the day's high.", [v_[1] for v_ in adxt[:50]])
 
+    # ---------------------------------------------------------------- sellers dried up (accumulation before the move)
+    # 1. a demand day 6-40 sessions ago: up 3%+ (or a strong close) on 2x normal volume
+    # 2. since then: no heavy-volume selling, red days on light volume, the last 5 days the quietest
+    # 3. buyers defend the demand-day low; price drifts back up near the post-demand high
+    dry = []
+    for s in syms:
+        r = M.loc[s]
+        if pd.isna(r["e50"]) or r["turn"] < 5 or r["close"] < r["e50"]:
+            continue
+        cl, op, hs, ls, vs = c[s].values, o[s].values, h[s].values, l[s].values, v[s].values
+        va = v50[s].values
+        n = len(cl)
+        if n < 70:
+            continue
+        best = None
+        for k in range(6, 41):                       # demand day k sessions ago (most recent first)
+            i = n - 1 - k
+            if np.isnan(cl[i]) or np.isnan(va[i - 1]) or va[i - 1] <= 0:
+                continue
+            chg_i = cl[i] / cl[i - 1] - 1
+            rng_i = hs[i] - ls[i]
+            strong = rng_i > 0 and (cl[i] - ls[i]) / rng_i >= 0.7
+            if vs[i] >= 2.0 * va[i - 1] and (chg_i >= 0.03 or (chg_i > 0.015 and strong)):
+                best = i
+                break
+        if best is None:
+            continue
+        i = best
+        after = slice(i + 1, n)
+        ca, oa, va_, la, ha = cl[after], op[after], vs[after], ls[after], hs[after]
+        prev = cl[i:n - 1]
+        red = ca < prev
+        base_v = va[i - 1]
+        drop = ca / prev - 1
+        if np.any(red & (va_ > 1.5 * base_v) & (drop <= -0.015)):   # a big seller showed up: skip
+            continue
+        red_v = va_[red].mean() / base_v if red.any() else 0.0
+        if red.any() and red_v > 0.85:
+            continue
+        v5 = np.nanmean(vs[-5:]) / base_v
+        if v5 > 0.75:
+            continue
+        if np.nanmin(la) < ls[i] * 0.995:               # demand-day low must hold
+            continue
+        top = max(hs[i], np.nanmax(ha))
+        off = (cl[-1] / top - 1) * 100
+        dip = (np.nanmin(la) / top - 1) * 100
+        if off < -10 or dip < -18:
+            continue
+        days = n - 1 - i
+        plan = {"entry": tick(np.nanmax(hs[-5:]) * 1.002), "stop": tick(min(np.nanmin(ls[-10:]), ls[i]) * 0.995)}
+        if plan["entry"] <= plan["stop"]:
+            continue
+        plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+        dvol = vs[i] / base_v
+        score = dvol * 4 + (1 - v5) * 30 + (1 - red_v) * 15 + (r["rs"] or 0) / 5 + (10 + off)
+        dry.append((score, row(s, f"Demand day {dates[i - n].strftime('%d %b')}: {(cl[i] / cl[i - 1] - 1) * 100:+.1f}% on {dvol:.1f}× volume. "
+                                  f"{days} days since: no big-volume selling, red days at {red_v:.1f}× volume, last 5 days {v5:.1f}× (sellers gone). "
+                                  f"Held above the demand-day low, now {abs(off):.1f}% below the high",
+                                  ["Sellers dried up"] + (["Stage 2"] if r["stage2"] else []), plan)))
+    dry.sort(key=lambda z: -z[0])
+    add("sellers_dry", "Sellers dried up (before the move)", "Swing", "◔",
+        "A big-volume up day (demand), then a quiet pullback where every red day is on light volume and nobody sells hard; "
+        "the last 5 days are the quietest, the demand-day low holds and price creeps back toward the high. "
+        "These often rally suddenly. Buy above the last 5 days' high; stop under the 10-day low.",
+        [d_[1] for d_ in dry[:50]])
+
     # ---------------------------------------------------------------- existing lists as scans
     add("aplus", "A+ setups", "Swing", "A+", "Stage 2 leaders in the hottest industries and themes that passed every check.",
         [row(d["sym"], d["label"] + " · " + (d["why"] or ""), [d["label"]], d) for d in AP["aplus"] + AP["more"]])
