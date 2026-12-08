@@ -37,7 +37,7 @@
    "Mktcap": "53328.26"
   }
  ],
- "bse_matched_codes": 322,
+ "bse_matched_codes": 150,
  "bse_quote_sample": {
   "SecurityId": "ITBEES",
   "Grp_Index": "B",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 172 stocks from BSE stock pages"
+ "bse": "classified 0 stocks from BSE stock pages"
 }
