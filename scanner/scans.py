@@ -339,8 +339,8 @@ def build(x):
     # ---------------------------------------------------------------- "3 Patti" style (rebuilt from Screeningmantis' columns)
     # What all 15 of their 08-Dec-2026 picks share:
     #   card 1  trend   : price above the 10, 20, 50 (and 200) EMA, 0-22% above the 20 EMA, 10 EMA crossed above 20 EMA in the last ~25 days
-    #   card 2  breakout: a close above the 20-day high on 1.8x+ volume in the last 1-8 sessions, still holding above that level
-    #   card 3  rest    : today's volume at or below the 9-day average, RSI 50-76, price at or above the daily pivot (PP)
+    #   card 2  breakout: first close above the latest swing (fractal) high on 2x+ volume in the last 1-8 sessions, still holding
+    #   card 3  rest    : today's volume at or below the 9-day average, RSI 50+, price at or above the daily pivot (PP)
     from .rotation import rsi14
     ema20 = c.ewm(span=20, adjust=False).mean()
     ema200 = c.ewm(span=200, adjust=False, min_periods=150).mean()
@@ -349,10 +349,13 @@ def build(x):
     lvl_th = {d["name"]: d for d in AP["levels"].get("theme", [])}
     lvl_sec = {d["name"]: d for d in AP["levels"].get("sector", [])}
     n_ind_ = max(1, len(lvl_ind))
+    import re as _re
+    etf = _re.compile(r"(BEES|ETF|IETF|NIFTY|SENSEX|SML\d|MID\d|LIQUID|GILT|GOLD\d|SILVER\d)")
     patti = []
     for s in syms:
         r = M.loc[s]
-        if r["turn"] < 3:
+        nm = names.get(s, "")
+        if r["turn"] < 3 or etf.search(s) or "ETF" in nm.upper() or "FUND" in nm.upper():
             continue
         cl, hs, ls, vs = c[s].values, h[s].values, l[s].values, v[s].values
         n = len(cl)
@@ -366,7 +369,7 @@ def build(x):
         if pd.notna(E200) and cl[-1] < E200:
             continue
         f20 = (cl[-1] / E20[-1] - 1) * 100
-        if f20 > 22:
+        if f20 > 21:
             continue
         cross = None
         for k in range(0, 30):
@@ -375,15 +378,22 @@ def build(x):
                 break
         if cross is None or cross > 25:
             continue
-        # card 2: a volume breakout in the last 1-8 sessions, still holding
+        # card 2: a FRACTAL breakout on volume in the last 1-8 sessions (their charts mark these "FB"):
+        # the first close above the latest swing high (a high with 2 lower highs on each side), on 2x+ the 20-day volume
         bo = None
         for k in range(1, 9):
             i = n - 1 - k
-            if i < 21:
+            if i < 25:
                 break
-            lvl = np.nanmax(hs[i - 20:i])
+            lvl = None
+            for j in range(i - 3, max(i - 60, 2), -1):           # latest swing high confirmed before day i
+                if hs[j] > max(hs[j - 2], hs[j - 1]) and hs[j] > max(hs[j + 1], hs[j + 2]):
+                    lvl = hs[j]
+                    break
+            if lvl is None:
+                continue
             av = np.nanmean(vs[i - 20:i])
-            if cl[i] > lvl and av > 0 and vs[i] >= 1.8 * av:
+            if cl[i] > lvl and cl[i - 1] <= lvl and av > 0 and vs[i] >= 2.0 * av:
                 bo = (i, lvl, vs[i] / av)
                 break
         if bo is None:
@@ -399,7 +409,7 @@ def build(x):
         if v19 > 1.05:
             continue
         rv = rsi[s].iloc[-1]
-        if not (50 <= rv <= 76):
+        if not rv >= 50:
             continue
         pp = (hs[-2] + ls[-2] + cl[-2]) / 3
         r1_ = 2 * pp - ls[-2]
@@ -425,8 +435,8 @@ def build(x):
     patti.sort(key=lambda z: -z[0])                         # RSI high to low, as Screeningmantis sorts
     add("patti3", "3 Patti (all)", "Swing", "♠",
         "Rebuilt from the Screeningmantis '3 Patti' columns: (1) trend: above the 10/20/50/200 EMA, 10 EMA crossed over the 20 EMA within ~25 days; "
-        "(2) breakout: closed above the 20-day high on 1.8×+ volume in the last 1–8 days and still holding; "
-        "(3) rest: today's volume at or below the 9-day average, RSI 50–76, price at or above the daily pivot. Sorted by RSI. "
+        "(2) fractal breakout: the first close above the latest swing high on 2×+ volume in the last 1–8 days, still holding; "
+        "(3) rest: today's volume at or below the 9-day average, RSI 50 or more, price at or above the daily pivot. Sorted by RSI. "
         "Not their exact code: a close copy built from what their table shows.", [z[2] for z in patti[:60]])
     add("patti3_hot", "3 Patti in booming sectors", "Swing", "♠",
         "The 3 Patti list kept only for stocks whose industry or theme is hot today: a focus industry/theme on the A+ page, "
