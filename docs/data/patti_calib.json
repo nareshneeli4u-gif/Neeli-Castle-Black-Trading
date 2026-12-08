@@ -1,0 +1,1600 @@
+{
+ "day": "2026-12-08",
+ "reference": [
+  "HEGAM",
+  "KRISHNADEF",
+  "SYNCOMF",
+  "NAHARSPING",
+  "SHYAMMETL",
+  "GMMPFAUDLR",
+  "MTARTECH",
+  "DWARKESH",
+  "DHANBANK",
+  "URBANCO",
+  "TCPLPACK",
+  "NETWEB",
+  "ANDHRSUGAR",
+  "JAGRAN",
+  "INDNIPPON"
+ ],
+ "best": [
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 209,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 209,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 210,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 210,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 212,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 212,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 213,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 213,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 213,
+   "rules": {
+    "trend": "t_10_20",
+    "t200": true,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 215,
+   "rules": {
+    "trend": "t_10_20",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 216,
+   "rules": {
+    "trend": "t_10_20",
+    "t200": true,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 218,
+   "rules": {
+    "trend": "t_10_20",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 250,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": false,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 251,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": false,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 251,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": false,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 252,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": false,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 254,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": false,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 255,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": false,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 255,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": false,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 256,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": false,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 265,
+   "rules": {
+    "trend": "t_10_20",
+    "t200": false,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 269,
+   "rules": {
+    "trend": "t_10_20",
+    "t200": false,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 279,
+   "rules": {
+    "trend": "t_10_20",
+    "t200": false,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 283,
+   "rules": {
+    "trend": "t_10_20",
+    "t200": false,
+    "align": false,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "ma",
+    "pp": false,
+    "f20": null
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  },
+  {
+   "matched": 13,
+   "of": 15,
+   "total": 284,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": true,
+    "cross": null,
+    "bo": "fr3",
+    "bowin": 12,
+    "bovol": 0,
+    "v19": null,
+    "rsi": "50",
+    "pp": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DHANBANK",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "TCPLPACK",
+    "URBANCO"
+   ]
+  }
+ ],
+ "ref_features": {
+  "HEGAM": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 27,
+   "f20": 20.22,
+   "rsi": 74.47,
+   "rsi_ma": 64.18,
+   "v19": 0.26,
+   "pp": true,
+   "bo": {
+    "hi20_first": [
+     4,
+     10.54,
+     11.85
+    ],
+    "hi20": [
+     4,
+     10.54,
+     11.85
+    ],
+    "hi50_first": [
+     4,
+     10.54,
+     11.85
+    ],
+    "hi50": [
+     4,
+     10.54,
+     11.85
+    ],
+    "fr2_first": [
+     5,
+     8.52,
+     30.42
+    ],
+    "fr2": [
+     2,
+     1.04,
+     30.42
+    ],
+    "fr3_first": [
+     5,
+     8.52,
+     22.07
+    ],
+    "fr3": [
+     1,
+     0.67,
+     22.07
+    ],
+    "fr5_first": [
+     5,
+     8.52,
+     17.3
+    ],
+    "fr5": [
+     1,
+     0.67,
+     17.3
+    ]
+   }
+  },
+  "KRISHNADEF": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 8,
+   "f20": 13.54,
+   "rsi": 72.57,
+   "rsi_ma": 58.8,
+   "v19": 0.44,
+   "pp": true,
+   "bo": {
+    "hi20_first": [
+     2,
+     6.71,
+     4.91
+    ],
+    "hi20": [
+     2,
+     6.71,
+     4.91
+    ],
+    "hi50_first": [
+     2,
+     6.71,
+     4.91
+    ],
+    "hi50": [
+     2,
+     6.71,
+     4.91
+    ],
+    "fr2_first": [
+     5,
+     3.45,
+     12.78
+    ],
+    "fr2": [
+     1,
+     1.27,
+     12.78
+    ],
+    "fr3_first": [
+     5,
+     3.45,
+     12.78
+    ],
+    "fr3": [
+     1,
+     1.27,
+     12.78
+    ],
+    "fr5_first": [
+     5,
+     3.45,
+     12.78
+    ],
+    "fr5": [
+     1,
+     1.27,
+     12.78
+    ]
+   }
+  },
+  "SYNCOMF": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 11,
+   "f20": 16.08,
+   "rsi": 68.27,
+   "rsi_ma": 65.64,
+   "v19": 0.47,
+   "pp": false,
+   "bo": {
+    "hi20_first": [
+     1,
+     2.36,
+     -3.57
+    ],
+    "hi20": [
+     1,
+     2.36,
+     -3.57
+    ],
+    "hi50_first": [
+     1,
+     2.36,
+     -3.57
+    ],
+    "hi50": [
+     1,
+     2.36,
+     -3.57
+    ],
+    "fr2_first": [
+     10,
+     2.53,
+     29.91
+    ],
+    "fr2": [
+     1,
+     2.36,
+     29.91
+    ],
+    "fr3_first": [
+     10,
+     2.53,
+     29.91
+    ],
+    "fr3": [
+     1,
+     2.36,
+     29.91
+    ],
+    "fr5_first": [
+     10,
+     2.53,
+     29.91
+    ],
+    "fr5": [
+     1,
+     2.36,
+     29.91
+    ]
+   }
+  },
+  "NAHARSPING": "not in our liquid list",
+  "SHYAMMETL": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": null,
+   "f20": 3.75,
+   "rsi": 63.85,
+   "rsi_ma": 60.28,
+   "v19": 1.1,
+   "pp": true,
+   "bo": {
+    "hi20_first": [
+     5,
+     2.62,
+     -0.77
+    ],
+    "hi20": [
+     5,
+     2.62,
+     -0.77
+    ],
+    "hi50_first": [
+     5,
+     2.62,
+     -0.77
+    ],
+    "hi50": [
+     5,
+     2.62,
+     -0.77
+    ],
+    "fr2_first": [
+     5,
+     2.62,
+     -0.77
+    ],
+    "fr2": [
+     5,
+     2.62,
+     -0.77
+    ],
+    "fr3_first": [
+     5,
+     2.62,
+     -0.77
+    ],
+    "fr3": [
+     5,
+     2.62,
+     -0.77
+    ],
+    "fr5_first": [
+     5,
+     2.62,
+     -0.77
+    ],
+    "fr5": [
+     5,
+     2.62,
+     -0.77
+    ]
+   }
+  },
+  "GMMPFAUDLR": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 6,
+   "f20": 10.8,
+   "rsi": 64.4,
+   "rsi_ma": 54.76,
+   "v19": 0.32,
+   "pp": true,
+   "bo": {
+    "hi20_first": [
+     4,
+     5.12,
+     3.16
+    ],
+    "hi20": [
+     4,
+     5.12,
+     3.16
+    ],
+    "hi50_first": null,
+    "hi50": null,
+    "fr2_first": [
+     6,
+     0.96,
+     18.74
+    ],
+    "fr2": [
+     2,
+     0.76,
+     18.74
+    ],
+    "fr3_first": [
+     6,
+     0.96,
+     18.74
+    ],
+    "fr3": [
+     1,
+     1.82,
+     18.74
+    ],
+    "fr5_first": [
+     6,
+     0.96,
+     18.74
+    ],
+    "fr5": [
+     1,
+     1.82,
+     18.74
+    ]
+   }
+  },
+  "MTARTECH": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 4,
+   "f20": 8.14,
+   "rsi": 62.01,
+   "rsi_ma": 46.68,
+   "v19": 0.45,
+   "pp": true,
+   "bo": {
+    "hi20_first": null,
+    "hi20": null,
+    "hi50_first": null,
+    "hi50": null,
+    "fr2_first": [
+     5,
+     5.26,
+     16.94
+    ],
+    "fr2": [
+     2,
+     0.79,
+     16.94
+    ],
+    "fr3_first": [
+     5,
+     5.26,
+     16.94
+    ],
+    "fr3": [
+     1,
+     0.59,
+     16.94
+    ],
+    "fr5_first": [
+     5,
+     5.26,
+     15.46
+    ],
+    "fr5": [
+     1,
+     0.59,
+     15.46
+    ]
+   }
+  },
+  "DWARKESH": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 8,
+   "f20": 8.18,
+   "rsi": 62.08,
+   "rsi_ma": 55.6,
+   "v19": 0.34,
+   "pp": false,
+   "bo": {
+    "hi20_first": [
+     5,
+     7.58,
+     0.89
+    ],
+    "hi20": [
+     5,
+     7.58,
+     0.89
+    ],
+    "hi50_first": null,
+    "hi50": null,
+    "fr2_first": [
+     8,
+     3.39,
+     14.59
+    ],
+    "fr2": [
+     3,
+     0.92,
+     14.59
+    ],
+    "fr3_first": [
+     7,
+     6.24,
+     9.27
+    ],
+    "fr3": [
+     2,
+     1.28,
+     9.27
+    ],
+    "fr5_first": [
+     7,
+     6.24,
+     9.27
+    ],
+    "fr5": [
+     1,
+     1.53,
+     9.27
+    ]
+   }
+  },
+  "DHANBANK": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": null,
+   "f20": 7.24,
+   "rsi": 61.02,
+   "rsi_ma": 58.47,
+   "v19": 0.38,
+   "pp": true,
+   "bo": {
+    "hi20_first": null,
+    "hi20": null,
+    "hi50_first": null,
+    "hi50": null,
+    "fr2_first": null,
+    "fr2": null,
+    "fr3_first": null,
+    "fr3": [
+     12,
+     0.4,
+     22.67
+    ],
+    "fr5_first": null,
+    "fr5": [
+     11,
+     0.25,
+     9.75
+    ]
+   }
+  },
+  "URBANCO": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 19,
+   "f20": 5.87,
+   "rsi": 60.56,
+   "rsi_ma": 59.61,
+   "v19": 0.26,
+   "pp": false,
+   "bo": {
+    "hi20_first": [
+     3,
+     3.22,
+     -1.12
+    ],
+    "hi20": [
+     3,
+     3.22,
+     -1.12
+    ],
+    "hi50_first": [
+     3,
+     3.22,
+     -2.55
+    ],
+    "hi50": [
+     3,
+     3.22,
+     -2.55
+    ],
+    "fr2_first": [
+     6,
+     3.6,
+     5.99
+    ],
+    "fr2": [
+     1,
+     0.34,
+     5.99
+    ],
+    "fr3_first": [
+     6,
+     3.6,
+     5.99
+    ],
+    "fr3": [
+     1,
+     0.34,
+     5.99
+    ],
+    "fr5_first": [
+     6,
+     3.6,
+     5.99
+    ],
+    "fr5": [
+     1,
+     0.34,
+     5.99
+    ]
+   }
+  },
+  "TCPLPACK": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 3,
+   "f20": 3.61,
+   "rsi": 58.37,
+   "rsi_ma": 50.9,
+   "v19": 0.38,
+   "pp": true,
+   "bo": {
+    "hi20_first": null,
+    "hi20": null,
+    "hi50_first": null,
+    "hi50": null,
+    "fr2_first": [
+     2,
+     10.54,
+     2.0
+    ],
+    "fr2": [
+     1,
+     0.86,
+     2.0
+    ],
+    "fr3_first": [
+     2,
+     10.54,
+     2.0
+    ],
+    "fr3": [
+     1,
+     0.86,
+     2.0
+    ],
+    "fr5_first": null,
+    "fr5": null
+   }
+  },
+  "NETWEB": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 3,
+   "f20": 4.07,
+   "rsi": 57.23,
+   "rsi_ma": 46.67,
+   "v19": 0.63,
+   "pp": true,
+   "bo": {
+    "hi20_first": [
+     3,
+     2.04,
+     1.85
+    ],
+    "hi20": [
+     3,
+     2.04,
+     1.85
+    ],
+    "hi50_first": null,
+    "hi50": null,
+    "fr2_first": [
+     6,
+     0.71,
+     5.72
+    ],
+    "fr2": [
+     1,
+     0.75,
+     5.72
+    ],
+    "fr3_first": [
+     3,
+     2.04,
+     3.65
+    ],
+    "fr3": [
+     1,
+     0.75,
+     3.65
+    ],
+    "fr5_first": null,
+    "fr5": null
+   }
+  },
+  "ANDHRSUGAR": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 5,
+   "f20": 5.36,
+   "rsi": 59.1,
+   "rsi_ma": 49.13,
+   "v19": 0.04,
+   "pp": false,
+   "bo": {
+    "hi20_first": [
+     4,
+     260.25,
+     2.66
+    ],
+    "hi20": [
+     4,
+     260.25,
+     2.66
+    ],
+    "hi50_first": null,
+    "hi50": null,
+    "fr2_first": [
+     4,
+     260.25,
+     6.65
+    ],
+    "fr2": [
+     2,
+     0.56,
+     6.65
+    ],
+    "fr3_first": [
+     4,
+     260.25,
+     6.65
+    ],
+    "fr3": [
+     1,
+     0.38,
+     6.65
+    ],
+    "fr5_first": [
+     2,
+     0.56,
+     2.66
+    ],
+    "fr5": [
+     1,
+     0.38,
+     2.66
+    ]
+   }
+  },
+  "JAGRAN": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": false,
+   "al_10gt20": false,
+   "cross": 1,
+   "f20": 0.87,
+   "rsi": 51.22,
+   "rsi_ma": 44.66,
+   "v19": 0.03,
+   "pp": false,
+   "bo": {
+    "hi20_first": null,
+    "hi20": null,
+    "hi50_first": null,
+    "hi50": null,
+    "fr2_first": null,
+    "fr2": null,
+    "fr3_first": null,
+    "fr3": null,
+    "fr5_first": null,
+    "fr5": null
+   }
+  },
+  "INDNIPPON": {
+   "t_10_20_50": true,
+   "t_20_50": true,
+   "t_10_20": true,
+   "t_200": true,
+   "al_10gt20": true,
+   "cross": 5,
+   "f20": 1.48,
+   "rsi": 52.72,
+   "rsi_ma": 49.4,
+   "v19": 0.07,
+   "pp": false,
+   "bo": {
+    "hi20_first": [
+     4,
+     191.47,
+     -5.68
+    ],
+    "hi20": [
+     4,
+     191.47,
+     -5.68
+    ],
+    "hi50_first": null,
+    "hi50": null,
+    "fr2_first": [
+     4,
+     191.47,
+     0.98
+    ],
+    "fr2": [
+     2,
+     0.25,
+     0.98
+    ],
+    "fr3_first": [
+     4,
+     191.47,
+     -5.19
+    ],
+    "fr3": [
+     4,
+     191.47,
+     -5.19
+    ],
+    "fr5_first": [
+     4,
+     191.47,
+     -5.68
+    ],
+    "fr5": [
+     4,
+     191.47,
+     -5.68
+    ]
+   }
+  }
+ }
+}
