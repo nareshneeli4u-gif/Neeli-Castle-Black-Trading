@@ -86,13 +86,18 @@ def update(data_dir, bhav_latest):
     except Exception:
         pass
     rows, fails, t0 = [], 0, time.time()
+    diag = {"nse_codes": []}
     for i, sym in enumerate(todo):
         if time.time() - t0 > TIME_BUDGET or fails >= 8:
             break
         try:
             r = s.get("https://www.nseindia.com/api/quote-equity?symbol=" + urllib.parse.quote(sym), timeout=20)
+            if len(diag["nse_codes"]) < 6:
+                diag["nse_codes"].append(r.status_code)
             info = r.json().get("industryInfo") or {} if r.status_code == 200 else None
-        except Exception:
+        except Exception as e:
+            if len(diag["nse_codes"]) < 6:
+                diag["nse_codes"].append(type(e).__name__)
             info = None
         if info is None:
             fails += 1
@@ -107,12 +112,19 @@ def update(data_dir, bhav_latest):
         rows.append({"symbol": sym, "macro": info.get("macro", ""), "sector": info.get("sector", ""), "industry": info.get("industry", ""),
                      "basic": info.get("basicIndustry", ""), "checked": today.isoformat()})
         time.sleep(0.35)
+    if len(rows) < 20 and fails >= 8:                # NSE refused: try BSE's full list of companies instead
+        try:
+            got = from_bse(s, todo, data_dir, diag)
+            rows = [r for r in got if r["symbol"] in set(todo)] or rows
+        except Exception as e:
+            diag["bse"] = f"{type(e).__name__}: {e}"[:200]
+    save_diag(data_dir, diag)
     if rows:
         new = pd.DataFrame(rows)
         out = pd.concat([have[~have["symbol"].isin(new["symbol"])], new], ignore_index=True)[COLS]
         out.to_csv(os.path.join(data_dir, "industry.csv"), index=False)
         have = out
-    note = " (NSE stopped answering; will continue tomorrow)" if fails >= 8 else ""
+    note = f" (NSE answers: {diag['nse_codes']}; BSE: {diag.get('bse', 'not tried')})"
     return f"classified {len(rows)} of {len(todo)} asked; {len(have)} stocks known{note}"
 
 
@@ -136,3 +148,61 @@ def groups_for(syms, sector, ind, themes, min_ind=4, min_theme=3):
     th = {k: [s for s in v if s in tset] for k, v in themes.items()}
     th = {k: v for k, v in th.items() if len(v) >= min_theme}
     return g, th, int((basic != "").sum())
+
+
+def save_diag(data_dir, diag):
+    try:
+        with open(os.path.join(data_dir, "industry_log.json"), "w") as f:
+            json.dump(diag, f, indent=1, default=str)
+    except Exception:
+        pass
+
+
+def _pick(rec, *names):
+    low = {k.lower().replace(" ", "").replace("_", ""): v for k, v in rec.items()}
+    for n in names:
+        v = low.get(n.lower().replace(" ", "").replace("_", ""))
+        if v not in (None, "", "-"):
+            return str(v).strip()
+    return ""
+
+
+def from_bse(s, todo, data_dir, diag):
+    """BSE's list of active equity companies, matched to NSE symbols by ISIN (or by the same symbol)."""
+    import io
+    today = dt.date.today().isoformat()
+    h = {"Referer": "https://www.bseindia.com/", "Origin": "https://www.bseindia.com", "Accept": "application/json, text/plain, */*"}
+    r = s.get("https://api.bseindia.com/BseIndiaAPI/api/ListofScripData/w?Group=&Scripcode=&industry=&segment=Equity&status=Active",
+              headers=h, timeout=60)
+    diag["bse_code"] = r.status_code
+    data = r.json()
+    if isinstance(data, dict):
+        data = data.get("Table") or next((v for v in data.values() if isinstance(v, list)), [])
+    diag["bse_rows"] = len(data)
+    diag["bse_sample"] = data[:2]
+    # NSE symbol <-> ISIN, from NSE's own list of listed companies
+    isin_sym = {}
+    try:
+        from .fetch import BASE
+        e = s.get(BASE + "/content/equities/EQUITY_L.csv", timeout=30)
+        el = pd.read_csv(io.BytesIO(e.content))
+        el.columns = [c.strip().upper() for c in el.columns]
+        isin_sym = dict(zip(el["ISIN NUMBER"].astype(str).str.strip(), el["SYMBOL"].astype(str).str.strip()))
+    except Exception as ex:
+        diag["nse_isin"] = f"{type(ex).__name__}"
+    want = set(todo)
+    rows, seen = [], set()
+    for rec in data:
+        isin = _pick(rec, "ISIN_NUMBER", "ISIN")
+        sym = isin_sym.get(isin) or _pick(rec, "scrip_id", "ScripId", "SCRIP_ID")
+        if sym not in want or sym in seen:
+            continue
+        basic = _pick(rec, "ISubgroup Name", "ISubgroupName", "ISUBGROUP_NAME", "Basic Industry", "BasicIndustry")
+        indus = _pick(rec, "Igroup Name", "IgroupName", "IGROUP_NAME", "Industry New Name", "IndustryNewName", "INDUSTRY")
+        sect = _pick(rec, "Sector Name", "SectorName", "SECTOR_NAME", "Sector")
+        if not (basic or indus):
+            continue
+        seen.add(sym)
+        rows.append({"symbol": sym, "macro": "", "sector": sect, "industry": indus, "basic": basic, "checked": today})
+    diag["bse"] = f"matched {len(rows)} stocks"
+    return rows
