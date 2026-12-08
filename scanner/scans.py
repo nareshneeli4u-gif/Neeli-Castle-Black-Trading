@@ -226,72 +226,115 @@ def build(x):
         "Schaap's ADXcellence: an established trend (ADX was above 25) pulls back to the 21 EMA while ADX cools and -DI never crosses above +DI. "
         "Buy when price turns back up over the day's high.", [v_[1] for v_ in adxt[:50]])
 
-    # ---------------------------------------------------------------- sellers dried up (accumulation before the move)
-    # 1. a demand day 6-40 sessions ago: up 3%+ (or a strong close) on 2x normal volume
-    # 2. since then: no heavy-volume selling, red days on light volume, the last 5 days the quietest
-    # 3. buyers defend the demand-day low; price drifts back up near the post-demand high
-    dry = []
+    # ---------------------------------------------------------------- institutional footprint + sellers dried up
+    # Learned from SFCTECH, PARASHLTH, AARTIDRUGS, SIGACHI, SAILIFE, MOLBIO, MOTILALOFS, RAYMOND, AONESTEELS:
+    #  1 footprint  : a big-volume up day (2.5x+ normal, close in the upper half) in the last 3-60 sessions
+    #  2 no sellers : since then no heavy-volume down day; red days on light volume
+    #  3 dry-up     : the last 5 days the quietest (<= 0.65x normal), last 10 <= 0.85x
+    #  4 holding    : never below the footprint day's low; closing within 8% under the resistance
+    #  5 tight      : last 5 days in a small box, lows rising
+    #  6 riding     : on or above a rising 10 / 21 EMA, above the 50 EMA (new listings excused)
+    vavg_all = v.rolling(50, min_periods=12).mean().shift(1)
+    rng_pct = (h - l) / c * 100
+    acc, wake = [], []
     for s in syms:
         r = M.loc[s]
-        if pd.isna(r["e50"]) or r["turn"] < 5 or r["close"] < r["e50"]:
+        if r["turn"] < 5:
             continue
         cl, op, hs, ls, vs = c[s].values, o[s].values, h[s].values, l[s].values, v[s].values
-        va = v50[s].values
+        va = vavg_all[s].values
         n = len(cl)
-        if n < 70:
+        if n < 25 or np.isnan(cl[-1]):
             continue
-        best = None
-        for k in range(6, 41):                       # demand day k sessions ago (most recent first)
-            i = n - 1 - k
-            if np.isnan(cl[i]) or np.isnan(va[i - 1]) or va[i - 1] <= 0:
+        e10v, e21v, e50v = e10[s].iloc[-1], e21[s].iloc[-1], e50[s].iloc[-1]
+        # ---- volume wakes up (PRANAV type): first big volume after many quiet days, closing over the 21 EMA
+        if not np.isnan(va[-1]) and va[-1] > 0:
+            quiet = np.nanmean(vs[-16:-1]) / va[-1]
+            rg = hs[-1] - ls[-1]
+            up = cl[-1] / cl[-2] - 1
+            if (vs[-1] >= 3 * va[-1] and quiet <= 0.8 and up >= 0.03 and rg > 0 and (cl[-1] - ls[-1]) / rg >= 0.6
+                    and pd.notna(e21v) and cl[-1] > e21v and cl[-2] <= e21[s].iloc[-2] * 1.03):
+                plan = {"entry": tick(hs[-1] * 1.002), "stop": tick(ls[-1] * 0.995)}
+                plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+                wake.append((vs[-1] / va[-1] * (1 - quiet), row(s, f"Volume {vs[-1] / va[-1]:.1f}× normal after 15 quiet days ({quiet:.1f}×); up {up * 100:.1f}% and closed "
+                                                                       f"{(cl[-1] / e21v - 1) * 100:+.1f}% over the 21 EMA", ["Volume wakes up"], plan)))
+        # ---- footprints in the last 3-60 sessions
+        fps = []
+        for i in range(max(1, n - 61), n - 2):
+            if np.isnan(va[i]) or va[i] <= 0 or np.isnan(cl[i]):
                 continue
-            chg_i = cl[i] / cl[i - 1] - 1
-            rng_i = hs[i] - ls[i]
-            strong = rng_i > 0 and (cl[i] - ls[i]) / rng_i >= 0.7
-            if vs[i] >= 2.0 * va[i - 1] and (chg_i >= 0.03 or (chg_i > 0.015 and strong)):
-                best = i
-                break
-        if best is None:
+            rg = hs[i] - ls[i]
+            if vs[i] >= 2.5 * va[i] and cl[i] > cl[i - 1] and rg > 0 and (cl[i] - ls[i]) / rg >= 0.5:
+                fps.append(i)
+        if not fps:
             continue
-        i = best
-        after = slice(i + 1, n)
-        ca, oa, va_, la, ha = cl[after], op[after], vs[after], ls[after], hs[after]
-        prev = cl[i:n - 1]
+        j = max(fps, key=lambda i: vs[i] / va[i])           # the strongest footprint
+        last_fp = fps[-1]
+        base_v = va[j]
+        mult = vs[j] / base_v
+        hv_year = vs[j] >= np.nanmax(vs[max(0, n - 250):n])   # highest volume in a year (HVY)
+        # 2 no sellers
+        ca, prev, va_ = cl[j + 1:], cl[j:n - 1], vs[j + 1:]
         red = ca < prev
-        base_v = va[i - 1]
         drop = ca / prev - 1
-        if np.any(red & (va_ > 1.5 * base_v) & (drop <= -0.015)):   # a big seller showed up: skip
+        if np.any(red & (va_ > 1.5 * base_v) & (drop <= -0.02)):
             continue
         red_v = va_[red].mean() / base_v if red.any() else 0.0
-        if red.any() and red_v > 0.85:
+        if red_v > 0.9:
             continue
-        v5 = np.nanmean(vs[-5:]) / base_v
-        if v5 > 0.75:
+        # 3 dry-up
+        d5, d10 = np.nanmean(vs[-5:]) / base_v, np.nanmean(vs[-10:]) / base_v
+        if d5 > 0.65 or d10 > 0.85:
             continue
-        if np.nanmin(la) < ls[i] * 0.995:               # demand-day low must hold
+        # 4 holding
+        if np.nanmin(ls[j + 1:]) < ls[j] * 0.99:
             continue
-        top = max(hs[i], np.nanmax(ha))
-        off = (cl[-1] / top - 1) * 100
-        dip = (np.nanmin(la) / top - 1) * 100
-        if off < -10 or dip < -18:
+        res = np.nanmax(hs[max(0, n - 61):n - 1])            # resistance: the high of the base
+        off = (cl[-1] / res - 1) * 100
+        if off < -8 or off > 2:
             continue
-        days = n - 1 - i
-        plan = {"entry": tick(np.nanmax(hs[-5:]) * 1.002), "stop": tick(min(np.nanmin(ls[-10:]), ls[i]) * 0.995)}
+        # 5 tight, lows rising
+        box5 = (np.nanmax(hs[-5:]) - np.nanmin(ls[-5:])) / cl[-1] * 100
+        normal = np.nanmean(rng_pct[s].values[-40:-5]) if n > 45 else np.nanmean(rng_pct[s].values[:-5])
+        if np.isnan(normal) or box5 > max(6.0, 2.5 * normal):
+            continue
+        hl = np.nanmin(ls[-5:]) >= np.nanmin(ls[-15:-5]) * 0.99 if n > 15 else True
+        if not hl:
+            continue
+        # 6 riding the EMAs
+        if pd.notna(e21v) and (cl[-1] < e21v * 0.99 or e21v < e21[s].iloc[-6] * 0.995):
+            continue
+        if pd.notna(e50v) and cl[-1] < e50v:
+            continue
+        on10 = pd.notna(e10v) and cl[-1] >= e10v * 0.99
+        # score (out of 100)
+        sc = (min(mult, 8) / 8 * 20 + (10 if hv_year else 0) + (1 - min(d5, 1)) * 20 + (1 - min(red_v, 1)) * 10
+              + (8 + off) / 8 * 15 + max(0, 1 - box5 / max(6.0, 2.5 * normal)) * 10 + (5 if on10 else 0)
+              + (r["rs"] or 0) / 100 * 10 + (5 if len(fps) >= 2 else 0))
+        tight_lo = np.nanmin(ls[-5:])
+        entry = res * 1.002 if off >= -4 else np.nanmax(hs[-5:]) * 1.002
+        plan = {"entry": tick(entry), "stop": tick(max(tight_lo, ls[j]) * 0.995)}
         if plan["entry"] <= plan["stop"]:
             continue
         plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
-        dvol = vs[i] / base_v
-        score = dvol * 4 + (1 - v5) * 30 + (1 - red_v) * 15 + (r["rs"] or 0) / 5 + (10 + off)
-        dry.append((score, row(s, f"Demand day {dates[i - n].strftime('%d %b')}: {(cl[i] / cl[i - 1] - 1) * 100:+.1f}% on {dvol:.1f}× volume. "
-                                  f"{days} days since: no big-volume selling, red days at {red_v:.1f}× volume, last 5 days {v5:.1f}× (sellers gone). "
-                                  f"Held above the demand-day low, now {abs(off):.1f}% below the high",
-                                  ["Sellers dried up"] + (["Stage 2"] if r["stage2"] else []), plan)))
-    dry.sort(key=lambda z: -z[0])
-    add("sellers_dry", "Sellers dried up (before the move)", "Swing", "◔",
-        "A big-volume up day (demand), then a quiet pullback where every red day is on light volume and nobody sells hard; "
-        "the last 5 days are the quietest, the demand-day low holds and price creeps back toward the high. "
-        "These often rally suddenly. Buy above the last 5 days' high; stop under the 10-day low.",
-        [d_[1] for d_ in dry[:50]])
+        grade = "A+" if sc >= 72 else "A" if sc >= 60 else "B"
+        tags = [f"Grade {grade}", "Footprint"] + (["Highest volume in a year"] if hv_year else []) + ([f"{len(fps)} footprints"] if len(fps) >= 2 else [])
+        acc.append((sc, row(s, f"Score {sc:.0f}/100. Footprint {dates[j - n].strftime('%d %b')}: {mult:.1f}× volume up-day"
+                               f"{' (highest in a year)' if hv_year else ''}. Since: no heavy selling (red days {red_v:.1f}×), "
+                               f"last 5 days {d5:.1f}× volume, held above the footprint low, lows rising, 5-day box {box5:.1f}%"
+                               f"{', riding the 10 EMA' if on10 else ''}. {abs(off):.1f}% {'under' if off < 0 else 'over'} resistance ₹{res:,.2f}",
+                               tags, plan)))
+    acc.sort(key=lambda z: -z[0])
+    wake.sort(key=lambda z: -z[0])
+    add("sellers_dry", "Sellers dried, institutions in (high probability)", "Swing", "◉",
+        "All six must be true: (1) an institutional footprint: an up-day on 2.5×+ volume in the last 3 months; (2) no heavy-volume selling since; "
+        "(3) the last 5 days the quietest (≤0.65× volume); (4) price never broke the footprint low and sits within 8% of resistance; "
+        "(5) a tight 5-day box with rising lows; (6) on a rising 10/21 EMA, above the 50 EMA. Scored out of 100 and graded A+ / A / B, best first. "
+        "Buy on a move over resistance with volume; stop under the 5-day low.",
+        [z[1] for z in acc[:40]])
+    add("vol_wake", "Volume wakes up", "Swing", "⚡",
+        "The first big-volume day (3×+) after 15 quiet days, closing strongly above the 21 EMA (PRANAV type). Often the start of a move. "
+        "Buy above today's high, stop under today's low.", [z[1] for z in wake[:40]])
 
     # ---------------------------------------------------------------- existing lists as scans
     add("aplus", "A+ setups", "Swing", "A+", "Stage 2 leaders in the hottest industries and themes that passed every check.",
