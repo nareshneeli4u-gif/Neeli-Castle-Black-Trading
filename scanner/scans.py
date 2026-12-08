@@ -345,6 +345,7 @@ def build(x):
     ema20 = c.ewm(span=20, adjust=False).mean()
     ema200 = c.ewm(span=200, adjust=False, min_periods=150).mean()
     rsi = rsi14(c)
+    rsi_ma_ = rsi.rolling(14).mean()
     lvl_ind = {d["name"]: d for d in AP["levels"].get("industry", [])}
     lvl_th = {d["name"]: d for d in AP["levels"].get("theme", [])}
     lvl_sec = {d["name"]: d for d in AP["levels"].get("sector", [])}
@@ -376,45 +377,38 @@ def build(x):
             if E10[-2 - k] <= E20[-2 - k]:
                 cross = k + 1
                 break
-        if cross is None or cross > 25:
-            continue
-        # card 2: a FRACTAL breakout on volume in the last 1-8 sessions (their charts mark these "FB"):
-        # the first close above the latest swing high (a high with 2 lower highs on each side), on 2x+ the 20-day volume
+        # (the 10x20 cross age is shown, not required)
+        # card 2: a breakout CANDLE in the last 1-8 sessions: up 5%+ that day on 2x+ the 20-day volume,
+        # closing above the prior 10-day high (their "BO gain" is 6-20% and "BO vol" 2x+ for all 15 picks of 08-Dec)
         bo = None
         for k in range(1, 9):
             i = n - 1 - k
             if i < 25:
                 break
-            lvl = None
-            for j in range(i - 3, max(i - 60, 2), -1):           # latest swing high confirmed before day i
-                if hs[j] > max(hs[j - 2], hs[j - 1]) and hs[j] > max(hs[j + 1], hs[j + 2]):
-                    lvl = hs[j]
-                    break
-            if lvl is None:
-                continue
             av = np.nanmean(vs[i - 20:i])
-            if cl[i] > lvl and cl[i - 1] <= lvl and av > 0 and vs[i] >= 2.0 * av:
+            dchg = cl[i] / cl[i - 1] - 1
+            lvl = np.nanmax(hs[i - 10:i])
+            if av > 0 and vs[i] >= 2.0 * av and dchg >= 0.05 and cl[i] > lvl:
                 bo = (i, lvl, vs[i] / av)
                 break
         if bo is None:
             continue
         i, lvl, bovol = bo
-        if cl[-1] < lvl * 0.99:
+        bday = (cl[i] / cl[i - 1] - 1) * 100
+        if cl[-1] < lvl * 0.97:
             continue
         gain = (cl[-1] / lvl - 1) * 100
         if gain > 25:
             continue
         # card 3: resting quietly, momentum healthy, above the daily pivot
         v19 = vs[-1] / np.nanmean(vs[-10:-1]) if np.nanmean(vs[-10:-1]) > 0 else 9
-        if v19 > 1.05:
+        if v19 > 1.15:
             continue
         rv = rsi[s].iloc[-1]
-        if not rv >= 50:
+        if not (rv >= 50 and rv >= rsi_ma_[s].iloc[-1]):
             continue
         pp = (hs[-2] + ls[-2] + cl[-2]) / 3
         r1_ = 2 * pp - ls[-2]
-        if cl[-1] < pp * 0.995:
-            continue
         piv = "above R1" if cl[-1] > r1_ else "near R1" if cl[-1] >= r1_ * 0.99 else "between PP and R1"
         # booming sector?
         grp = group_of.get(s, r["sector"])
@@ -428,21 +422,22 @@ def build(x):
         plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
         gtxt = f"{grp} #{gi['rank']}" + (f", money {gi['money'].lower()}" if gi and gi.get("money") else "") if gi else grp
         tags = ["3 Patti"] + (["🔥 Booming sector"] if hot else [])
-        patti.append((rv, hot, row(s, f"Breakout {dates[i - n].strftime('%d %b')} on {bovol:.1f}× volume, {gain:+.1f}% above the breakout level; "
-                                     f"10×20 EMA cross {cross} day{'s' if cross > 1 else ''} ago; {f20:.1f}% over the 20 EMA; RSI {rv:.0f}; "
+        patti.append((rv, hot, row(s, f"Breakout candle {dates[i - n].strftime('%d %b')}: {bday:+.1f}% on {bovol:.1f}× volume, now {gain:+.1f}% vs the breakout level; "
+                                     f"10×20 EMA cross {f'{cross} days ago' if cross else 'over a month ago'}; {f20:.1f}% over the 20 EMA; RSI {rv:.0f}; "
                                      f"volume today {v19:.1f}× the 9-day average; price {piv}. Sector: {gtxt}"
                                      + (f"; hot theme {', '.join(hot_th)}" if hot_th else ""), tags, plan)))
+    patti.sort(key=lambda z: -z[0])                         # RSI high to low, as Screeningmantis sorts
+    live_list = [z[2]["s"] for z in patti]
     # ---- one-time self-check against Screeningmantis' 3 Patti list of 08-Dec-2026
     calib = None
     try:
-        calib = _patti_calibrate(syms, M, names, c, h, l, v, e10, ema20, e50, ema200, rsi, dates)
+        calib = _patti_calibrate(syms, M, names, c, h, l, v, e10, ema20, e50, ema200, rsi, dates, live_list)
     except Exception as ex:
         calib = {"error": f"{type(ex).__name__}: {ex}"}
-    patti.sort(key=lambda z: -z[0])                         # RSI high to low, as Screeningmantis sorts
     add("patti3", "3 Patti (all)", "Swing", "♠",
-        "Rebuilt from the Screeningmantis '3 Patti' columns: (1) trend: above the 10/20/50/200 EMA, 10 EMA crossed over the 20 EMA within ~25 days; "
-        "(2) fractal breakout: the first close above the latest swing high on 2×+ volume in the last 1–8 days, still holding; "
-        "(3) rest: today's volume at or below the 9-day average, RSI 50 or more, price at or above the daily pivot. Sorted by RSI. "
+        "Rebuilt from the Screeningmantis '3 Patti' columns and checked against their 08-Dec list: (1) trend: above the 10/20/50/200 EMA with the 10 EMA over the 20 EMA, no more than 21% over the 20 EMA; "
+        "(2) breakout candle: up 5%+ in a day on 2×+ volume, closing over the 10-day high, in the last 1–8 days, and still holding; "
+        "(3) rest: today's volume no more than ~the 9-day average, RSI 50+ and above its own 14-day average. Sorted by RSI. "
         "Not their exact code: a close copy built from what their table shows.", [z[2] for z in patti[:60]])
     add("patti3_hot", "3 Patti in booming sectors", "Swing", "♠",
         "The 3 Patti list kept only for stocks whose industry or theme is hot today: a focus industry/theme on the A+ page, "
@@ -608,7 +603,7 @@ REF_PATTI = {"2026-12-08": ["HEGAM", "KRISHNADEF", "SYNCOMF", "NAHARSPING", "SHY
                             "DHANBANK", "URBANCO", "TCPLPACK", "NETWEB", "ANDHRSUGAR", "JAGRAN", "INDNIPPON"]}
 
 
-def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates):
+def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates, LIVE_PATTI=()):
     """Try many versions of each 3 Patti rule; report which combination best reproduces the reference list."""
     import itertools
     day = dates[-1].strftime("%Y-%m-%d")
@@ -665,6 +660,17 @@ def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates
                         got = (kk, float(vs[i] / av) if av > 0 else 0.0, float((cl[-1] / lvl - 1) * 100))
                         break
                 bos[f"{name_}{'_first' if first else ''}"] = got
+        for dc in (0.0, 0.04, 0.05, 0.06):
+            got = None
+            for kk in range(1, 13):
+                i = n - 1 - kk
+                if i < 60:
+                    break
+                av = np.nanmean(vs[i - 20:i])
+                if av > 0 and vs[i] >= 1.5 * av and cl[i] / cl[i - 1] - 1 >= dc and cl[i] > np.nanmax(hs[i - 10:i]):
+                    got = (kk, float(vs[i] / av), float((cl[i] / cl[i - 1] - 1) * 100))
+                    break
+            bos[f"candle{int(dc * 100)}"] = got
         d["bo"] = bos
         feats[s] = d
     # combine options
@@ -673,14 +679,14 @@ def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates
         "trend": ["t_10_20_50", "t_20_50", "t_10_20"],
         "t200": [True, False],
         "align": [True, False],
-        "cross": [None, 25, 15],
+        "cross": [None, 25],
         "bo": list(next(iter(feats.values()))["bo"].keys()),
         "bowin": [5, 8, 12],
         "bovol": [0, 1.5, 2.0],
-        "v19": [None, 1.0],
+        "v19": [None, 1.15],
         "rsi": ["50", "ma", "none"],
         "pp": [True, False],
-        "f20": [None, 21],
+        "f20": [21],
     }
     names_ = list(opts.keys())
     res = []
@@ -713,9 +719,11 @@ def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates
                 continue
             hit.append(s)
         got = len(refset & set(hit))
-        res.append((got, -abs(len(hit) - len(ref)), len(hit), o, sorted(refset & set(hit))))
-    res.sort(key=lambda z: (-z[0], -z[1]))
-    best = [{"matched": r[0], "of": len(ref), "total": r[2], "rules": r[3], "matched_names": r[4]} for r in res[:25]]
+        f1 = 2 * got / (len(hit) + len(ref)) if hit else 0
+        res.append((f1, got, len(hit), o, sorted(refset & set(hit))))
+    res.sort(key=lambda z: -z[0])
+    best = [{"f1": round(r[0], 3), "matched": r[1], "of": len(ref), "total": r[2], "rules": r[3], "matched_names": r[4]} for r in res[:25]]
+    best.insert(0, {"live_rule_list": LIVE_PATTI, "live_matched": sorted(refset & set(LIVE_PATTI)), "live_total": len(LIVE_PATTI)})
     refinfo = {}
     for s in ref:
         d = feats.get(s)
