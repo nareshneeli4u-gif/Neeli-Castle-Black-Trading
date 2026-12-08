@@ -244,6 +244,7 @@ def build(ctx):
     reasons = sorted(([REASON[k], n] for k, n in reject_count.items()), key=lambda x: -x[1])
     return {
         "cycle": cycle, "levels": levels, "focus": focus, "n_classified": n_classified,
+        "group_of": {k: str(v_) for k, v_ in ind_of.items()}, "themes_of": stock_themes,
         "aplus": out[:MAX_APLUS], "more": out[MAX_APLUS:MAX_APLUS + 8], "near": near[:12], "n_cands": len(setups), "n_checked": sum(1 for s in setups if s in M.index and M.at[s, "stage2"]),
         "reasons": reasons, "rules": {"risk_full": RISK_FULL, "risk_half": RISK_HALF, "pos_min": POS_MIN, "pos_max": POS_MAX, "max_stop": r1(max_stop, 1)},
         "weeks": [d.strftime("%d %b") for d in list(cf.index[::-1][::5][:12])[::-1]],

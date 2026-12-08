@@ -144,3 +144,51 @@ function verdictHTML(v) {
 }
 // sector click-through: remember the sector, open the swing page filtered to it
 document.addEventListener("click", e => { const a = e.target.closest("a[data-sector]"); if (a) { try { sessionStorage.setItem("msd-q", a.dataset.sector); } catch (x) {} } });
+
+
+// ---------- search (any page): stocks, industries, scans, pages
+const stockUrl = s => "stock.html#" + encodeURIComponent(s);
+let SIDX = null;
+async function loadIndex() {
+  if (SIDX) return SIDX;
+  try { const r = await fetch("data/index.json", {cache: "no-cache"}); SIDX = await r.json(); } catch (e) { SIDX = {stocks: [], scans: []}; }
+  return SIDX;
+}
+const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market", "market.html"], ["Top 10", "top10.html"], ["Swing setups", "swing.html"],
+  ["Patterns", "patterns.html"], ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"], ["Cooking", "cooking.html"],
+  ["New IPOs", "ipos.html"], ["Position size", "swing.html#size"], ["Journal", "journal.html"], ["Backtest", "backtest.html"]];
+function openSearch() {
+  $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value));
+}
+function closeSearch() { $("sov").hidden = true; }
+function runSearch(q) {
+  q = q.trim().toLowerCase();
+  const I = SIDX || {stocks: [], scans: []}, out = [];
+  const hit = t => (t || "").toLowerCase().includes(q);
+  if (!q) {
+    out.push(`<h4>Scans</h4>` + I.scans.filter(x => x.n).slice(0, 8).map(x => `<a href="scans.html#${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc(x.cat)}</small><span>${x.n} stocks</span></a>`).join(""));
+    out.push(`<h4>Pages</h4>` + PAGES_.map(p => `<a href="${p[1]}"><b>${esc(p[0])}</b></a>`).join(""));
+  } else {
+    const st = I.stocks.filter(r => r[0].toLowerCase().startsWith(q)).concat(I.stocks.filter(r => !r[0].toLowerCase().startsWith(q) && (hit(r[0]) || hit(r[1])))).slice(0, 25);
+    if (st.length) out.push(`<h4>Stocks</h4>` + st.map(r => `<a href="${stockUrl(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[1])} · ${esc(r[2])}</small><span>${r[3] ? "Stage 2 · " : ""}RS ${r[4] ?? "–"}</span></a>`).join(""));
+    const grp = [...new Set(I.stocks.map(r => r[2]))].filter(g => hit(g)).slice(0, 6);
+    if (grp.length) out.push(`<h4>Industries</h4>` + grp.map(g => { const n = I.stocks.filter(r => r[2] === g).length; return `<a href="scans.html#grp=${encodeURIComponent(g)}"><b>${esc(g)}</b><small>all its stocks</small><span>${n} stocks</span></a>`; }).join(""));
+    const sc = I.scans.filter(x => hit(x.name) || hit(x.cat));
+    if (sc.length) out.push(`<h4>Scans</h4>` + sc.map(x => `<a href="scans.html#${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc(x.cat)}</small><span>${x.n} stocks</span></a>`).join(""));
+    const pg = PAGES_.filter(p => hit(p[0]));
+    if (pg.length) out.push(`<h4>Pages</h4>` + pg.map(p => `<a href="${p[1]}"><b>${esc(p[0])}</b></a>`).join(""));
+    if (!out.length) out.push(`<p class="empty" style="padding:14px">Nothing found for “${esc(q)}”.${SIDX && !SIDX.stocks.length ? " The search list could not be loaded." : ""}</p>`);
+  }
+  $("sres").innerHTML = out.join("");
+}
+$("srchbtn").addEventListener("click", openSearch);
+document.querySelectorAll("[data-search]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); openSearch(); }));
+$("sclose").addEventListener("click", closeSearch);
+$("sov").addEventListener("click", e => { if (e.target === $("sov")) closeSearch(); });
+$("sq").addEventListener("input", e => runSearch(e.target.value));
+$("sq").addEventListener("keydown", e => {
+  if (e.key === "Escape") closeSearch();
+  if (e.key === "Enter") { const a = $("sres").querySelector("a"); if (a) { location.href = a.getAttribute("href"); closeSearch(); } }
+});
+$("sres").addEventListener("click", e => { if (e.target.closest("a")) setTimeout(closeSearch, 50); });
+document.addEventListener("keydown", e => { if ((e.key === "/" || (e.key === "k" && (e.ctrlKey || e.metaKey))) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); } });

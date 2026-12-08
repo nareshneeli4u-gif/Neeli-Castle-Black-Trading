@@ -146,7 +146,7 @@ function drawRotTable() {
     {k: "r21", t: "1M", r: 1, f: r => `<span class="${cls(r.r21)}">${pct(r.r21)}</span>`},
     {k: "r63", t: "3M", r: 1, f: r => `<span class="${cls(r.r63)}">${pct(r.r63)}</span>`},
     {k: "steam", t: "Steam", f: r => `<span class="${r.steam === "Gaining" ? "up" : r.steam === "Fading" ? "dn" : ""}">${r.steam}</span>`},
-    {k: "leaders", t: "Leaders (Stage 2, best RS)", f: r => (r.leaders || []).map(x => `<a href="${tvUrl(x)}" target="_blank" rel="noopener">${esc(x)}</a>`).join(" ") || "–"},
+    {k: "leaders", t: "Leaders (Stage 2, best RS)", f: r => (r.leaders || []).map(x => `<a href="${stockUrl(x)}">${esc(x)}</a>`).join(" ") || "–"},
   ], R, "rank");
   fresh.querySelector('th[data-k="rank"]').click();
 }
@@ -167,7 +167,7 @@ function card(a, i, extra) {
   return `<article class="card">
     <div class="ch"><div style="display:flex;gap:12px;align-items:flex-start">
       <span class="rk" style="flex:none;${i === 0 && !extra ? "background:var(--y);color:#18181b" : ""}">${i + 1}</span>
-      <div><h3><a href="${tvUrl(a.sym)}" target="_blank" rel="noopener">${esc(a.sym)}</a> ${rsb(a.rs)}</h3>
+      <div><h3><a href="${stockUrl(a.sym)}">${esc(a.sym)}</a> ${rsb(a.rs)}</h3>
       <div class="sub">${esc(a.name || "")}${a.name ? " · " : ""}${esc(a.group || a.sector)}${a.srank ? ` (#${a.srank} of ${a.nlv}${a.squad ? ", " + QN[a.squad] : ""})` : ""}</div>
       ${(a.themes || []).length ? `<div class="sub">${a.themes.map(t => (a.hot || []).includes(t) ? `<b>🔥 ${esc(t)}</b>` : esc(t)).join(" · ")}</div>` : ""}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="tag ${a.kind === "breakout" || a.kind === "pattern" ? "k-breakout" : a.kind === "ready" ? "k-ready" : "k-pullback"}">${esc(a.label)}</span><span class="tag st2">A+ · 0 reasons against</span></div></div></div>
@@ -185,7 +185,7 @@ function card(a, i, extra) {
       <ul class="notes"><li>No quarterly results in the next few days? (check the stock's page on NSE or TradingView)</li>
       <li>Next morning: skip it if it opens more than 2–3% above the buy price. Never chase.</li>
       <li>Buy only if price actually trades above ₹${n2(a.entry)}. No trigger, no trade.</li></ul></details>
-    <div class="acts" style="margin:0"><a class="pill sm" href="${tvUrl(a.sym)}" target="_blank" rel="noopener">Open chart</a><a class="pill sm" href="journal.html#new" data-j="${extra ? "m" : "a"}${i}">Add to journal</a><button class="pill sm" type="button" data-plan="${extra ? "m" : "a"}${i}">Copy plan</button></div>
+    <div class="acts" style="margin:0"><a class="pill sm" href="${stockUrl(a.sym)}">Full info</a><a class="pill sm" href="${tvUrl(a.sym)}" target="_blank" rel="noopener">TradingView</a><a class="pill sm" href="journal.html#new" data-j="${extra ? "m" : "a"}${i}">Add to journal</a><button class="pill sm" type="button" data-plan="${extra ? "m" : "a"}${i}">Copy plan</button></div>
   </article>`;
 }
 function drawCards() {
@@ -214,7 +214,7 @@ $("copyall").addEventListener("click", () => copyText((AP.aplus || []).map(s => 
 const NR = AP.near || [];
 $("nearn").textContent = NR.length;
 table($("neartab"), [
-  {k: "sym", t: "Stock", f: r => `<a href="${tvUrl(r.sym)}" target="_blank" rel="noopener">${esc(r.sym)}</a>`, cl: () => "nm"},
+  {k: "sym", t: "Stock", f: r => `<a href="${stockUrl(r.sym)}">${esc(r.sym)}</a>`, cl: () => "nm"},
   {k: "label", t: "Setup", f: r => esc(r.label)},
   {k: "group", t: "Industry", f: r => esc(r.group || r.sector)},
   {k: "rs", t: "RS", r: 1},

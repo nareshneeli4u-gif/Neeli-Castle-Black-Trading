@@ -4,13 +4,26 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(os.path.dirname(HERE), "templates")
-PAGES = {"index.html": "aplus", "market.html": "market", "journal.html": "journal", "top10.html": "top10", "patterns.html": "patterns", "positional.html": "positional", "invest.html": "invest", "swing.html": "swing", "cooking.html": "cooking", "ipos.html": "ipos"}
+PAGES = {"index.html": "aplus", "scans.html": "scans", "stock.html": "stock", "market.html": "market", "journal.html": "journal", "top10.html": "top10", "patterns.html": "patterns", "positional.html": "positional", "invest.html": "invest", "swing.html": "swing", "cooking.html": "cooking", "ipos.html": "ipos"}
 
 
 def _data_for(page, D):
     keep = {"asof", "asof_txt", "n", "note", "built", "built_txt", "read", "reads", "top_secs", "counts", "swing_counts", "verdict"}
     if page == "journal":
         return {k: D[k] for k in keep}
+    if page == "stock":
+        d = {k: D[k] for k in keep}
+        d["mode"] = D["ap"]["cycle"].get("mode", "half")
+        return d
+    if page == "scans":
+        d = {k: D[k] for k in keep}
+        sc = D.get("sc") or {}
+        d["scans"] = sc.get("scans", [])
+        P = sc.get("profiles", {})
+        want = {r["s"] for x in d["scans"] for r in x["rows"]}
+        d["mini"] = {s: [P[s]["name"], P[s]["close"], P[s]["chg"], P[s]["rs"], P[s]["rsd"], P[s]["from_high"], P[s]["group"], 1 if P[s]["stage2"] else 0]
+                     for s in want if s in P}
+        return d
     if page == "aplus":
         d = {k: D[k] for k in keep | {"ap", "chart_dates"}}
         want = {s["sym"] for s in D["ap"]["aplus"] + D["ap"]["more"] + D["ap"]["near"]}
@@ -54,8 +67,21 @@ def _data_for(page, D):
     return d
 
 
+def write_data(D, out):
+    """Search index, stock profiles and price bars, fetched by the pages when needed."""
+    sc = D.get("sc") or {}
+    dd = os.path.join(out, "data")
+    os.makedirs(dd, exist_ok=True)
+    idx = {"asof": D["asof"], "stocks": sc.get("index", []),
+           "scans": [{"id": x["id"], "name": x["name"], "cat": x["cat"], "n": len(x["rows"])} for x in sc.get("scans", [])]}
+    for name, obj in (("index.json", idx), ("stocks.json", sc.get("profiles", {})), ("bars.json", sc.get("bars", {}))):
+        with open(os.path.join(dd, name), "w", encoding="utf-8") as f:
+            json.dump(obj, f, separators=(",", ":"), ensure_ascii=False, default=_num)
+
+
 def write_all(D, out):
     os.makedirs(out, exist_ok=True)
+    write_data(D, out)
     shell = open(os.path.join(TPL, "shell.html"), encoding="utf-8").read()
     common_js = open(os.path.join(TPL, "common.js"), encoding="utf-8").read()
     for fname, page in PAGES.items():
