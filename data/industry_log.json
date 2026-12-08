@@ -20,7 +20,7 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/abb-india-ltd/abb/500002/",
    "Issuer_Name": "ABB India Limited",
-   "Mktcap": "156853.52"
+   "Mktcap": "158931.28"
   },
   {
    "SCRIP_CD": "500003",
@@ -34,10 +34,10 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/aegis-logistics-ltd/aegislog/500003/",
    "Issuer_Name": "Aegis Logistics Ltd.",
-   "Mktcap": "53544.82"
+   "Mktcap": "53328.26"
   }
  ],
- "bse_matched_codes": 1116,
+ "bse_matched_codes": 322,
  "bse_quote_sample": {
   "SecurityId": "ITBEES",
   "Grp_Index": "B",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 976 stocks from BSE stock pages"
+ "bse": "classified 172 stocks from BSE stock pages"
 }
