@@ -381,7 +381,7 @@ def build(x):
         # card 2: a breakout CANDLE in the last 1-8 sessions: up 5%+ that day on 2x+ the 20-day volume,
         # closing above the prior 10-day high (their "BO gain" is 6-20% and "BO vol" 2x+ for all 15 picks of 08-Dec)
         bo = None
-        for k in range(1, 6):
+        for k in range(2, 6):
             i = n - 1 - k
             if i < 25:
                 break
