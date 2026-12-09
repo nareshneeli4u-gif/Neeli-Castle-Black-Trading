@@ -523,7 +523,7 @@ def build(x):
     add("prior_leg", "Strong prior leg + tight base", "Swing", "↗▭",
         "Study the prior leg first: a move of +20–25% or more within about 10 weeks on rising volume proves demand; then a 1.5–7 week base that "
         "gives back less than 40% of the leg, holds the rising 21 EMA and sits within 8% of the high (MAHABANK, SBIN, INDHOTEL type). "
-        "Buy over the base high, stop under the last 5 days' low.", [z[1] for z in legscan[:50]])
+        "Buy over the base high, stop under the last 5 days' low.", [z[1] for z in legscan[:80]])
 
     # ---------------------------------------------------------------- existing lists as scans
     add("aplus", "A+ setups", "Swing", "A+", "Stage 2 leaders in the hottest industries and themes that passed every check.",
