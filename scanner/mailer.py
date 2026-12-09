@@ -189,7 +189,7 @@ def build(D, url=""):
 {f'<p id="ix" style="{h2}">NSE sector indices (top 15)</p>' + ix if ix else ''}
 {btn}<p style="{small}">Full lists are attached as CSV files (open with Excel or Google Sheets). For study only. Not buy or sell advice. Always check the chart before you trade.</p></div>"""
     v_short = {"cash": "Cash", "half": "Half size", "full": "Full size"}.get(v, v)
-    subject = f"Sector Desk {D.get('asof_txt')}: {v_short} · Top 10 + {len(sw)} swing setups · {len(D.get('cooking', []))} cooking"
+    subject = f"Castle Black Trading {D.get('asof_txt')}: {v_short} · Top 10 + {len(sw)} swing setups · {len(D.get('cooking', []))} cooking"
     return subject, compact(body)
 
 

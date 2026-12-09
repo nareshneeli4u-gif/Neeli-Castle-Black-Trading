@@ -670,7 +670,7 @@ def build(x):
             "th": [{"name": t, "rank": lv_rows["theme"][t]["rank"] if t in lv_rows["theme"] else None, "q": lv_rows["theme"].get(t, {}).get("q"), "hot": t in focus_th} for t in ths],
             "peers": [[p, int(M.at[p, "rs"]) if pd.notna(M.at[p, "rs"]) else None, r1(M.at[p, "r21"]), bool(M.at[p, "stage2"])] for p in peers],
         }
-        index.append([s, names.get(s, ""), grp, 1 if r["stage2"] else 0, rsv])
+        index.append([s, names.get(s, ""), grp, 1 if r["stage2"] else 0, rsv, _num(r["close"]), r1(r["chg"]), r1(r["r5"]), r1(r["from_high"])])
 
     # ---------------------------------------------------------------- bars (kept small: rounded prices,
     # volume in hundreds, and only the starting value of each EMA; the page works the EMAs out itself)

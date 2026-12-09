@@ -16,6 +16,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from . import flows as FL
 from . import aplus as AX
 from . import scans as SCN
 from . import longterm as LT
@@ -122,7 +123,7 @@ def _nifty500_gate(idx):
         return None
 
 
-def analyze(bhav, idx, uni, ind=None, themes=None):
+def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
     P_full = build_panels(bhav)
     P = {k: x.iloc[-S.HISTORY_DAYS:] for k, x in P_full.items()}   # daily work uses the last ~15 months
     c, h, l, o, v, val = P["close"], P["high"], P["low"], P["open"], P["vol"], P["val_cr"]
@@ -523,7 +524,8 @@ def analyze(bhav, idx, uni, ind=None, themes=None):
             "name": sname, "rank": i + 1, "score": int(row["score"]), "was": prev_rank.get(sname), "n": int(row["n"]),
             "r1": r1(row["r1"]), "r5": r1(row["r5"]), "r21": r1(row["r21"]), "r63": r1(row["r63"]), "st2": r1(row["st2"], 0),
             "nh": r1(row["nh"], 0), "setups": sum(1 for s in out_sw if s["sector"] == sname),
-            "stocks": [{"sym": r.sym, "rs": int(r.rs) if pd.notna(r.rs) else None, "r5": r1(r.r5), "from_high": r1(r.from_high), "stage2": bool(r.stage2)} for r in mem.head(4).itertuples()],
+            "stocks": [{"sym": r.sym, "rs": int(r.rs) if pd.notna(r.rs) else None, "r5": r1(r.r5), "from_high": r1(r.from_high), "stage2": bool(r.stage2),
+                        "chg": r1(r.chg), "r21": r1(r.r21), "turn": r1(r.turn, 0), "name": names.get(r.sym, "")} for r in mem.head(5).itertuples()],
         })
     sec_rows = [{"name": n, "rank": i + 1, "was": prev_rank.get(n), "score": int(r["score"]), "n": int(r["n"]), "r1": r1(r["r1"]), "r5": r1(r["r5"]),
                  "r21": r1(r["r21"]), "r63": r1(r["r63"]), "st2": r1(r["st2"], 0), "a50": r1(r["a50"], 0), "nh": r1(r["nh"], 0), "rs": r1(r["rs"], 0)}
@@ -586,11 +588,22 @@ def analyze(bhav, idx, uni, ind=None, themes=None):
     AP.pop("group_of", None)
     AP.pop("themes_of", None)
 
+    try:
+        flows = FL.money_by_size(c, val, syms, size_map or {}, turn20.reindex(syms))
+    except Exception as e:
+        print("[flows] skipped:", type(e).__name__, e, flush=True)
+        flows = None
+    try:
+        sess = FL.sessions(c, h, l, dates, p50, n1)
+    except Exception as e:
+        print("[sessions] skipped:", type(e).__name__, e, flush=True)
+        sess = None
+
     VERD = {"strength": "full", "healthy": "full", "mixed": "half", "soft": "cash", "weak": "cash"}
     verdict = {"now": VERD.get(read, "half"), "last": [VERD.get(x) if x else None for x in reads[-10:]]}
 
     return {
-        "ap": AP, "sc": SC, "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
+        "ap": AP, "sc": SC, "flows": flows, "sessions": sess, "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
         "charts_m": LONG["charts_m"], "weeks": LONG["weeks"], "months": LONG["months"], "top10": top10, "top10_pool": len(cands), "patterns": pats,
         "asof": last.strftime("%Y-%m-%d"), "asof_txt": last.strftime("%d %b %Y"), "n": len(syms), "adv": adv, "dec": dec,
         "read": read, "reads": READS, "lede": lede, "today": today, "yday": yday, "strip": strip,

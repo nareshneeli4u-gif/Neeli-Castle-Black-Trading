@@ -1,4 +1,10 @@
-<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#read">Mood</a><a href="#trade">Should you trade?</a><a href="#lead">Leading sectors</a><a href="#highs">Highs vs lows</a><a href="#all">All sectors</a><a href="#idx">NSE indices</a><a href="#history">Mood history</a><a href="top10.html">★ Top 10 →</a><a href="patterns.html">Patterns →</a><a href="swing.html">Swing setups →</a><a href="ipos.html">New IPOs →</a></nav>
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#find">Find a stock</a><a href="#read">The read</a><a href="#trade">Should you trade?</a><a href="#strip">Indices today</a><a href="#flows">Money flow by size</a><a href="#lead">Top 7 sectors</a><a href="#strong">Strongest stocks</a><a href="#history">How the read changed</a><a href="#highs">Fresh highs and lows</a><a href="#iponow">Recent IPOs</a><a href="#all">All sectors ranked</a><a href="#idx">NSE index ranking</a></nav>
+<section class="sec" id="find" style="--acc:var(--b);--ic:'⌕'">
+  <div class="sh"><h2>Find a stock</h2></div>
+  <input class="bigq" id="fq" type="search" placeholder="Type a symbol or company name, e.g. BEL or Bharat Electronics" autocomplete="off" spellcheck="false" aria-label="Find a stock">
+  <div class="fres" id="fres"><p class="fine" style="margin:0">Shows price, today's move, Stage, RS and chart links. Tap a name for the full info page.</p></div>
+</section>
+
 <section class="sec read" id="read">
   <div class="sh"><p class="kick" id="kick"></p><span class="mono" style="font-size:13px;color:var(--mut)" id="breadth"></span></div>
   <p class="lede" id="lede"></p>
@@ -15,6 +21,27 @@
   <div class="ixs" id="ixs" style="margin-top:10px"></div>
 </section>
 
+<section class="sec" id="flows" style="--acc:var(--g);--ic:'₹'">
+  <div class="sh"><h2>Where the money is flowing</h2></div>
+  <p class="lede" id="flsay" style="margin-top:8px"></p>
+  <p class="desc" id="flearly"></p>
+  <div class="scroll"><table class="flowt" id="flt"></table></div>
+  <p class="fine" id="flfine"></p>
+</section>
+
+<section class="sec" id="lead" style="--acc:var(--y);--ic:'↑'">
+  <div class="sh"><h2>Top 7 sectors</h2></div>
+  <p class="desc">The strongest sectors now, scored on 1- and 3-month returns, how many members are in Stage 2, how many sit near a 52-week high, and their RS. Tap a stock to open its chart.</p>
+  <ol class="secs" id="secs"></ol>
+</section>
+
+<section class="sec" id="strong" style="--acc:var(--y);--ic:'★'">
+  <div class="sh"><h2>Strongest stocks in the Top 7</h2></div>
+  <p class="desc">The strongest stocks in each of the Top 7 sectors, best first (Stage 2 first, then RS).</p>
+  <div class="acts" style="margin:0 0 6px"><button class="pill" type="button" id="copystrong">Copy all symbols for TradingView</button></div>
+  <div class="sbs" id="sbs"></div>
+</section>
+
 <section class="sec" id="history" style="--acc:var(--l);--ic:'≋'">
   <div class="sh"><h2>How the mood has changed</h2>
     <div class="tabs" id="hrng"><button class="pill sm" data-n="63">3 months</button><button class="pill sm" data-n="126" aria-pressed="true">6 months</button><button class="pill sm" data-n="300">All</button></div></div>
@@ -23,16 +50,16 @@
   <div class="leg" id="hleg"></div>
 </section>
 
-<section class="sec" id="lead" style="--acc:var(--y);--ic:'↑'">
-  <div class="sh"><h2>Leading sectors <span class="cnt" id="leadn"></span></h2></div>
-  <p class="desc">The strongest industry groups now, scored on 1- and 3-month returns, how many members are in Stage 2, how many sit near a 52-week high, and their RS. Tap a stock to open its chart.</p>
-  <ol class="secs" id="secs"></ol>
-</section>
-
 <section class="sec" id="highs" style="--acc:var(--g);--ic:'⇅'">
   <div class="sh"><h2>Fresh highs against fresh lows</h2></div>
   <p class="desc">How many stocks traded above their highest (right) or below their lowest (left) price of the last 1 month, 6 months and 52 weeks.</p>
   <div class="hl" id="hl"></div>
+</section>
+
+<section class="sec" id="iponow" style="--acc:var(--o);--ic:'✦'">
+  <div class="sh"><h2>Recent IPOs: which ones are acting strong <span class="cnt" id="ipon"></span></h2></div>
+  <p class="desc">Shares listed in the last year, strongest first. New highs since listing and tight bases near the listing high are the ones to watch. <a href="ipos.html">See all IPOs with charts →</a></p>
+  <div class="scroll"><table id="ipot"></table></div>
 </section>
 
 <section class="sec" id="all" style="--acc:var(--o);--ic:'#'">
@@ -42,7 +69,9 @@
 </section>
 
 <section class="sec" id="idx" style="--acc:var(--b);--ic:'▦'">
-  <div class="sh"><h2>NSE sector indices</h2></div>
-  <p class="desc">The official NSE sector and theme indices, for reference.</p>
-  <div class="scroll"><table id="idxtab"></table></div>
+  <div class="sh"><h2>NSE sector index ranking <span class="cnt" id="idxn"></span></h2>
+    <div class="rng" id="idxv"><button type="button" data-v="list" class="on">Ranking</button><button type="button" data-v="table">Full table</button></div></div>
+  <p class="desc">NSE's official sector and theme indices, scored 0–100 on 1-week, 1-month and 3-month returns and distance from the 1-year high. For reference: they are made of the biggest companies, so they lag the broad market.</p>
+  <ol class="ixr" id="ixr"></ol>
+  <div class="scroll" id="idxwrap" hidden><table id="idxtab"></table></div>
 </section>

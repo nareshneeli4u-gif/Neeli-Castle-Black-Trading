@@ -92,9 +92,18 @@ function drawMovers() {
   $("movers").innerHTML = `<div><h3 class="h3 up">Climbers · ${PER[per]}</h3>${up.map(row).join("") || '<p class="empty">No group moved up.</p>'}</div>
     <div><h3 class="h3 dn">Fallers · ${PER[per]}</h3>${dn.map(row).join("") || '<p class="empty">No group moved down.</p>'}</div>`;
 }
+let rtf = store("msd-rtf") === "w" ? "w" : "d";
+function drawRtf() {
+  $("rtf").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === rtf));
+  $("rtfdesc").innerHTML = rtf === "w"
+    ? "Weekly view: slower and steadier, for positional trades. Each dot is a group: <b>right</b> = beating the market over the last ~10 weeks, <b>up</b> = getting stronger over the last 2 weeks. Tails show the last 8 weeks."
+    : "Daily view: faster, for swing trades. Each dot is a group: <b>right</b> = beating the market over the last ~3 months, <b>up</b> = getting stronger over the last 2 weeks. Focus groups (★) are named, with a tail showing their path over the last 7 weeks.";
+}
+$("rtf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rtf = b.dataset.t; store("msd-rtf", rtf); drawRtf(); drawRot(); });
+drawRtf();
 function drawRot() {
   const el = $("rot"), W = el.clientWidth || 600, H = W < 520 ? Math.round(W * 1.15) : Math.min(480, Math.max(320, W * 0.62)), P = 30;
-  const R = LV[lv].filter(d => d.q && (quad === "all" || d.q === quad));
+  const R = LV[lv].map(d => rtf === "w" ? {...d, trail: d.trailw || [], q: d.qw} : d).filter(d => d.q && (quad === "all" || d.q === quad));
   const named = R.filter(d => d.focus || quad !== "all" && R.length <= 14);
   const pts0 = R.flatMap(d => (named.includes(d) ? d.trail : d.trail.slice(-1))).filter(t => t[0] != null && t[1] != null);
   const xs = pts0.map(t => t[0]), ys = pts0.map(t => t[1]);
@@ -188,7 +197,7 @@ function card(a, i, extra) {
       <ul class="notes"><li>No quarterly results in the next few days? (check the stock's page on NSE or TradingView)</li>
       <li>Next morning: skip it if it opens more than 2–3% above the buy price. Never chase.</li>
       <li>Buy only if price actually trades above ₹${n2(a.entry)}. No trigger, no trade.</li></ul></details>
-    <div class="acts" style="margin:0"><a class="pill sm" href="${stockUrl(a.sym)}">Full info</a><a class="pill sm" href="${tvUrl(a.sym)}" target="_blank" rel="noopener">TradingView</a><a class="pill sm" href="journal.html#new" data-j="${extra ? "m" : "a"}${i}">Add to journal</a><button class="pill sm" type="button" data-plan="${extra ? "m" : "a"}${i}">Copy plan</button></div>
+    <div class="acts" style="margin:0"><a class="pill sm" href="${stockUrl(a.sym)}">Full info</a>${watchBtn(a.sym)}<a class="pill sm" href="${tvUrl(a.sym)}" target="_blank" rel="noopener">TradingView</a><a class="pill sm" href="journal.html#new" data-j="${extra ? "m" : "a"}${i}">Add to journal</a><button class="pill sm" type="button" data-plan="${extra ? "m" : "a"}${i}">Copy plan</button></div>
   </article>`;
 }
 function drawCards() {

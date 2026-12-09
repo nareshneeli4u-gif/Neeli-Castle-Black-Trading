@@ -16,9 +16,11 @@ if (D.note) $("note").innerHTML = `<span class="note">${esc(D.note)}</span>`;
 $("pills").innerHTML = `<span class="spill">${(D.n || 0).toLocaleString("en-IN")} stocks scanned</span>` +
   (D.counts ? `<span class="spill w">${D.counts.stage2} in Stage 2</span>` : "");
 const page = document.documentElement.dataset.page;
-const markNav = () => { const sz = page === "swing" && location.hash === "#size";
-  document.querySelectorAll("[data-p]").forEach(a => { const on = sz ? a.dataset.p === "size" : a.dataset.p === page; if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }); };
-markNav(); window.addEventListener("hashchange", markNav);
+const markNav = () => {
+  document.querySelectorAll("[data-p]").forEach(a => { if (a.dataset.p === page) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (document.querySelector("#morel [aria-current=page]")) $("morel").open = true;
+};
+markNav();
 
 // theme
 const root = document.documentElement, tb = $("theme");
@@ -154,9 +156,9 @@ async function loadIndex() {
   try { const r = await fetch("data/index.json", {cache: "no-cache"}); SIDX = await r.json(); } catch (e) { SIDX = {stocks: [], scans: []}; }
   return SIDX;
 }
-const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market", "market.html"], ["Top 10", "top10.html"], ["Swing setups", "swing.html"],
+const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market & sectors", "market.html"], ["Top 10", "top10.html"], ["Swing setups", "swing.html"],
   ["Patterns", "patterns.html"], ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"], ["Cooking", "cooking.html"],
-  ["New IPOs", "ipos.html"], ["Position size", "swing.html#size"], ["Journal", "journal.html"], ["Backtest", "backtest.html"]];
+  ["New IPOs", "ipos.html"], ["Journal", "journal.html"], ["Backtest", "backtest.html"]];
 function openSearch() {
   $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value));
 }
@@ -192,3 +194,168 @@ $("sq").addEventListener("keydown", e => {
 });
 $("sres").addEventListener("click", e => { if (e.target.closest("a")) setTimeout(closeSearch, 50); });
 document.addEventListener("keydown", e => { if ((e.key === "/" || (e.key === "k" && (e.ctrlKey || e.metaKey))) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); } });
+
+
+// ================= layout v2: menu, "on this page", hide sections, tools =================
+const side = $("side"), scrim = $("scrim");
+function openMenu() { side.classList.add("open"); scrim.hidden = false; }
+function closeMenu() { side.classList.remove("open"); scrim.hidden = true; }
+$("menubtn").addEventListener("click", openMenu);
+$("sidex").addEventListener("click", closeMenu);
+scrim.addEventListener("click", closeMenu);
+document.querySelectorAll("[data-menu]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); openMenu(); }));
+side.addEventListener("click", e => { if (e.target.closest("a[href^='#'], .sub button") && innerWidth < 1000) closeMenu(); });
+
+// hidden sections, remembered per page
+const HID = (() => { try { return JSON.parse(store("msd-hide") || "{}"); } catch (e) { return {}; } })();
+const hidSet = new Set(HID[page] || []);
+function saveHid() { HID[page] = [...hidSet]; store("msd-hide", JSON.stringify(HID)); $("unhide").hidden = !hidSet.size;
+  $("unhide").textContent = hidSet.size ? `Unhide all sections (${hidSet.size})` : "Unhide all sections";
+  document.querySelectorAll("#onpage a").forEach(a => a.classList.toggle("off", hidSet.has(a.getAttribute("href").slice(1)))); }
+function setHidden(sec, on) {
+  sec.classList.toggle("hid", on);
+  const b = sec.querySelector(".sh > .hide"); if (b) { b.textContent = on ? "Show" : "Hide"; b.setAttribute("aria-expanded", String(!on)); }
+  if (on) hidSet.add(sec.id); else hidSet.delete(sec.id);
+}
+function addHideButtons() {
+  document.querySelectorAll(".page section.sec[id]").forEach(sec => {
+    const sh = sec.querySelector(":scope > .sh"); if (!sh || sh.querySelector(":scope > .hide")) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "hide"; b.textContent = "Hide"; b.setAttribute("aria-expanded", "true");
+    b.setAttribute("aria-label", "Hide or show this section"); sh.appendChild(b);
+    if (hidSet.has(sec.id)) setHidden(sec, true);
+  });
+  saveHid();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".sh > .hide"); if (!b) return;
+  const sec = b.closest("section"); setHidden(sec, !sec.classList.contains("hid")); saveHid();
+});
+$("unhide").addEventListener("click", () => { document.querySelectorAll("section.sec.hid").forEach(s => setHidden(s, false)); hidSet.clear(); saveHid(); toast("All sections are showing again"); });
+
+// "On this page": from the page's own jump links if it has them, otherwise from the section headings
+function buildOnPage() {
+  const nav = $("onpage"), J = document.querySelector(".page nav.jump");
+  let items = [];
+  if (J) items = [...J.querySelectorAll("a")].filter(a => a.getAttribute("href").startsWith("#") && document.getElementById(a.getAttribute("href").slice(1)))
+    .map(a => [a.getAttribute("href").slice(1), a.textContent.replace(/^\d+ · /, "")]);
+  else items = [...document.querySelectorAll(".page section.sec[id]")].filter(s => !s.hidden).map(s => {
+    const h = s.querySelector("h2"); if (!h) return null;
+    const t = [...h.childNodes].filter(n => n.nodeType === 3 || !n.classList || !n.classList.contains("cnt")).map(n => n.textContent).join("").trim();
+    return [s.id, t.length > 34 ? t.slice(0, 32) + "…" : t]; }).filter(x => x && x[1]);
+  if (!items.length) { nav.remove(); $("onh").remove(); return; }
+  nav.innerHTML = items.map(([id, t]) => `<a href="#${esc(id)}">${esc(t)}</a>`).join("");
+  if ("IntersectionObserver" in window) {
+    const vis = new Map();
+    const spy = new IntersectionObserver(es => { es.forEach(e => vis.set(e.target.id, e.isIntersecting ? e.boundingClientRect.top : null));
+      const cur = items.map(i => i[0]).find(id => vis.get(id) != null);
+      nav.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur)); }, {rootMargin: "-10% 0px -60% 0px"});
+    items.forEach(([id]) => spy.observe(document.getElementById(id)));
+  }
+}
+setTimeout(() => { addHideButtons(); buildOnPage(); }, 0);
+
+// ---------- chart links: TradingView, Dhan, Zerodha Kite
+let BKIDS = null, bkLoading = null;
+function loadIds() { if (BKIDS) return Promise.resolve(BKIDS); if (!bkLoading) bkLoading = fetch("data/ids.json").then(r => r.ok ? r.json() : {}).catch(() => ({})).then(x => (BKIDS = x)); return bkLoading; }
+const bkUrl = (kind, sym, ids) => {
+  const id = (ids || {})[sym] || [];
+  if (kind === "kite") return id[0] ? `https://kite.zerodha.com/chart/ext/tvc/NSE/${encodeURIComponent(sym)}/${id[0]}` : null;
+  return "https://charts.dhan.co/?symbol=" + encodeURIComponent(id[1] ? `NSEE${id[1]}:${sym}` : `NSE:${sym}`);
+};
+const chartLinks = (sym, cl = "pill sm") => `<a class="${cl}" href="${tvUrl(sym)}" target="_blank" rel="noopener" data-bkd="1">TradingView</a><a class="${cl} bk" href="${tvUrl(sym)}" data-bkd="1" data-bk="dhan" data-sym="${esc(sym)}" target="_blank" rel="noopener">Dhan</a><a class="${cl} bk" href="${tvUrl(sym)}" data-bkd="1" data-bk="kite" data-sym="${esc(sym)}" target="_blank" rel="noopener">Zerodha</a>`;
+// every TradingView button on any page gets Dhan and Zerodha buttons beside it
+function addBrokerButtons(scope) {
+  (scope || document).querySelectorAll("a.pill[href*='tradingview.com/chart']:not([data-bkd])").forEach(a => {
+    a.dataset.bkd = "1";
+    const m = decodeURIComponent(a.href).match(/NSE:([^&]+)/); if (!m) return;
+    const sym = m[1].replace(/_/g, "-");
+    a.insertAdjacentHTML("afterend", `<a class="${a.className} bk" href="${a.href}" data-bkd="1" data-bk="dhan" data-sym="${esc(sym)}" target="_blank" rel="noopener">Dhan</a><a class="${a.className} bk" href="${a.href}" data-bkd="1" data-bk="kite" data-sym="${esc(sym)}" target="_blank" rel="noopener">Zerodha</a>`);
+  });
+}
+new MutationObserver(() => addBrokerButtons()).observe(document.querySelector(".page"), {childList: true, subtree: true});
+setTimeout(addBrokerButtons, 0);
+document.addEventListener("pointerover", e => { if (e.target.closest && e.target.closest("[data-bk]")) loadIds(); }, {passive: true});
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-bk]"); if (!a) return;
+  e.preventDefault();
+  const sym = a.dataset.sym, kind = a.dataset.bk;
+  const go = ids => { const u = bkUrl(kind, sym, ids);
+    if (!u) { toast(`No Zerodha chart id for ${sym}. Opening TradingView instead.`); return a.href; }
+    if (kind === "dhan" && !(ids[sym] || [])[1]) toast(`${sym}: opening Dhan by symbol`);
+    return u; };
+  if (BKIDS) { window.open(go(BKIDS), "_blank", "noopener"); return; }
+  const w = window.open("about:blank", "_blank");
+  loadIds().then(ids => { const u = go(ids); if (w) { w.opener = null; w.location.href = u; } else location.href = u; });
+});
+
+// ---------- watchlist (kept on this phone or computer)
+let WL = (() => { try { return JSON.parse(store("msd-watch") || "[]"); } catch (e) { return []; } })();
+const inWL = s => WL.includes(s);
+function saveWL() { store("msd-watch", JSON.stringify(WL)); $("wcount").textContent = WL.length || "";
+  document.querySelectorAll("[data-watch]").forEach(b => { const on = inWL(b.dataset.watch); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "★ Watching" : "☆ Watch"; });
+  if (!$("tpanel").hidden && $("tpanel").dataset.tool === "watch") drawWatch(); }
+const watchBtn = s => `<button type="button" class="wbtn" data-watch="${esc(s)}" aria-pressed="${inWL(s)}">${inWL(s) ? "★ Watching" : "☆ Watch"}</button>`;
+function toggleWL(s) { s = s.toUpperCase().trim(); if (!s) return; WL = inWL(s) ? WL.filter(x => x !== s) : [...WL, s]; saveWL(); toast(inWL(s) ? `${s} added to your watchlist` : `${s} removed from your watchlist`); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-watch]"); if (b) { e.preventDefault(); e.stopPropagation(); toggleWL(b.dataset.watch); } }, true);
+new MutationObserver(() => document.querySelectorAll("[data-watch]").forEach(b => { const on = inWL(b.dataset.watch); if (b.getAttribute("aria-pressed") !== String(on)) b.setAttribute("aria-pressed", String(on)); }))
+  .observe(document.body, {childList: true, subtree: true});
+$("wcount").textContent = WL.length || "";
+
+// ---------- tool panel
+function openTool(k) {
+  if (k === "find") { closeMenu(); openSearch(); return; }
+  const P = $("tpanel"); P.hidden = false; P.dataset.tool = k; closeMenu();
+  $("ttitle").textContent = k === "watch" ? "My watchlist" : "Position size";
+  if (k === "watch") drawWatch(); else drawSize();
+}
+function closeTool() { $("tpanel").hidden = true; }
+document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => openTool(b.dataset.tool)));
+$("tclose").addEventListener("click", closeTool);
+$("tpanel").addEventListener("click", e => { if (e.target === $("tpanel")) closeTool(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeTool(); closeMenu(); } });
+
+async function drawWatch() {
+  const B = $("tbody");
+  B.innerHTML = `<form class="wadd" id="wform"><input id="win" list="wdl" placeholder="Add a stock, e.g. BEL" autocomplete="off" spellcheck="false"><button class="pill" type="submit">Add</button></form><datalist id="wdl"></datalist><div class="wl" id="wl"><p class="empty">Loading prices…</p></div>
+    <p class="fine">Saved on this phone or computer only. Tap ☆ Watch on any stock page or scan to add it.</p>`;
+  $("wform").addEventListener("submit", e => { e.preventDefault(); const v = $("win").value.trim().toUpperCase(); if (v && !inWL(v)) toggleWL(v); $("win").value = ""; });
+  const I = await loadIndex(), M = Object.fromEntries((I.stocks || []).map(r => [r[0], r]));
+  $("wdl").innerHTML = (I.stocks || []).slice(0, 3000).map(r => `<option value="${esc(r[0])}">${esc(r[1])}</option>`).join("");
+  $("wl").innerHTML = WL.length ? WL.map(s => { const r = M[s];
+    return `<div class="wr"><a class="ws" href="${stockUrl(s)}">${esc(s)}</a><small>${r ? `${esc(r[2])} · ${r[3] ? "Stage 2 · " : ""}RS ${r[4] ?? "–"}${r[8] != null ? ` · ${pct(r[8])} from high` : ""}` : "not in today's liquid list"}</small>
+      <span class="wp">${r && r[5] != null ? "₹" + n2(r[5]) : "–"}<i class="${cls(r && r[6])}">${r ? pct(r[6]) + " today" : ""}</i><i class="${cls(r && r[7])}">${r && r[7] != null ? pct(r[7]) + " 1W" : ""}</i></span>
+      <button type="button" class="wx" data-wx="${esc(s)}" aria-label="Remove ${esc(s)}">✕</button></div>`; }).join("")
+    + `<div class="acts"><button class="pill sm" type="button" id="wcopy">Copy for TradingView</button></div>`
+    : '<p class="empty">Your watchlist is empty. Add a stock above.</p>';
+  $("wl").onclick = e => { const x = e.target.closest("[data-wx]"); if (x) toggleWL(x.dataset.wx); if (e.target.id === "wcopy") copyText(WL.map(s => "NSE:" + s).join(","), "Watchlist copied"); };
+}
+function drawSize() {
+  const B = $("tbody");
+  B.innerHTML = `<div class="tf">
+    <label>My capital (₹)<input id="pc" type="number" inputmode="numeric" min="0" step="any" value="${ACC.cap}"></label>
+    <label>Risk per trade<select id="pr"><option value="0.5">0.5%</option><option value="0.75">0.75%</option><option value="1">1%</option></select></label>
+    <label>Buy price (₹)<input id="pe" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 412.5"></label>
+    <label>Stop loss (₹)<input id="ps" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 389"></label></div>
+    <div class="tout" id="pout"></div>
+    <p class="fine">Your rules: risk 0.5–1% of capital on a trade, and keep each position between 10% and 40% of capital. Capital and risk are saved on this device and used for the quantities across the site.</p>`;
+  $("pr").value = [0.5, 0.75, 1].includes(+ACC.risk) ? String(+ACC.risk) : "1";
+  const calc = () => {
+    const cap = +$("pc").value || 0, r = +$("pr").value, e = +$("pe").value, st = +$("ps").value;
+    ACC.cap = cap; ACC.risk = r; store("msd-acct", JSON.stringify({cap, risk: r}));
+    if (!(e > 0 && st > 0)) { $("pout").innerHTML = '<p class="empty" style="grid-column:1/-1">Type a buy price and a stop loss.</p>'; return; }
+    if (st >= e) { $("pout").innerHTML = '<p class="warn" style="grid-column:1/-1">The stop must be below the buy price.</p>'; return; }
+    const per = e - st, sp = per / e * 100;
+    let q = Math.floor(cap * r / 100 / per), note = "";
+    if (q * e > cap * 0.4) { q = Math.floor(cap * 0.4 / e); note = "Capped at 40% of capital (your largest position)."; }
+    const pos = q * e / cap * 100;
+    if (pos < 10) note = `Only ${pos.toFixed(0)}% of capital: the stop (${sp.toFixed(1)}%) is too wide for your 10% minimum. Skip it or find a tighter stop.`;
+    if (sp < 1.5) note = "A stop under 1.5% is likely to be hit by normal noise.";
+    $("pout").innerHTML = `<div class="big"><span>Buy this many shares</span><b>${q.toLocaleString("en-IN")}</b></div>
+      <div><span>Position</span><b>${inr(q * e)}</b><span>${pos.toFixed(1)}% of capital</span></div>
+      <div><span>Money at risk</span><b>${inr(q * per)}</b><span>${(q * per / cap * 100).toFixed(2)}% of capital</span></div>
+      <div><span>Stop distance</span><b>${sp.toFixed(1)}%</b><span>₹${n2(per)} a share</span></div>
+      <div><span>Targets 2R · 3R</span><b style="font-size:16px">₹${n2(e + 2 * per)}</b><span>₹${n2(e + 3 * per)}</span></div>
+      ${note ? `<p class="warn" style="grid-column:1/-1;margin:0">${esc(note)}</p>` : ""}`;
+  };
+  B.querySelectorAll("input,select").forEach(x => x.addEventListener("input", calc)); calc();
+}

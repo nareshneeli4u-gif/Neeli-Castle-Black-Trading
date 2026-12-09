@@ -10,6 +10,7 @@ Files kept in data/:
 import datetime as dt
 import gzip
 import io
+import json
 import os
 import time
 import zipfile
@@ -182,6 +183,10 @@ def update(data_dir, today=None):
             os.remove(os.path.join(idir, f))
 
     uni = update_universe(net, data_dir)
+    try:
+        uni += "; " + update_extras(net, data_dir)
+    except Exception as e:                       # extras must never stop the daily update
+        log("extras skipped", type(e).__name__, e)
     if not keep:
         raise SystemExit("No data could be downloaded from NSE.")
     return f"downloaded {got} new day(s), {failed} failed; {len(keep)} days held; universe {uni}"
@@ -204,6 +209,72 @@ def update_universe(net, data_dir):
         u.to_csv(path, index=False)
         return f"{len(u)} stocks with sectors"
     return "kept previous list" if os.path.exists(path) else "not available"
+
+
+SIZE_LISTS = [("Large", "ind_nifty100list.csv"), ("Mid", "ind_niftymidcap150list.csv"),
+              ("Small", "ind_niftysmallcap250list.csv"), ("Micro", "ind_niftymicrocap250_list.csv")]
+KITE_URL = "https://api.kite.trade/instruments/NSE"
+DHAN_URL = "https://images.dhan.co/api-data/api-scrip-master.csv"
+
+
+def _old(path, days=7):
+    return not os.path.exists(path) or time.time() - os.path.getmtime(path) > days * 86400
+
+
+def update_extras(net, data_dir):
+    """Once a week: company size lists (Nifty 100 / Midcap 150 / Smallcap 250 / Microcap 250)
+    and the chart ids Zerodha Kite and Dhan need for their chart links."""
+    out = []
+    spath = os.path.join(data_dir, "size.csv")
+    if _old(spath):
+        rows = []
+        for size, name in SIZE_LISTS:
+            raw = net.get(f"{BASE}/content/indices/{name}") or net.get(f"https://www.niftyindices.com/IndexConstituent/{name}")
+            if raw:
+                try:
+                    df = _clean_cols(pd.read_csv(io.BytesIO(raw)))
+                    rows += [(str(x).strip(), size) for x in df["Symbol"]]
+                except Exception as e:
+                    log("could not read", name, e)
+        if len({r[1] for r in rows}) >= 3:
+            pd.DataFrame(rows, columns=["symbol", "size"]).drop_duplicates("symbol").to_csv(spath, index=False)
+            out.append(f"size lists {len(rows)}")
+        else:
+            out.append("size lists not available")
+    bpath = os.path.join(data_dir, "broker_ids.json")
+    if _old(bpath):
+        ids = {}
+        try:
+            r = requests.get(KITE_URL, timeout=60)
+            if r.status_code == 200:
+                k = pd.read_csv(io.BytesIO(r.content), usecols=["instrument_token", "tradingsymbol", "segment", "instrument_type"])
+                k = k[(k["segment"] == "NSE") & (k["instrument_type"] == "EQ")]
+                for t, sy in zip(k["instrument_token"], k["tradingsymbol"]):
+                    ids.setdefault(str(sy), [None, None])[0] = int(t)
+        except Exception as e:
+            log("kite ids", type(e).__name__, e)
+        try:
+            r = requests.get(DHAN_URL, timeout=90)
+            if r.status_code == 200:
+                d = pd.read_csv(io.BytesIO(r.content), usecols=["SEM_EXM_EXCH_ID", "SEM_SEGMENT", "SEM_SMST_SECURITY_ID", "SEM_TRADING_SYMBOL", "SEM_SERIES"], low_memory=False)
+                d = d[(d["SEM_EXM_EXCH_ID"] == "NSE") & (d["SEM_SEGMENT"] == "E") & d["SEM_SERIES"].isin(["EQ", "BE", "SM", "ST"])]
+                for t, sy in zip(d["SEM_SMST_SECURITY_ID"], d["SEM_TRADING_SYMBOL"]):
+                    ids.setdefault(str(sy), [None, None])[1] = int(t)
+        except Exception as e:
+            log("dhan ids", type(e).__name__, e)
+        if len(ids) > 500:
+            with open(bpath, "w") as f:
+                json.dump(ids, f, separators=(",", ":"))
+        out.append(f"chart ids {len(ids)}")
+    return ", ".join(out) or "extras fresh"
+
+
+def load_size(data_dir):
+    p = os.path.join(data_dir, "size.csv")
+    try:
+        return dict(pd.read_csv(p).values) if os.path.exists(p) else {}
+    except Exception:
+        return {}
 
 
 def load(data_dir):

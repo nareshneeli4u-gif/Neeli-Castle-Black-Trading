@@ -54,7 +54,7 @@ let drawList = function () {
         <div><span>RS Δ week</span><b class="${cls(x[4])}">${x[4] == null ? "–" : (x[4] > 0 ? "+" : "") + x[4]}</b></div>
         <div><span>Price</span><b>₹${n2(x[1])} <small class="${cls(x[2])}">${pct(x[2])}</small></b></div>
         ${r.plan && r.plan.entry ? `<div class="w2"><span>Buy above / SL</span><b>₹${n2(r.plan.entry)} / ₹${n2(r.plan.stop)}</b></div>` : ""}</div>
-      <div class="sr5"><a class="pill sm" href="${stockUrl(r.s)}">Full info</a><a class="pill sm" href="${tvUrl(r.s)}" target="_blank" rel="noopener">TradingView ↗</a></div>
+      <div class="sr5"><a class="pill sm" href="${stockUrl(r.s)}">Full info</a>${watchBtn(r.s)}<a class="pill sm" href="${tvUrl(r.s)}" target="_blank" rel="noopener">TradingView ↗</a></div>
       </div>
       ${hasC ? `<div class="fig mini" data-sym="${esc(r.s)}" data-nopv="1"${r.plan && r.plan.entry ? ` data-entry="${r.plan.entry}" data-stop="${r.plan.stop}"` : ""}></div>` : `<div class="fig mini nochart"><span>loading chart…</span></div>`}
       </div>`; }).join("")

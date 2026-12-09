@@ -54,8 +54,16 @@ def main():
             shutil.copy(lg, os.path.join(a.out, "industry_log.json"))
     except Exception:
         pass
-    D = analyze.analyze(bhav, idx, uni, industry.load(data_dir), industry.load_themes(data_dir))
+    D = analyze.analyze(bhav, idx, uni, industry.load(data_dir), industry.load_themes(data_dir), fetch.load_size(data_dir))
     D["note"] = note
+    try:                                        # chart ids for the Zerodha and Dhan links
+        import shutil
+        bp = os.path.join(data_dir, "broker_ids.json")
+        if os.path.exists(bp):
+            os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
+            shutil.copy(bp, os.path.join(a.out, "data", "ids.json"))
+    except Exception:
+        pass
     D["built"] = dt.datetime.now(fetch.IST).strftime("%Y-%m-%dT%H:%M")
     D["built_txt"] = dt.datetime.now(fetch.IST).strftime("%d %b %Y, %I:%M %p")
     render.write_all(D, a.out)

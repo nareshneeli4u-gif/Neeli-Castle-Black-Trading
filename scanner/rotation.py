@@ -83,6 +83,9 @@ def level(members, SP, dates):
     rel = np.exp(glr.sub(SP["mkt"], axis=0).fillna(0).cumsum())
     ratio = 100 * rel / rel.rolling(63, min_periods=40).mean()
     mom = 100 * ratio / ratio.shift(10)
+    relw = rel.iloc[::-1].iloc[::5].iloc[::-1]                                          # one point per week, ending today
+    ratiow = 100 * relw / relw.rolling(10, min_periods=8).mean()
+    momw = 100 * ratiow / ratiow.shift(2)
     out = []
     for g in score.index:
         sc = score.loc[g]
@@ -102,6 +105,8 @@ def level(members, SP, dates):
             "hist": [int(x) if pd.notna(x) else None for x in rk.iloc[::-1][::5][:12][::-1]],
             "q": q, "ratio": r1(rr), "mom": r1(mm),
             "trail": [[r1(ratio[g].iloc[t], 2), r1(mom[g].iloc[t], 2)] for t in range(len(ratio) - 36, len(ratio), 5)],
+            "trailw": [[r1(ratiow[g].iloc[t], 2), r1(momw[g].iloc[t], 2)] for t in range(max(0, len(ratiow) - 8), len(ratiow))],
+            "qw": _quad(ratiow[g].iloc[-1], momw[g].iloc[-1]),
             "r21": r1(met["r21"].loc[g].iloc[-1]), "r63": r1(met["r63"].loc[g].iloc[-1]),
             "p50": r1(p50.iloc[-1], 0), "p50d": r1(d5, 0),
             "nh": r1(met["nh"].loc[g].iloc[-1], 0), "nhd": r1(met["nh"].loc[g].iloc[-1] - met["nh"].loc[g].iloc[-6], 0) if k > 6 else None,
@@ -111,6 +116,12 @@ def level(members, SP, dates):
         })
     out.sort(key=lambda d: d["rank"])
     return out
+
+
+def _quad(rr, mm):
+    if pd.isna(rr) or pd.isna(mm):
+        return None
+    return "leading" if rr >= 100 and mm >= 100 else "weakening" if rr >= 100 else "improving" if mm >= 100 else "lagging"
 
 
 def _money(side, g, k):

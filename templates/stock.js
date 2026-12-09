@@ -66,7 +66,7 @@ function sizeFor(pl) {
 function render() {
   sym = decodeURIComponent(location.hash.slice(1)).toUpperCase();
   const P = PROF && PROF[sym];
-  document.title = (sym || "Stock") + " · My Sector Desk";
+  document.title = (sym || "Stock") + " · Castle Black Trading";
   if (!P) {
     $("head").innerHTML = sym ? `<p class="lede">No data for <b>${esc(sym)}</b>. Only liquid NSE stocks (₹${5} Cr+ traded a day, price ₹20+) are tracked. <a href="#" id="s2">Search again</a></p>`
       : `<p class="lede">Search for a stock to see its full page. <a href="#" id="s2">Open search</a></p>`;
@@ -82,7 +82,7 @@ function render() {
       <div><h2 class="stsym">${esc(sym)} ${rsb(P.rs)}${P.rsd ? ` <small class="${cls(P.rsd)}">${P.rsd > 0 ? "+" : ""}${P.rsd} this week</small>` : ""}</h2>
         <div class="sub">${esc(P.name)}</div>
         <div class="sub">${esc(P.sector)} › <b>${esc(P.group)}</b>${g.rank ? ` (#${g.rank} of ${g.of}${g.q ? ", " + QN2[g.q] : ""}${g.hot ? ", 🔥 hot" : ""})` : ""}</div></div>
-      <div class="stpx"><b>₹${n2(P.close)}</b><span class="${cls(P.chg)}">${pct(P.chg)} today</span></div>
+      <div class="stpx"><b>₹${n2(P.close)}</b><span class="${cls(P.chg)}">${pct(P.chg)} today</span><div style="margin-top:8px">${watchBtn(sym)}</div></div>
     </div>
     <div class="stchips"><span class="tag ${P.stage2 ? "st2" : ""}">${esc(P.stage)}</span>${stTag}
       ${(P.th || []).map(t => `<span class="tag ${t.hot ? "k-ready" : ""}">${t.hot ? "🔥 " : ""}${esc(t.name)}${t.rank ? " #" + t.rank : ""}</span>`).join("")}</div>
