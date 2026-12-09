@@ -148,7 +148,8 @@ function drawAllT() {
 }
 const csvq = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 $("exp").addEventListener("click", () => {
-  const txt = [COLS.join(","), ...J.map(t => COLS.map(k => csvq(t[k])).join(","))].join("\n");
+  const txt = [COLS.join(","), ...J.map(t => COLS.map(k => csvq(t[k])).join(","))].join("\n")
+    + "\n#process," + csvq(JSON.stringify(PR));
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type: "text/csv"})); a.download = `trade-journal-${today()}.csv`; a.click();
 });
 function parseCSV(txt) {
@@ -161,7 +162,10 @@ function parseCSV(txt) {
 }
 $("imp").addEventListener("change", async e => {
   const file = e.target.files[0]; if (!file) return;
-  const rows = parseCSV(await file.text()); const head = rows.shift() || [];
+  const raw = await file.text();
+  const pm = raw.match(/\n#process,(.*)$/s);
+  if (pm) { try { const got = JSON.parse(parseCSV(pm[1])[0][0]); PR = {...got, ...PR}; store(PKEY, JSON.stringify(PR)); } catch (x) {} }
+  const rows = parseCSV(pm ? raw.slice(0, pm.index) : raw); const head = rows.shift() || [];
   const num = new Set(["entry", "stop", "qty", "exit"]);
   const got = rows.filter(r => r.length > 3).map(r => Object.fromEntries(head.map((k, i) => [k, num.has(k) ? (r[i] === "" ? "" : +r[i]) : r[i]])));
   const ids = new Set(J.map(t => t.id)); let add = 0;
@@ -169,5 +173,42 @@ $("imp").addEventListener("change", async e => {
   save(); drawAll(); toast(`Restored ${add} trade${add === 1 ? "" : "s"}`); e.target.value = "";
 });
 
-function drawAll() { drawOpen(); drawReview(); drawStats(); drawAllT(); }
+// ---------- daily process check
+const PKEY = "msd-process";
+const PQ = [["planned", "Did I take only planned setups?"], ["stops", "Did I respect my stops (never moved them down)?"],
+  ["nochase", "Did I avoid chasing?"], ["logged", "Did I record my trades and mistakes honestly?"]];
+const loadP = () => { try { return JSON.parse(store(PKEY) || "{}"); } catch (e) { return {}; } };
+let PR = loadP();
+$("pdate").value = today();
+function drawProcess() {
+  const d = $("pdate").value || today(), rec = PR[d] || {};
+  $("pq").innerHTML = PQ.map(([k, q]) => `<div class="pqr"><span>${esc(q)}</span><div class="tabs">${["yes", "no"].map(a =>
+    `<button class="pill sm ${a}" type="button" data-q="${k}" data-a="${a}" aria-pressed="${rec[k] === a}">${a === "yes" ? "Yes" : "No"}</button>`).join("")}</div></div>`).join("");
+  $("pnote").value = rec.note || "";
+  // last 7 and 30 days
+  const days = Object.keys(PR).filter(k => PQ.some(([q]) => PR[k][q])).sort();
+  const score = k => { const r = PR[k]; const ans = PQ.filter(([q]) => r[q]); return ans.length ? ans.filter(([q]) => r[q] === "yes").length / ans.length * 100 : null; };
+  const since = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+  const avg = ks => { const v = ks.map(score).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
+  const w = days.filter(k => k >= since(7)), m = days.filter(k => k >= since(30));
+  let streak = 0; for (let i = days.length - 1; i >= 0 && score(days[i]) === 100; i--) streak++;
+  const wk = closed().filter(t => (t.xdate || t.date) >= since(7)), wp = wk.reduce((s_, t) => s_ + PNL(t), 0);
+  const worst = PQ.map(([q, t]) => [t, m.filter(k => PR[k][q] === "no").length]).sort((a, b) => b[1] - a[1])[0];
+  $("pk").innerHTML = `<div class="kpi"><b>${avg(w) ?? "–"}${avg(w) != null ? "%" : ""}</b><span>process score, last 7 days</span></div>
+    <div class="kpi"><b>${avg(m) ?? "–"}${avg(m) != null ? "%" : ""}</b><span>last 30 days</span></div>
+    <div class="kpi"><b>${streak}</b><span>perfect days in a row</span></div>
+    <div class="kpi"><b class="${cls(wp)}">${inr(wp)}</b><span>result this week, for comparison</span></div>
+    <div class="kpi"><b style="font-size:16px">${worst && worst[1] ? esc(worst[0]) : "–"}</b><span>${worst && worst[1] ? `answered "No" ${worst[1]}× this month: fix this first` : "weakest habit"}</span></div>`;
+  const last = days.slice(-30);
+  $("pbars").innerHTML = last.length ? last.map(k => { const v = score(k); return `<i title="${k}: ${Math.round(v)}%" style="height:${Math.max(6, v)}%" class="${v === 100 ? "g" : v >= 75 ? "y" : "r"}"></i>`; }).join("")
+    : '<p class="empty">Your daily scores will show here as bars.</p>';
+}
+$("pq").addEventListener("click", e => {
+  const b = e.target.closest("[data-q]"); if (!b) return;
+  const d = $("pdate").value || today(); PR[d] = PR[d] || {}; PR[d][b.dataset.q] = b.dataset.a; store(PKEY, JSON.stringify(PR)); drawProcess();
+});
+$("pnote").addEventListener("change", () => { const d = $("pdate").value || today(); PR[d] = PR[d] || {}; PR[d].note = $("pnote").value; store(PKEY, JSON.stringify(PR)); });
+$("pdate").addEventListener("change", drawProcess);
+
+function drawAll() { drawOpen(); drawProcess(); drawReview(); drawStats(); drawAllT(); }
 drawAll();

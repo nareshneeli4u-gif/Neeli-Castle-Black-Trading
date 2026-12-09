@@ -1,4 +1,4 @@
-<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#new">Add a trade</a><a href="#open">Open trades</a><a href="#review">Weekend review</a><a href="#stats">My numbers</a><a href="#all">All trades</a><a href="index.html">A+ list →</a></nav>
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#new">Add a trade</a><a href="#process">Process check</a><a href="#open">Open trades</a><a href="#review">Weekend review</a><a href="#stats">My numbers</a><a href="#all">All trades</a><a href="index.html">A+ list →</a></nav>
 
 <section class="sec" id="new" style="--acc:var(--y);--ic:'+'">
   <div class="sh"><h2>Add a trade</h2></div>
@@ -22,6 +22,15 @@
 <section class="sec" id="open" style="--acc:var(--g);--ic:'◷'">
   <div class="sh"><h2>Open trades <span class="cnt" id="openn"></span></h2></div>
   <div id="opens"></div>
+</section>
+
+<section class="sec" id="process" style="--acc:var(--g);--ic:'✓'">
+  <div class="sh"><h2>Today's process check</h2><input type="date" id="pdate" class="pill sm"></div>
+  <p class="desc">Don't confuse activity with progress. A good trading day is one where you followed your edge, win or lose. Answer honestly at the end of each day, even on days with no trades.</p>
+  <div class="pq" id="pq"></div>
+  <label class="fine" style="display:block;margin-top:8px">Note (optional)<input id="pnote" placeholder="What went well, what to fix tomorrow" style="width:100%;margin-top:4px"></label>
+  <div class="kpis" id="pk" style="margin-top:14px"></div>
+  <div class="pbars" id="pbars"></div>
 </section>
 
 <section class="sec" id="review" style="--acc:var(--pk);--ic:'✎'">

@@ -71,10 +71,10 @@ function render() {
     $("head").innerHTML = sym ? `<p class="lede">No data for <b>${esc(sym)}</b>. Only liquid NSE stocks (₹${5} Cr+ traded a day, price ₹20+) are tracked. <a href="#" id="s2">Search again</a></p>`
       : `<p class="lede">Search for a stock to see its full page. <a href="#" id="s2">Open search</a></p>`;
     document.getElementById("s2").addEventListener("click", e => { e.preventDefault(); openSearch(); });
-    ["chartsec", "verdict", "plansec", "nums", "where"].forEach(id => $(id).hidden = true);
+    ["chartsec", "verdict", "pretrade", "plansec", "nums", "where"].forEach(id => $(id).hidden = true);
     return;
   }
-  ["chartsec", "verdict", "nums", "where"].forEach(id => $(id).hidden = false);
+  ["chartsec", "verdict", "pretrade", "nums", "where"].forEach(id => $(id).hidden = false);
   const g = P.grp || {};
   const stTag = P.ap ? (P.ap[0] === "A+" ? '<span class="tag aplus">A+ today</span>' : '<span class="tag k-out">Near miss</span>') : "";
   $("head").innerHTML = `
@@ -100,6 +100,8 @@ function render() {
     : "<b>Avoid for now.</b> Most checks fail.";
   $("checks").innerHTML = P.checks.map(([k, ok, t]) => `<div class="ck ${ok ? "yes" : "nope"}"><i>${ok ? "✓" : "✗"}</i><b>${esc(CHK[k] || k)}</b><span>${esc(t)}</span></div>`).join("");
 
+  drawPretrade();
+
   // plan
   $("plansec").hidden = !P.plan;
   if (P.plan) {
@@ -112,7 +114,9 @@ function render() {
   }
 
   // key numbers
+  const lg = P.leg || {};
   const e = P.ema || {}, K = [
+    ["Prior leg", lg.pct != null ? `+${lg.pct}% · ${lg.grade}` : (lg.grade || "–"), lg.text || ""],
     ["52-week high", `₹${n2(P.hi52)}`, `${pct(P.from_high)} away`], ["52-week low", `₹${n2(P.lo52)}`, P.lo52 ? `${pct((P.close / P.lo52 - 1) * 100, 0)} above` : ""],
     ["Pivot (40-day high)", `₹${n2(P.pivot)}`, P.below != null ? (P.below > 0 ? `${P.below.toFixed(1)}% below` : `${(-P.below).toFixed(1)}% above`) : ""],
     ["vs 10 / 21 EMA", `${pct(e.e10)} / ${pct(e.e21)}`, "distance from the averages"], ["vs 50 / 200 EMA", `${pct(e.e50)} / ${pct(e.e200)}`, ""],
@@ -138,11 +142,58 @@ function render() {
     <a class="pill sm" href="https://www.screener.in/company/${encodeURIComponent(sym)}/" target="_blank" rel="noopener">Screener.in (financials)</a>`;
   window.scrollTo(0, 0);
 }
+// ---------- pre-trade checklist (6 automatic answers + 2 of yours, remembered for today)
+const ptKey = () => "msd-pt-" + sym + "-" + new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+function ptManual() { try { return JSON.parse(store(ptKey()) || "{}"); } catch (e) { return {}; } }
+function pretradeItems() {
+  const P = PROF[sym], e = P.ema || {}, pl = P.plan;
+  const ab = e.e21 > 0 && e.e50 > 0 && (e.e200 == null || e.e200 > 0);
+  const aligned = e.e21 != null && e.e50 != null && e.e21 <= e.e50 && (e.e200 == null || e.e50 <= e.e200);   // 21 EMA over 50 over 200
+  const piv = P.pivot, near = pl && piv ? Math.abs(pl.entry / piv - 1) * 100 : (P.below != null ? Math.abs(P.below) : null);
+  const stopPct = pl ? (pl.entry - pl.stop) / pl.entry * 100 : null;
+  const volOk = (P.vtoday != null && P.vtoday >= 1.5) || (P.scans || []).some(id => /breakout|patti|vol|sellers|top10|tight/.test(id));
+  const M_ = ptManual();
+  const lg = P.leg || {};
+  return [
+    ["auto", "Strong prior leg before the base", lg.grade === "Strong", lg.text ? `${lg.grade}: ${lg.text}` : "not enough data"],
+    ["auto", "Clear Stage 2 uptrend", !!P.stage2, P.stage],
+    ["auto", "Above the 21, 50 and 200 EMA, lined up", ab && aligned, ab ? (aligned ? "21 > 50 > 200 EMA, price above all" : "price above, but the EMAs are not lined up yet") : `price vs 21 EMA ${pct(e.e21)}, 50 EMA ${pct(e.e50)}, 200 EMA ${pct(e.e200)}`],
+    ["you", "A proper base, not a random pause", !!M_.base, P.rng10 != null ? `Hint: last 10 days swung ${P.rng10.toFixed(1)}%${P.rng10 <= 12 ? " (tight)" : " (loose)"}. Look at the chart: weeks of sideways action with a clear floor?` : "Look at the chart"],
+    ["auto", "Resistance clearly defined", piv != null && P.below != null && P.below <= 8, piv ? `pivot ₹${n2(piv)}, ${P.below > 0 ? P.below.toFixed(1) + "% above price" : "price is above it"}` : "no clear pivot"],
+    ["auto", "Breakout volume expanding", volOk, P.vtoday != null ? `volume today ${P.vtoday.toFixed(1)}× normal${volOk && P.vtoday < 1.5 ? "; the breakout day had heavy volume (see scans)" : ""}` : "–"],
+    ["auto", "Stronger than the market", P.rs != null && P.rs >= 70, `RS ${P.rs ?? "–"}${P.rsd ? ` (${P.rsd > 0 ? "+" : ""}${P.rsd} this week)` : ""}`],
+    ["auto", "Entry close to the pivot (reasonable risk)", pl ? ((!piv || pl.entry <= piv * 1.05) && stopPct <= 8) : (P.below != null && P.below >= -5 && P.below <= 3),
+      pl ? `buy ₹${n2(pl.entry)} is ${piv ? (pl.entry > piv ? ((pl.entry / piv - 1) * 100).toFixed(1) + "% above" : ((1 - pl.entry / piv) * 100).toFixed(1) + "% below") + " the pivot" : "set by the scan"}; stop ${stopPct.toFixed(1)}% away (want ≤ 8%, and no more than 5% over the pivot)`
+         : (P.below != null ? `price ${P.below > 0 ? P.below.toFixed(1) + "% under" : (-P.below).toFixed(1) + "% over"} the pivot` : "–")],
+    ["you", "Stop and position size planned before entering", !!M_.plan, pl ? "Check the trade plan below: buy, stop and quantity" : "No plan from the scans: set your own buy, stop and quantity first"],
+  ];
+}
+function drawPretrade() {
+  const L = pretradeItems(), ok = L.filter(x => x[2]).length, all = ok === L.length;
+  $("ptcnt").textContent = `${ok} of ${L.length}`;
+  $("ptlist").innerHTML = L.map(([who, t, pass, why], i) => who === "you"
+    ? `<label class="ck ${pass ? "yes" : "nope"} you"><i>${pass ? "✓" : "?"}</i><b><input type="checkbox" data-pt="${/base/.test(t) ? "base" : "plan"}" ${pass ? "checked" : ""}> ${esc(t)}</b><span>${esc(why)}</span></label>`
+    : `<div class="ck ${pass ? "yes" : "nope"}"><i>${pass ? "✓" : "✗"}</i><b>${esc(t)}</b><span>${esc(why)}</span></div>`).join("");
+  const autoFail = L.filter(x => x[0] === "auto" && !x[2]).map(x => x[1]);
+  $("ptsay").innerHTML = all ? "<b>All eight ✓.</b> This is a planned trade. Take it only if it triggers, and never move the stop down."
+    : autoFail.length ? `<b>Not a trade today.</b> Failed: ${esc(autoFail.join(", "))}. Skip it, or wait until it qualifies.`
+    : "<b>Almost.</b> Answer your two questions honestly before buying.";
+  const j = $("pj");
+  j.classList.toggle("locked", !all);
+  j.setAttribute("aria-disabled", String(!all));
+  j.textContent = all ? "Add to journal" : "Add to journal (checklist first)";
+}
+$("ptlist").addEventListener("change", e => {
+  const c = e.target.closest("[data-pt]"); if (!c) return;
+  const m = ptManual(); m[c.dataset.pt] = c.checked; store(ptKey(), JSON.stringify(m)); drawPretrade();
+});
+
 function drawTf() {
   $("tf").innerHTML = [["d3", "3 months"], ["d6", "6 months"], ["w", "Weekly"]].map(([k, t]) => `<button class="pill sm" type="button" data-k="${k}" aria-pressed="${k === tf}">${t}</button>`).join("");
 }
 $("tf").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; tf = b.dataset.k; drawTf(); drawBig(); });
-$("pj").addEventListener("click", () => {
+$("pj").addEventListener("click", e => {
+  if ($("pj").classList.contains("locked")) { e.preventDefault(); toast("Finish the 8-point checklist first"); $("pretrade").scrollIntoView({behavior: "smooth"}); return; }
   const P = PROF[sym]; if (!P || !P.plan) return; const z = sizeFor(P.plan);
   try { sessionStorage.setItem("msd-j", JSON.stringify({sym, setup: "Other", entry: P.plan.entry, stop: P.plan.stop, qty: z ? z.q : "", mode: D.mode, sector: P.group})); } catch (e) {}
 });

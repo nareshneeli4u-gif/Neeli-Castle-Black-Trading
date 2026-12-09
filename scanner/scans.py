@@ -381,7 +381,7 @@ def build(x):
         # card 2: a breakout CANDLE in the last 1-8 sessions: up 5%+ that day on 2x+ the 20-day volume,
         # closing above the prior 10-day high (their "BO gain" is 6-20% and "BO vol" 2x+ for all 15 picks of 08-Dec)
         bo = None
-        for k in range(2, 6):
+        for k in range(2, 6):            # skip yesterday: their picks all broke out 2+ sessions ago
             i = n - 1 - k
             if i < 25:
                 break
@@ -436,13 +436,83 @@ def build(x):
         calib = {"error": f"{type(ex).__name__}: {ex}"}
     add("patti3", "3 Patti (all)", "Swing", "♠",
         "Rebuilt from the Screeningmantis '3 Patti' columns and checked against their 08-Dec list: (1) trend: above the 10/20/50/200 EMA with the 10 EMA over the 20 EMA, no more than 21% over the 20 EMA; "
-        "(2) breakout candle: up 5%+ in a day on 2×+ volume, closing over the 10-day high, in the last 5 days, and still holding; "
+        "(2) breakout candle: up 5%+ in a day on 2×+ volume, closing over the 10-day high, 2 to 5 days ago, and still holding; "
         "(3) rest: today's volume no more than ~the 9-day average, RSI 50+ and above its own 14-day average. Sorted by RSI. "
         "Not their exact code: a close copy built from what their table shows.", [z[2] for z in patti[:60]])
     add("patti3_hot", "3 Patti in booming sectors", "Swing", "♠",
         "The 3 Patti list kept only for stocks whose industry or theme is hot today: a focus industry/theme on the A+ page, "
         "or a top-ranked industry where money flow is accumulating or improving. As their own users say: strong sector first, then the stock.",
         [z[2] for z in patti if z[1]][:40])
+
+    # ---------------------------------------------------------------- prior leg + base (MAHABANK / SBIN / INDHOTEL type)
+    # "Study the prior leg first": the base is only interesting if the move before it proved demand.
+    from .rotation import rsi14 as _rsi14
+    rsi_all = _rsi14(c)
+    va50 = v.rolling(50, min_periods=20).mean()
+    legs, legscan = {}, []
+    for s in syms:
+        r = M.loc[s]
+        cl, hs, ls, vs = c[s].values, h[s].values, l[s].values, v[s].values
+        n = len(cl)
+        if n < 80 or np.isnan(cl[-1]):
+            continue
+        # base = everything since the highest high of the last 36 sessions
+        win = hs[n - 36:n]
+        pk = n - 36 + int(np.nanargmax(win))
+        base_days = n - 1 - pk
+        # leg = from the lowest low in the 50 sessions before that peak, up to the peak
+        lo_win = ls[max(0, pk - 50):pk + 1]
+        lo = max(0, pk - 50) + int(np.nanargmin(lo_win))
+        leg_days = pk - lo
+        if leg_days < 5:
+            legs[s] = {"grade": "Weak", "text": "no clear prior leg: the recent high came straight out of the low"}
+            continue
+        peak, low = hs[pk], ls[lo]
+        leg_pct = (peak / low - 1) * 100
+        pre = va50[s].values[lo]
+        leg_vol = np.nanmean(vs[lo + 1:pk + 1]) / pre if pre and pre > 0 else np.nan
+        ups = np.mean(np.diff(cl[lo:pk + 1]) > 0) * 100
+        base_low = np.nanmin(ls[pk + 1:]) if base_days > 0 else peak
+        retr = (peak - base_low) / (peak - low) if peak > low else 1
+        base_vol = np.nanmean(vs[pk + 1:]) / np.nanmean(vs[lo + 1:pk + 1]) if base_days > 0 else np.nan
+        strong = leg_pct >= 25 or (leg_pct >= 20 and leg_days <= 30)
+        grade = ("Strong" if strong and (np.isnan(leg_vol) or leg_vol >= 1.2) and ups >= 50
+                 else "Fair" if leg_pct >= 15 else "Weak")
+        legs[s] = {"grade": grade, "pct": r1(leg_pct, 0), "days": int(leg_days), "vol": r1(leg_vol), "ups": r1(ups, 0),
+                   "base_days": int(base_days), "retr": r1(retr * 100, 0), "base_vol": r1(base_vol, 2),
+                   "text": f"+{leg_pct:.0f}% in {leg_days} days ({dates[lo - n].strftime('%d %b')} → {dates[pk - n].strftime('%d %b')}), "
+                           f"volume {leg_vol:.1f}× normal, {ups:.0f}% up-days"
+                           + (f"; base {base_days} days, gave back {retr * 100:.0f}% of the leg" if base_days > 0 else "; still making highs (no base yet)")}
+        # ---- the scan: strong leg, then a constructive base close to the high
+        if grade != "Strong" or not (7 <= base_days <= 35) or retr > 0.40:
+            continue
+        e21v = e21[s].iloc[-1]
+        if pd.isna(e21v) or cl[-1] < e21v * 0.99 or e21v < e21[s].iloc[-6]:
+            continue
+        off = (cl[-1] / peak - 1) * 100
+        if off < -8:
+            continue
+        box5 = (np.nanmax(hs[-5:]) - np.nanmin(ls[-5:])) / cl[-1] * 100
+        normal = np.nanmean(((h[s] - l[s]) / c[s] * 100).values[-60:-5])
+        if box5 > max(6.0, 2.5 * normal):
+            continue
+        rv = rsi_all[s].iloc[-1]
+        if rv < 50 or r["turn"] < 5:
+            continue
+        broke = cl[-1] > peak
+        plan = {"entry": tick((peak if off >= -4 and not broke else np.nanmax(hs[-5:])) * 1.002), "stop": tick(max(np.nanmin(ls[-5:]), e21v * 0.97) * 0.995)}
+        if plan["entry"] <= plan["stop"]:
+            plan["stop"] = tick(np.nanmin(ls[-5:]) * 0.99)
+        plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+        sc = leg_pct / max(leg_days, 5) * 10 + (1 - retr) * 30 + (8 + off) * 2 + (1 - min(base_vol if base_vol == base_vol else 1, 1)) * 15 + (r["rs"] or 0) / 5
+        legscan.append((sc, row(s, f"Prior leg: {legs[s]['text']}. {'Breaking out of the base today' if broke else f'Now {abs(off):.1f}% under the base high ₹{peak:,.2f}'}, "
+                                   f"above the rising 21 EMA, 5-day range {box5:.1f}%, RSI {rv:.0f}",
+                                ["Strong prior leg"] + (["Breakout"] if broke else []), plan)))
+    legscan.sort(key=lambda z: -z[0])
+    add("prior_leg", "Strong prior leg + tight base", "Swing", "↗▭",
+        "Study the prior leg first: a move of +20–25% or more within about 10 weeks on rising volume proves demand; then a 1.5–7 week base that "
+        "gives back less than 40% of the leg, holds the rising 21 EMA and sits within 8% of the high (MAHABANK, SBIN, INDHOTEL type). "
+        "Buy over the base high, stop under the last 5 days' low.", [z[1] for z in legscan[:50]])
 
     # ---------------------------------------------------------------- existing lists as scans
     add("aplus", "A+ setups", "Swing", "A+", "Stage 2 leaders in the hottest industries and themes that passed every check.",
@@ -572,6 +642,7 @@ def build(x):
             "deliv": r1(r["deliv"], 0), "deliv_avg": r1(r["deliv_avg"], 0), "rng10": r1(r["rng10"]), "r2": r1(r["r2"], 2),
             "pivot": _num(r["pivot"]), "below": r1(r["below"]),
             "checks": [[k, bool(chk[k][0]), str(chk[k][1])] for k, _ in CHECKS],
+            "leg": legs.get(s),
             "scans": member.get(s, []),
             "ap": list(st) if st else None,
             "plan": {"from": pl[0], **{k: _num(v_) for k, v_ in pl[1].items() if k in ("entry", "stop", "t2", "t3")}} if pl else None,
