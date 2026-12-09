@@ -402,7 +402,8 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
 
     # ---------- new listings (IPOs) seen inside our history window
     first_pos = pd.Series(dates.get_indexer(c.notna().idxmax()), index=syms)
-    ipo_syms = [x for x in syms if first_pos[x] > 5 and T - first_pos[x] >= 3]
+    fund = re.compile(r"(NIF|NIFTY|BEES|ETF|IETF|SENSEX|NEXT50|MID150|SML250|GOLD|SILVER|LIQUID|BANKN|PSUBNK|ITBEES|MOM\d*|ALPHA\d*)$")
+    ipo_syms = [x for x in syms if first_pos[x] > 5 and T - first_pos[x] >= 3 and not is_etf(x) and not fund.search(x)]
     ipos = []
     for x in ipo_syms:
         fp = int(first_pos[x])

@@ -395,8 +395,6 @@ def build(x):
             continue
         i, lvl, bovol = bo
         bday = (cl[i] / cl[i - 1] - 1) * 100
-        if cl[-1] < lvl * 0.97:
-            continue
         gain = (cl[-1] / lvl - 1) * 100
         if gain > 25:
             continue
@@ -405,7 +403,7 @@ def build(x):
         if v19 > 1.15:
             continue
         rv = rsi[s].iloc[-1]
-        if not (rv >= 50 and rv >= rsi_ma_[s].iloc[-1]):
+        if not rv >= 50:              # best two-day self-check rule (08 + 09 Dec): RSI 50+, no "above its average" and no hold test
             continue
         pp = (hs[-2] + ls[-2] + cl[-2]) / 3
         r1_ = 2 * pp - ls[-2]

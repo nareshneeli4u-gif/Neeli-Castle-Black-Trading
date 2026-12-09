@@ -79,7 +79,23 @@ def write_data(D, out):
             json.dump(sc["calib"], f, indent=1, default=_num)
     for name, obj in (("index.json", idx), ("stocks.json", sc.get("profiles", {})), ("bars.json", sc.get("bars", {}))):
         with open(os.path.join(dd, name), "w", encoding="utf-8") as f:
-            json.dump(obj, f, separators=(",", ":"), ensure_ascii=False, default=_num)
+            json.dump(_clean(obj), f, separators=(",", ":"), ensure_ascii=False, default=_num)
+
+
+def _clean(x):
+    """NaN / infinity are not valid JSON and would stop a whole page from loading: make them empty."""
+    if isinstance(x, float):
+        return None if x != x or x in (float("inf"), float("-inf")) else x
+    if isinstance(x, dict):
+        return {k: _clean(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_clean(v) for v in x]
+    if hasattr(x, "item") and not isinstance(x, (str, bytes)):
+        try:
+            return _clean(x.item())
+        except Exception:
+            return x
+    return x
 
 
 def write_all(D, out):
@@ -90,7 +106,7 @@ def write_all(D, out):
     for fname, page in PAGES.items():
         body = open(os.path.join(TPL, page + ".html"), encoding="utf-8").read()
         js = open(os.path.join(TPL, page + ".js"), encoding="utf-8").read()
-        data = json.dumps(_data_for(page, D), separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+        data = json.dumps(_clean(_data_for(page, D)), separators=(",", ":"), ensure_ascii=False, allow_nan=False, default=_num).replace("</", "<\\/")
         html = (shell.replace("{{PAGE}}", page).replace("{{BODY}}", body).replace("{{DATA}}", data)
                 .replace("{{COMMON_JS}}", common_js).replace("{{PAGE_JS}}", js))
         with open(os.path.join(out, fname), "w", encoding="utf-8") as f:
@@ -113,7 +129,7 @@ def write_page(fname, page, data, out):
     common_js = open(os.path.join(TPL, "common.js"), encoding="utf-8").read()
     body = open(os.path.join(TPL, page + ".html"), encoding="utf-8").read()
     js = open(os.path.join(TPL, page + ".js"), encoding="utf-8").read()
-    blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False, default=_num).replace("</", "<\\/")
+    blob = json.dumps(_clean(data), separators=(",", ":"), ensure_ascii=False, default=_num).replace("</", "<\\/")
     html = (shell.replace("{{PAGE}}", page).replace("{{BODY}}", body).replace("{{DATA}}", blob)
             .replace("{{COMMON_JS}}", common_js).replace("{{PAGE_JS}}", js))
     with open(os.path.join(out, fname), "w", encoding="utf-8") as f:
