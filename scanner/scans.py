@@ -456,8 +456,9 @@ def build(x):
         n = len(cl)
         if n < 80 or np.isnan(cl[-1]):
             continue
-        # base = everything since the highest high of the last 36 sessions
-        win = hs[n - 36:n]
+        # base = everything since the highest high of the last 36 sessions (today excluded, so a stock
+        # breaking out of its base today - MAHABANK / INDHOTEL on 09-Dec - still shows its base)
+        win = hs[n - 36:n - 1]
         pk = n - 36 + int(np.nanargmax(win))
         base_days = n - 1 - pk
         # leg = from the lowest low in the 50 sessions before that peak, up to the peak
@@ -472,7 +473,7 @@ def build(x):
         pre = va50[s].values[lo]
         leg_vol = np.nanmean(vs[lo + 1:pk + 1]) / pre if pre and pre > 0 else np.nan
         ups = np.mean(np.diff(cl[lo:pk + 1]) > 0) * 100
-        base_low = np.nanmin(ls[pk + 1:]) if base_days > 0 else peak
+        base_low = np.nanmin(ls[pk + 1:n - 1]) if base_days > 1 else peak
         retr = (peak - base_low) / (peak - low) if peak > low else 1
         base_vol = np.nanmean(vs[pk + 1:]) / np.nanmean(vs[lo + 1:pk + 1]) if base_days > 0 else np.nan
         strong = leg_pct >= 25 or (leg_pct >= 20 and leg_days <= 30)
@@ -492,14 +493,17 @@ def build(x):
         off = (cl[-1] / peak - 1) * 100
         if off < -8:
             continue
-        box5 = (np.nanmax(hs[-5:]) - np.nanmin(ls[-5:])) / cl[-1] * 100
+        broke = cl[-1] > peak
+        sl_ = slice(-6, -1) if broke else slice(-5, None)          # judge tightness on the days before a breakout candle
+        box5 = (np.nanmax(hs[sl_]) - np.nanmin(ls[sl_])) / cl[-2 if broke else -1] * 100
         normal = np.nanmean(((h[s] - l[s]) / c[s] * 100).values[-60:-5])
         if box5 > max(6.0, 2.5 * normal):
+            continue
+        if broke and (cl[-1] / peak - 1) * 100 > 6:              # already ran too far today: no chase
             continue
         rv = rsi_all[s].iloc[-1]
         if rv < 50 or r["turn"] < 5:
             continue
-        broke = cl[-1] > peak
         plan = {"entry": tick((peak if off >= -4 and not broke else np.nanmax(hs[-5:])) * 1.002), "stop": tick(max(np.nanmin(ls[-5:]), e21v * 0.97) * 0.995)}
         if plan["entry"] <= plan["stop"]:
             plan["stop"] = tick(np.nanmin(ls[-5:]) * 0.99)
