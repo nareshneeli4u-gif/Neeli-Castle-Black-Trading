@@ -459,16 +459,23 @@ def build(x):
         # base = everything since the highest high of the last 36 sessions (today excluded, so a stock
         # breaking out of its base today - MAHABANK / INDHOTEL on 09-Dec - still shows its base)
         win = hs[n - 36:n - 1]
-        pk = n - 36 + int(np.nanargmax(win))
+        top_i = n - 36 + int(np.nanargmax(win))
+        top = hs[top_i]
+        # the base starts where price FIRST reached the top zone (within 3% of the high), not at the last poke above it
+        pk = top_i
+        for j in range(n - 36, top_i + 1):
+            if hs[j] >= top * 0.97:
+                pk = j
+                break
         base_days = n - 1 - pk
         # leg = from the lowest low in the 50 sessions before that peak, up to the peak
         lo_win = ls[max(0, pk - 50):pk + 1]
         lo = max(0, pk - 50) + int(np.nanargmin(lo_win))
         leg_days = pk - lo
-        if leg_days < 5:
+        if leg_days < 5 or not ls[lo] > 0:
             legs[s] = {"grade": "Weak", "text": "no clear prior leg: the recent high came straight out of the low"}
             continue
-        peak, low = hs[pk], ls[lo]
+        peak, low = top, ls[lo]
         leg_pct = (peak / low - 1) * 100
         pre = va50[s].values[lo]
         leg_vol = np.nanmean(vs[lo + 1:pk + 1]) / pre if pre and pre > 0 else np.nan
