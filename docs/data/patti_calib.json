@@ -25,6 +25,7 @@
     "INDIGOPNTS",
     "HUBTOWN",
     "GMMPFAUDLR",
+    "RAYMOND",
     "AEGISLOG",
     "PARAGMILK",
     "CORONA",
@@ -32,13 +33,17 @@
     "KSHINTL",
     "VEEGALAND",
     "FORTIS",
+    "SYNCOMF",
+    "PDSL",
     "SANATHAN",
+    "ANTHEM",
     "TPLPLASTEH",
     "JUBLPHARMA",
+    "URBANCO",
     "NETWEB",
     "ANDHRSUGAR"
    ],
-   "live_total": 31,
+   "live_total": 36,
    "live_matched": [
     "GMMPFAUDLR",
     "HEGAM",
@@ -48,7 +53,10 @@
     "NETWEB",
     "PARAGMILK",
     "RACLGEAR",
-    "SANATHAN"
+    "RAYMOND",
+    "SANATHAN",
+    "SYNCOMF",
+    "URBANCO"
    ]
   },
   {
