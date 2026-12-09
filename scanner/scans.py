@@ -439,6 +439,14 @@ def build(x):
         "(2) breakout candle: up 5%+ in a day on 2×+ volume, closing over the 10-day high, 2 to 5 days ago, and still holding; "
         "(3) rest: today's volume no more than ~the 9-day average, RSI 50+ and above its own 14-day average. Sorted by RSI. "
         "Not their exact code: a close copy built from what their table shows.", [z[2] for z in patti[:60]])
+    lead = [z for z in patti if M.at[z[2]["s"], "stage2"] and (M.at[z[2]["s"], "rs"] or 0) >= 70]
+    lead.sort(key=lambda z: (not z[1], -(M.at[z[2]["s"], "rs"] or 0)))      # booming sectors first, then RS
+    for z in lead:
+        z[2]["tags"] = z[2]["tags"] + ["Stage 2", f"RS {int(M.at[z[2]['s'], 'rs'])}"] if "Stage 2" not in z[2]["tags"] else z[2]["tags"]
+    add("patti3_lead", "3 Patti + Stage 2 leaders", "Swing", "♠",
+        "The short list: 3 Patti breakouts that are ALSO in a Stage 2 uptrend with RS 70+ (strong trend behind the breakout, not a bounce). "
+        "Stocks in booming sectors come first, then by RS. 3 Patti is the trigger; Stage 2 + RS is the quality check.",
+        [z[2] for z in lead][:30])
     add("patti3_hot", "3 Patti in booming sectors", "Swing", "♠",
         "The 3 Patti list kept only for stocks whose industry or theme is hot today: a focus industry/theme on the A+ page, "
         "or a top-ranked industry where money flow is accumulating or improving. As their own users say: strong sector first, then the stock.",
@@ -681,79 +689,41 @@ def build(x):
     return {"scans": scans, "profiles": profiles, "bars": bars, "index": index, "calib": calib}
 
 
-REF_PATTI = {"2026-12-08": ["HEGAM", "KRISHNADEF", "SYNCOMF", "NAHARSPING", "SHYAMMETL", "GMMPFAUDLR", "MTARTECH", "DWARKESH",
-                            "DHANBANK", "URBANCO", "TCPLPACK", "NETWEB", "ANDHRSUGAR", "JAGRAN", "INDNIPPON"]}
+REF_PATTI = {
+    "2026-12-08": ["HEGAM", "KRISHNADEF", "SYNCOMF", "NAHARSPING", "SHYAMMETL", "GMMPFAUDLR", "MTARTECH", "DWARKESH",
+                   "DHANBANK", "URBANCO", "TCPLPACK", "NETWEB", "ANDHRSUGAR", "JAGRAN", "INDNIPPON"],
+    "2026-12-09": ["STEELXIND", "TCPLPACK", "NETWEB", "URBANCO", "SANATHAN", "TRIVENI", "RBA", "REGAAL", "SYNCOMF", "RAYMOND",
+                   "TECHM", "PARAGMILK", "GMMPFAUDLR", "NAHARSPING", "JYOTICNC", "KRISHNADEF", "HEGAM", "ORCHPHARMA",
+                   "KAPSTON", "RACLGEAR"],
+}
 
 
-def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates, LIVE_PATTI=()):
-    """Try many versions of each 3 Patti rule; report which combination best reproduces the reference list."""
-    import itertools
-    day = dates[-1].strftime("%Y-%m-%d")
-    ref = REF_PATTI.get(day)
-    if not ref:
-        return {"day": day, "note": "no reference list for this day"}
-    S = [s for s in syms]
+def _patti_features(S, c, h, l, v, e10, e20, e50, e200, rsi):
+    """Every fact a 3 Patti rule could use, for each stock, as of the last row of the panels given."""
     n = len(c)
     rsi_ma = rsi.rolling(14).mean()
-    from .rotation import rsi14 as _r14
-    wc = c.resample("W-FRI").last()
-    wr = _r14(wc)
-    wrs = (wr.iloc[-1] >= wr.rolling(14).mean().iloc[-1]).to_dict()
-    feats, comp = {}, {}
-    def fr(hs, j, k):
-        return all(hs[j] > hs[j - t] for t in range(1, k + 1)) and all(hs[j] > hs[j + t] for t in range(1, k + 1))
+    feats = {}
     for s in S:
+        if s not in c.columns:
+            continue
         cl, hs, ls, vs = c[s].values, h[s].values, l[s].values, v[s].values
-        if np.isnan(cl[-1]) or n < 70:
+        if n < 80 or np.isnan(cl[-1]):
             continue
         E10, E20, E50, E200 = e10[s].values, e20[s].values, e50[s].values, e200[s].values
-        d = {}
-        # trend options
-        d["t_10_20_50"] = bool(cl[-1] > E10[-1] and cl[-1] > E20[-1] and cl[-1] > E50[-1])
-        d["t_20_50"] = bool(cl[-1] > E20[-1] and cl[-1] > E50[-1])
-        d["t_10_20"] = bool(cl[-1] > E10[-1] and cl[-1] > E20[-1])
-        d["t_200"] = bool(np.isnan(E200[-1]) or cl[-1] > E200[-1])
-        d["al_10gt20"] = bool(E10[-1] > E20[-1])
-        cross = None
-        for k in range(0, 40):
-            if E10[-2 - k] <= E20[-2 - k]:
-                cross = k + 1; break
-        d["cross"] = cross
-        d["f20"] = float((cl[-1] / E20[-1] - 1) * 100)
-        d["rsi"] = float(rsi[s].iloc[-1]); d["rsi_ma"] = float(rsi_ma[s].iloc[-1])
-        av9 = np.nanmean(vs[-10:-1]); d["v19"] = float(vs[-1] / av9) if av9 > 0 else 9.0
-        pp = (hs[-2] + ls[-2] + cl[-2]) / 3; d["pp"] = bool(cl[-1] >= pp)
-        d["pp_same"] = bool(cl[-1] >= (hs[-1] + ls[-1] + cl[-1]) / 3)
-        d["wrsi"] = bool(wrs.get(s, False))
-        # breakout options: (definition, first-close-only) -> days ago, volume multiple, gain
+        d = {
+            "t_10_20_50": bool(cl[-1] > E10[-1] and cl[-1] > E20[-1] and cl[-1] > E50[-1]),
+            "t_20_50": bool(cl[-1] > E20[-1] and cl[-1] > E50[-1]),
+            "t_200": bool(np.isnan(E200[-1]) or cl[-1] > E200[-1]),
+            "f20": float((cl[-1] / E20[-1] - 1) * 100),
+            "rsi": float(rsi[s].iloc[-1]), "rsi_ma": float(rsi_ma[s].iloc[-1]),
+        }
+        av9 = np.nanmean(vs[-10:-1])
+        d["v19"] = float(vs[-1] / av9) if av9 > 0 else 9.0
         bos = {}
-        for name_, kind in (("hi20", 20), ("hi50", 50), ("fr2", -2), ("fr3", -3), ("fr5", -5)):
-            for first in (True, False):
-                got = None
-                for kk in range(1, 13):
-                    i = n - 1 - kk
-                    if i < 60:
-                        break
-                    if kind > 0:
-                        lvl = np.nanmax(hs[i - kind:i])
-                    else:
-                        k_ = -kind; lvl = None
-                        for j in range(i - k_ - 1, max(i - 80, k_), -1):
-                            if fr(hs, j, k_):
-                                lvl = hs[j]; break
-                        if lvl is None:
-                            continue
-                    if cl[i] > lvl and (not first or cl[i - 1] <= lvl):
-                        av = np.nanmean(vs[i - 20:i])
-                        got = (kk, float(vs[i] / av) if av > 0 else 0.0, float((cl[-1] / lvl - 1) * 100))
-                        break
-                bos[f"{name_}{'_first' if first else ''}"] = got
-        for dc in (0.04, 0.05, 0.06):
+        for dc in (0.04, 0.05, 0.06):                     # breakout candle: up dc+ that day on volume, over the 10-day high
             got = None
             for kk in range(1, 13):
                 i = n - 1 - kk
-                if i < 60:
-                    break
                 av = np.nanmean(vs[i - 20:i])
                 if av > 0 and vs[i] >= 1.5 * av and cl[i] / cl[i - 1] - 1 >= dc and cl[i] > np.nanmax(hs[i - 10:i]):
                     got = (kk, float(vs[i] / av), float((cl[-1] / cl[i] - 1) * 100))
@@ -761,74 +731,69 @@ def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates
             bos[f"candle{int(dc * 100)}"] = got
         d["bo"] = bos
         feats[s] = d
-    # combine options
-    keys = list(feats.keys())
+    return feats
+
+
+def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates, LIVE_PATTI=()):
+    """Test many versions of the 3 Patti rules on EVERY day we have their list for, and rank by the average match."""
+    import itertools
+    days = {}
+    for dstr, ref in REF_PATTI.items():
+        hit = [k for k, d in enumerate(dates) if d.strftime("%Y-%m-%d") == dstr]
+        if not hit:
+            continue
+        k = hit[0] + 1
+        sl = lambda X: X.iloc[:k]
+        days[dstr] = (ref, _patti_features(list(syms), sl(c), sl(h), sl(l), sl(v), sl(e10), sl(e20), sl(e50), sl(e200), sl(rsi)))
+    if not days:
+        return {"day": dates[-1].strftime("%Y-%m-%d"), "note": "no reference list for these days"}
     opts = {
         "trend": ["t_10_20_50", "t_20_50"],
         "t200": [True, False],
-        "align": [False],
-        "cross": [None],
-        "bo": ["candle4", "candle5", "candle6", "fr3_first"],
-        "bowin": [5, 8],
+        "bo": ["candle4", "candle5", "candle6"],
+        "bowin": [5, 6, 8, 10],
         "bomin": [1, 2],
         "hold": [None, -3.0],
         "bovol": [1.5, 2.0],
         "v19": [None, 1.15],
-        "rsi": ["ma", "ma55"],
-        "pp": ["none", "prev", "same"],
-        "wrsi": [False, True],
-        "f20": [21],
+        "rsi": ["50", "ma"],
+        "f20": [21, 30],
     }
     names_ = list(opts.keys())
     res = []
-    refset = set(ref)
     for combo in itertools.product(*opts.values()):
         o = dict(zip(names_, combo))
-        hit = []
-        for s in keys:
-            d = feats[s]
-            if not d[o["trend"]]:
-                continue
-            if o["t200"] and not d["t_200"]:
-                continue
-            if o["align"] and not d["al_10gt20"]:
-                continue
-            if o["cross"] and (d["cross"] is None or d["cross"] > o["cross"]):
-                continue
-            b = d["bo"][o["bo"]]
-            if not b or b[0] > o["bowin"] or b[0] < o["bomin"] or b[1] < o["bovol"]:
-                continue
-            if o["hold"] is not None and o["bo"].startswith("candle") and b[2] < o["hold"]:
-                continue
-            if o["v19"] and d["v19"] > o["v19"]:
-                continue
-            if o["rsi"] == "50" and not d["rsi"] >= 50:
-                continue
-            if o["rsi"].startswith("ma") and not d["rsi"] >= d["rsi_ma"]:
-                continue
-            if o["rsi"] in ("ma55", "ma60") and d["rsi"] < float(o["rsi"][2:]):
-                continue
-            if o["pp"] == "prev" and not d["pp"]:
-                continue
-            if o["pp"] == "same" and not d["pp_same"]:
-                continue
-            if o["wrsi"] and not d["wrsi"]:
-                continue
-            if o["f20"] and d["f20"] > o["f20"]:
-                continue
-            hit.append(s)
-        got = len(refset & set(hit))
-        f1 = 2 * got / (len(hit) + len(ref)) if hit else 0
-        res.append((f1, got, len(hit), o, sorted(refset & set(hit))))
+        per = {}
+        for dstr, (ref, feats) in days.items():
+            hit = []
+            for s, d in feats.items():
+                if not d[o["trend"]] or (o["t200"] and not d["t_200"]) or d["f20"] > o["f20"]:
+                    continue
+                b = d["bo"][o["bo"]]
+                if not b or b[0] > o["bowin"] or b[0] < o["bomin"] or b[1] < o["bovol"]:
+                    continue
+                if o["hold"] is not None and b[2] < o["hold"]:
+                    continue
+                if o["v19"] and d["v19"] > o["v19"]:
+                    continue
+                if not d["rsi"] >= 50 or (o["rsi"] == "ma" and not d["rsi"] >= d["rsi_ma"]):
+                    continue
+                hit.append(s)
+            got = len(set(ref) & set(hit))
+            per[dstr] = (got, len(ref), len(hit), 2 * got / (len(hit) + len(ref)) if hit else 0.0, sorted(set(ref) & set(hit)))
+        f1 = sum(x[3] for x in per.values()) / len(per)
+        res.append((f1, o, per))
     res.sort(key=lambda z: -z[0])
-    best = [{"f1": round(r[0], 3), "matched": r[1], "of": len(ref), "total": r[2], "rules": r[3], "matched_names": r[4]} for r in res[:25]]
-    best.insert(0, {"live_rule_list": LIVE_PATTI, "live_matched": sorted(refset & set(LIVE_PATTI)), "live_total": len(LIVE_PATTI)})
-    refinfo = {}
-    for s in ref:
-        d = feats.get(s)
-        if d is None:
-            refinfo[s] = "not in our liquid list" if s not in M.index else "not enough history"
-        else:
-            refinfo[s] = {k: (round(x, 2) if isinstance(x, float) else x) for k, x in d.items() if k != "bo"}
-            refinfo[s]["bo"] = {k: ([round(y, 2) if isinstance(y, float) else y for y in b] if b else None) for k, b in d["bo"].items()}
-    return {"day": day, "reference": ref, "best": best, "ref_features": refinfo}
+    best = [{"live_rule_list": list(LIVE_PATTI), "live_total": len(LIVE_PATTI),
+             "live_matched": sorted(set(REF_PATTI.get(dates[-1].strftime("%Y-%m-%d"), [])) & set(LIVE_PATTI))}]
+    for f1, o, per in res[:20]:
+        best.append({"f1": round(f1, 3), "rules": o,
+                     "days": {d: {"matched": x[0], "of": x[1], "total": x[2], "names": x[4]} for d, x in per.items()}})
+    miss = {}
+    for dstr, (ref, feats) in days.items():
+        for s in ref:
+            d = feats.get(s)
+            miss.setdefault(dstr, {})[s] = "not in our liquid list" if d is None else {
+                "trend": d["t_10_20_50"], "t200": d["t_200"], "f20": round(d["f20"], 1), "rsi": round(d["rsi"], 1),
+                "rsi_ma": round(d["rsi_ma"], 1), "v19": round(d["v19"], 2), "bo": d["bo"]}
+    return {"days_tested": list(days.keys()), "best": best, "ref_features": miss}
