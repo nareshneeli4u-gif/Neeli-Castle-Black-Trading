@@ -21,12 +21,9 @@
   {
    "live_rule_list": [
     "SUDEEPPHRM",
-    "BOSCHLTD",
     "RAYMOND",
-    "ICIL",
     "ARFIN",
     "ORCHPHARMA",
-    "CUPID",
     "COHANCE",
     "HEGAM",
     "SONA",
@@ -37,7 +34,6 @@
     "IVALUE",
     "STUDDS",
     "VEEGALAND",
-    "ACE",
     "TECHNOCRAF",
     "AEGISLOG",
     "SASKEN",
@@ -47,30 +43,20 @@
     "REGAAL",
     "HUBTOWN",
     "PARAGMILK",
-    "RUBICON",
     "KSHINTL",
     "GMMPFAUDLR",
-    "GSPCROP",
     "ZENTEC",
-    "EIMCOELECO",
     "SHYAMMETL",
-    "DHAMPURSUG",
-    "ENRIN",
     "THOMASCOTT",
     "DWARKESH",
     "MTARTECH",
-    "SHAILY",
     "URBANCO",
-    "KFINTECH",
-    "NHPC",
     "CORONA",
     "ANDHRSUGAR",
     "SANATHAN",
-    "GEOJITFSL",
     "NETWEB",
     "JUSTDIAL",
     "RBA",
-    "RAYMONDREL",
     "KARAMTARA",
     "DELTACORP",
     "INDNIPPON"
@@ -88,45 +74,13 @@
     "SYNCOMF",
     "URBANCO"
    ],
-   "live_total": 54
+   "live_total": 40
   },
   {
-   "f1": 0.4,
+   "f1": 0.5,
    "matched": 11,
    "of": 15,
-   "total": 40,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "align": true,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.4,
-   "matched": 11,
-   "of": 15,
-   "total": 40,
+   "total": 29,
    "rules": {
     "trend": "t_10_20_50",
     "t200": true,
@@ -134,10 +88,13 @@
     "cross": null,
     "bo": "candle5",
     "bowin": 5,
+    "bomin": 2,
+    "hold": null,
     "bovol": 2.0,
     "v19": 1.15,
     "rsi": "ma",
-    "pp": false,
+    "pp": "none",
+    "wrsi": false,
     "f20": 21
    },
    "matched_names": [
@@ -155,42 +112,10 @@
    ]
   },
   {
-   "f1": 0.393,
+   "f1": 0.489,
    "matched": 11,
    "of": 15,
-   "total": 41,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": true,
-    "align": true,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.393,
-   "matched": 11,
-   "of": 15,
-   "total": 41,
+   "total": 30,
    "rules": {
     "trend": "t_20_50",
     "t200": true,
@@ -198,10 +123,13 @@
     "cross": null,
     "bo": "candle5",
     "bowin": 5,
+    "bomin": 2,
+    "hold": null,
     "bovol": 2.0,
     "v19": 1.15,
     "rsi": "ma",
-    "pp": false,
+    "pp": "none",
+    "wrsi": false,
     "f20": 21
    },
    "matched_names": [
@@ -219,53 +147,24 @@
    ]
   },
   {
-   "f1": 0.386,
+   "f1": 0.478,
    "matched": 11,
    "of": 15,
-   "total": 42,
+   "total": 31,
    "rules": {
     "trend": "t_10_20_50",
     "t200": true,
-    "align": true,
+    "align": false,
     "cross": null,
     "bo": "candle5",
     "bowin": 5,
-    "bovol": 0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.386,
-   "matched": 11,
-   "of": 15,
-   "total": 42,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "align": true,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
     "bovol": 1.5,
     "v19": 1.15,
     "rsi": "ma",
-    "pp": false,
+    "pp": "none",
+    "wrsi": false,
     "f20": 21
    },
    "matched_names": [
@@ -283,10 +182,10 @@
    ]
   },
   {
-   "f1": 0.386,
-   "matched": 11,
+   "f1": 0.476,
+   "matched": 10,
    "of": 15,
-   "total": 42,
+   "total": 27,
    "rules": {
     "trend": "t_10_20_50",
     "t200": true,
@@ -294,10 +193,13 @@
     "cross": null,
     "bo": "candle5",
     "bowin": 5,
-    "bovol": 0,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 2.0,
     "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
+    "rsi": "ma55",
+    "pp": "none",
+    "wrsi": false,
     "f20": 21
    },
    "matched_names": [
@@ -305,7 +207,6 @@
     "DWARKESH",
     "GMMPFAUDLR",
     "HEGAM",
-    "INDNIPPON",
     "KRISHNADEF",
     "MTARTECH",
     "NETWEB",
@@ -315,145 +216,58 @@
    ]
   },
   {
-   "f1": 0.386,
-   "matched": 11,
+   "f1": 0.476,
+   "matched": 10,
    "of": 15,
-   "total": 42,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "align": false,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 1.5,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.386,
-   "matched": 11,
-   "of": 15,
-   "total": 42,
-   "rules": {
-    "trend": "t_10_20",
-    "t200": true,
-    "align": true,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.383,
-   "matched": 9,
-   "of": 15,
-   "total": 32,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "align": true,
-    "cross": null,
-    "bo": "candle6",
-    "bowin": 5,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SYNCOMF"
-   ]
-  },
-  {
-   "f1": 0.383,
-   "matched": 9,
-   "of": 15,
-   "total": 32,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "align": false,
-    "cross": null,
-    "bo": "candle6",
-    "bowin": 5,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SYNCOMF"
-   ]
-  },
-  {
-   "f1": 0.383,
-   "matched": 9,
-   "of": 15,
-   "total": 32,
+   "total": 27,
    "rules": {
     "trend": "t_20_50",
     "t200": true,
-    "align": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma55",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "URBANCO"
+   ]
+  },
+  {
+   "f1": 0.474,
+   "matched": 9,
+   "of": 15,
+   "total": 23,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
     "cross": null,
     "bo": "candle6",
     "bowin": 5,
+    "bomin": 2,
+    "hold": null,
     "bovol": 2.0,
     "v19": 1.15,
     "rsi": "ma",
-    "pp": false,
+    "pp": "none",
+    "wrsi": false,
     "f20": 21
    },
    "matched_names": [
@@ -469,8 +283,169 @@
    ]
   },
   {
-   "f1": 0.383,
+   "f1": 0.474,
    "matched": 9,
+   "of": 15,
+   "total": 23,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle6",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.471,
+   "matched": 8,
+   "of": 15,
+   "total": 19,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle6",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.471,
+   "matched": 8,
+   "of": 15,
+   "total": 19,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle6",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma55",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.471,
+   "matched": 8,
+   "of": 15,
+   "total": 19,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle6",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.471,
+   "matched": 8,
+   "of": 15,
+   "total": 19,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle6",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma55",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.468,
+   "matched": 11,
    "of": 15,
    "total": 32,
    "rules": {
@@ -478,12 +453,116 @@
     "t200": true,
     "align": false,
     "cross": null,
-    "bo": "candle6",
+    "bo": "candle5",
     "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 1.5,
+    "v19": 1.15,
+    "rsi": "ma",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "INDNIPPON",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "URBANCO"
+   ]
+  },
+  {
+   "f1": 0.462,
+   "matched": 9,
+   "of": 15,
+   "total": 24,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
     "bovol": 2.0,
     "v19": 1.15,
     "rsi": "ma",
-    "pp": false,
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.462,
+   "matched": 9,
+   "of": 15,
+   "total": 24,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma55",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.462,
+   "matched": 9,
+   "of": 15,
+   "total": 24,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle6",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 1.5,
+    "v19": 1.15,
+    "rsi": "ma",
+    "pp": "none",
+    "wrsi": false,
     "f20": 21
    },
    "matched_names": [
@@ -499,309 +578,90 @@
    ]
   },
   {
-   "f1": 0.379,
-   "matched": 11,
-   "of": 15,
-   "total": 43,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "align": true,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.379,
-   "matched": 11,
-   "of": 15,
-   "total": 43,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "align": true,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "none",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.379,
-   "matched": 11,
-   "of": 15,
-   "total": 43,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "align": false,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.379,
-   "matched": 11,
-   "of": 15,
-   "total": 43,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "align": false,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "none",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.379,
-   "matched": 11,
-   "of": 15,
-   "total": 43,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": true,
-    "align": true,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.379,
-   "matched": 11,
-   "of": 15,
-   "total": 43,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": true,
-    "align": true,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 1.5,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.379,
-   "matched": 11,
-   "of": 15,
-   "total": 43,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": true,
-    "align": false,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.379,
-   "matched": 11,
-   "of": 15,
-   "total": 43,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": true,
-    "align": false,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 1.5,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.379,
-   "matched": 11,
-   "of": 15,
-   "total": 43,
-   "rules": {
-    "trend": "t_10_20",
-    "t200": true,
-    "align": false,
-    "cross": null,
-    "bo": "candle5",
-    "bowin": 5,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SHYAMMETL",
-    "SYNCOMF",
-    "URBANCO"
-   ]
-  },
-  {
-   "f1": 0.375,
+   "f1": 0.462,
    "matched": 9,
    "of": 15,
-   "total": 33,
+   "total": 24,
    "rules": {
-    "trend": "t_10_20_50",
+    "trend": "t_20_50",
     "t200": true,
-    "align": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.462,
+   "matched": 9,
+   "of": 15,
+   "total": 24,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma55",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.462,
+   "matched": 9,
+   "of": 15,
+   "total": 24,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": false,
     "cross": null,
     "bo": "candle6",
     "bowin": 5,
-    "bovol": 0,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 1.5,
     "v19": 1.15,
     "rsi": "ma",
-    "pp": false,
+    "pp": "none",
+    "wrsi": false,
     "f20": 21
    },
    "matched_names": [
@@ -817,38 +677,8 @@
    ]
   },
   {
-   "f1": 0.375,
-   "matched": 9,
-   "of": 15,
-   "total": 33,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "align": true,
-    "cross": null,
-    "bo": "candle6",
-    "bowin": 5,
-    "bovol": 1.5,
-    "v19": 1.15,
-    "rsi": "ma",
-    "pp": false,
-    "f20": 21
-   },
-   "matched_names": [
-    "ANDHRSUGAR",
-    "DWARKESH",
-    "GMMPFAUDLR",
-    "HEGAM",
-    "INDNIPPON",
-    "KRISHNADEF",
-    "MTARTECH",
-    "NETWEB",
-    "SYNCOMF"
-   ]
-  },
-  {
-   "f1": 0.375,
-   "matched": 9,
+   "f1": 0.458,
+   "matched": 11,
    "of": 15,
    "total": 33,
    "rules": {
@@ -856,12 +686,15 @@
     "t200": true,
     "align": false,
     "cross": null,
-    "bo": "candle6",
+    "bo": "candle4",
     "bowin": 5,
-    "bovol": 0,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 2.0,
     "v19": 1.15,
     "rsi": "ma",
-    "pp": false,
+    "pp": "none",
+    "wrsi": false,
     "f20": 21
    },
    "matched_names": [
@@ -873,7 +706,205 @@
     "KRISHNADEF",
     "MTARTECH",
     "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "URBANCO"
+   ]
+  },
+  {
+   "f1": 0.457,
+   "matched": 8,
+   "of": 15,
+   "total": 20,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle6",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 1.5,
+    "v19": 1.15,
+    "rsi": "ma",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
     "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.457,
+   "matched": 8,
+   "of": 15,
+   "total": 20,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle6",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 1.5,
+    "v19": 1.15,
+    "rsi": "ma55",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.457,
+   "matched": 8,
+   "of": 15,
+   "total": 20,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle6",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 1.5,
+    "v19": 1.15,
+    "rsi": "ma",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.457,
+   "matched": 8,
+   "of": 15,
+   "total": 20,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle6",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 1.5,
+    "v19": 1.15,
+    "rsi": "ma55",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SYNCOMF"
+   ]
+  },
+  {
+   "f1": 0.455,
+   "matched": 10,
+   "of": 15,
+   "total": 29,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 1.5,
+    "v19": 1.15,
+    "rsi": "ma55",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "URBANCO"
+   ]
+  },
+  {
+   "f1": 0.455,
+   "matched": 10,
+   "of": 15,
+   "total": 29,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "align": false,
+    "cross": null,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 1.5,
+    "v19": 1.15,
+    "rsi": "ma55",
+    "pp": "none",
+    "wrsi": false,
+    "f20": 21
+   },
+   "matched_names": [
+    "ANDHRSUGAR",
+    "DWARKESH",
+    "GMMPFAUDLR",
+    "HEGAM",
+    "KRISHNADEF",
+    "MTARTECH",
+    "NETWEB",
+    "SHYAMMETL",
+    "SYNCOMF",
+    "URBANCO"
    ]
   }
  ],
@@ -890,6 +921,8 @@
    "rsi_ma": 64.18,
    "v19": 0.26,
    "pp": true,
+   "pp_same": false,
+   "wrsi": false,
    "bo": {
     "hi20_first": [
      4,
@@ -941,25 +974,20 @@
      0.67,
      17.3
     ],
-    "candle0": [
-     4,
-     10.54,
-     13.59
-    ],
     "candle4": [
      4,
      10.54,
-     13.59
+     -1.22
     ],
     "candle5": [
      4,
      10.54,
-     13.59
+     -1.22
     ],
     "candle6": [
      4,
      10.54,
-     13.59
+     -1.22
     ]
    }
   },
@@ -975,6 +1003,8 @@
    "rsi_ma": 58.8,
    "v19": 0.44,
    "pp": true,
+   "pp_same": true,
+   "wrsi": true,
    "bo": {
     "hi20_first": [
      2,
@@ -1026,25 +1056,20 @@
      1.27,
      12.78
     ],
-    "candle0": [
-     2,
-     6.71,
-     6.51
-    ],
     "candle4": [
      2,
      6.71,
-     6.51
+     0.55
     ],
     "candle5": [
      2,
      6.71,
-     6.51
+     0.55
     ],
     "candle6": [
      2,
      6.71,
-     6.51
+     0.55
     ]
    }
   },
@@ -1060,6 +1085,8 @@
    "rsi_ma": 65.64,
    "v19": 0.47,
    "pp": false,
+   "pp_same": false,
+   "wrsi": true,
    "bo": {
     "hi20_first": [
      1,
@@ -1111,25 +1138,20 @@
      2.36,
      29.91
     ],
-    "candle0": [
-     1,
-     2.36,
-     1.94
-    ],
     "candle4": [
      2,
      4.44,
-     11.88
+     -2.64
     ],
     "candle5": [
      2,
      4.44,
-     11.88
+     -2.64
     ],
     "candle6": [
      2,
      4.44,
-     11.88
+     -2.64
     ]
    }
   },
@@ -1146,6 +1168,8 @@
    "rsi_ma": 60.28,
    "v19": 1.1,
    "pp": true,
+   "pp_same": false,
+   "wrsi": true,
    "bo": {
     "hi20_first": [
      5,
@@ -1197,20 +1221,15 @@
      2.62,
      -0.77
     ],
-    "candle0": [
-     5,
-     2.62,
-     5.4
-    ],
     "candle4": [
      5,
      2.62,
-     5.4
+     -1.36
     ],
     "candle5": [
      5,
      2.62,
-     5.4
+     -1.36
     ],
     "candle6": null
    }
@@ -1227,6 +1246,8 @@
    "rsi_ma": 54.76,
    "v19": 0.32,
    "pp": true,
+   "pp_same": false,
+   "wrsi": true,
    "bo": {
     "hi20_first": [
      4,
@@ -1270,25 +1291,20 @@
      1.82,
      18.74
     ],
-    "candle0": [
-     4,
-     5.12,
-     6.26
-    ],
     "candle4": [
      4,
      5.12,
-     6.26
+     -1.28
     ],
     "candle5": [
      4,
      5.12,
-     6.26
+     -1.28
     ],
     "candle6": [
      4,
      5.12,
-     6.26
+     -1.28
     ]
    }
   },
@@ -1304,6 +1320,8 @@
    "rsi_ma": 46.68,
    "v19": 0.45,
    "pp": true,
+   "pp_same": true,
+   "wrsi": false,
    "bo": {
     "hi20_first": null,
     "hi20": null,
@@ -1339,25 +1357,20 @@
      0.59,
      15.46
     ],
-    "candle0": [
-     5,
-     5.26,
-     20.0
-    ],
     "candle4": [
      5,
      5.26,
-     20.0
+     -0.29
     ],
     "candle5": [
      5,
      5.26,
-     20.0
+     -0.29
     ],
     "candle6": [
      5,
      5.26,
-     20.0
+     -0.29
     ]
    }
   },
@@ -1373,6 +1386,8 @@
    "rsi_ma": 55.6,
    "v19": 0.34,
    "pp": false,
+   "pp_same": true,
+   "wrsi": true,
    "bo": {
     "hi20_first": [
      5,
@@ -1416,25 +1431,20 @@
      1.53,
      9.27
     ],
-    "candle0": [
-     5,
-     7.58,
-     10.17
-    ],
     "candle4": [
      5,
      7.58,
-     10.17
+     -1.81
     ],
     "candle5": [
      5,
      7.58,
-     10.17
+     -1.81
     ],
     "candle6": [
      5,
      7.58,
-     10.17
+     -1.81
     ]
    }
   },
@@ -1450,6 +1460,8 @@
    "rsi_ma": 58.47,
    "v19": 0.38,
    "pp": true,
+   "pp_same": false,
+   "wrsi": true,
    "bo": {
     "hi20_first": null,
     "hi20": null,
@@ -1469,7 +1481,6 @@
      0.25,
      9.75
     ],
-    "candle0": null,
     "candle4": null,
     "candle5": null,
     "candle6": null
@@ -1487,6 +1498,8 @@
    "rsi_ma": 59.61,
    "v19": 0.26,
    "pp": false,
+   "pp_same": false,
+   "wrsi": true,
    "bo": {
     "hi20_first": [
      3,
@@ -1538,25 +1551,20 @@
      0.34,
      5.99
     ],
-    "candle0": [
-     3,
-     3.22,
-     5.85
-    ],
     "candle4": [
      3,
      3.22,
-     5.85
+     -3.69
     ],
     "candle5": [
      3,
      3.22,
-     5.85
+     -3.69
     ],
     "candle6": [
      6,
      3.6,
-     7.4
+     0.43
     ]
    }
   },
@@ -1572,6 +1580,8 @@
    "rsi_ma": 50.9,
    "v19": 0.38,
    "pp": true,
+   "pp_same": false,
+   "wrsi": true,
    "bo": {
     "hi20_first": null,
     "hi20": null,
@@ -1599,7 +1609,6 @@
     ],
     "fr5_first": null,
     "fr5": null,
-    "candle0": null,
     "candle4": null,
     "candle5": null,
     "candle6": null
@@ -1617,6 +1626,8 @@
    "rsi_ma": 46.67,
    "v19": 0.63,
    "pp": true,
+   "pp_same": true,
+   "wrsi": false,
    "bo": {
     "hi20_first": [
      3,
@@ -1652,25 +1663,20 @@
     ],
     "fr5_first": null,
     "fr5": null,
-    "candle0": [
-     3,
-     2.04,
-     6.67
-    ],
     "candle4": [
      3,
      2.04,
-     6.67
+     -1.09
     ],
     "candle5": [
      3,
      2.04,
-     6.67
+     -1.09
     ],
     "candle6": [
      3,
      2.04,
-     6.67
+     -1.09
     ]
    }
   },
@@ -1686,6 +1692,8 @@
    "rsi_ma": 49.13,
    "v19": 0.04,
    "pp": false,
+   "pp_same": false,
+   "wrsi": true,
    "bo": {
     "hi20_first": [
      4,
@@ -1729,25 +1737,20 @@
      0.38,
      2.66
     ],
-    "candle0": [
-     4,
-     260.25,
-     10.49
-    ],
     "candle4": [
      4,
      260.25,
-     10.49
+     -0.67
     ],
     "candle5": [
      4,
      260.25,
-     10.49
+     -0.67
     ],
     "candle6": [
      4,
      260.25,
-     10.49
+     -0.67
     ]
    }
   },
@@ -1763,6 +1766,8 @@
    "rsi_ma": 44.66,
    "v19": 0.03,
    "pp": false,
+   "pp_same": false,
+   "wrsi": true,
    "bo": {
     "hi20_first": null,
     "hi20": null,
@@ -1774,7 +1779,6 @@
     "fr3": null,
     "fr5_first": null,
     "fr5": null,
-    "candle0": null,
     "candle4": null,
     "candle5": null,
     "candle6": null
@@ -1792,6 +1796,8 @@
    "rsi_ma": 49.4,
    "v19": 0.07,
    "pp": false,
+   "pp_same": false,
+   "wrsi": false,
    "bo": {
     "hi20_first": [
      4,
@@ -1835,25 +1841,20 @@
      191.47,
      -5.68
     ],
-    "candle0": [
-     4,
-     191.47,
-     11.93
-    ],
     "candle4": [
      4,
      191.47,
-     11.93
+     -6.43
     ],
     "candle5": [
      4,
      191.47,
-     11.93
+     -6.43
     ],
     "candle6": [
      4,
      191.47,
-     11.93
+     -6.43
     ]
    }
   }
