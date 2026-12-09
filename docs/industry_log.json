@@ -37,14 +37,14 @@
    "Mktcap": "52617.80"
   }
  ],
- "bse_matched_codes": 156,
+ "bse_matched_codes": 150,
  "bse_quote_sample": {
-  "SecurityId": "SWARA",
+  "SecurityId": "ITBEES",
   "Grp_Index": "B",
-  "FaceVal": "2.00",
-  "SecurityCode": "545046",
-  "ISIN": "INE1CDT01026",
-  "Industry": "Personal Care",
+  "FaceVal": "10.00",
+  "SecurityCode": "590141",
+  "ISIN": "INF204KB15V2",
+  "Industry": "-",
   "Group": "B",
   "Index": "",
   "PAIDUP_VALUE": "",
@@ -55,11 +55,11 @@
   "NPM": "-",
   "PB": "-",
   "ROE": "-",
-  "Sector": "Fast Moving Consumer Goods",
-  "IndustryNew": "Fast Moving Consumer Goods",
-  "IGroup": "Personal Products",
-  "ISubGroup": "Personal Care",
-  "IShow": "1",
+  "Sector": "",
+  "IndustryNew": "",
+  "IGroup": "",
+  "ISubGroup": "",
+  "IShow": "0",
   "SetlType": "T+1",
   "COName": "",
   "Contact": "",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 6 stocks from BSE stock pages"
+ "bse": "classified 0 stocks from BSE stock pages"
 }
