@@ -381,7 +381,7 @@ def build(x):
         # card 2: a breakout CANDLE in the last 1-8 sessions: up 5%+ that day on 2x+ the 20-day volume,
         # closing above the prior 10-day high (their "BO gain" is 6-20% and "BO vol" 2x+ for all 15 picks of 08-Dec)
         bo = None
-        for k in range(1, 9):
+        for k in range(1, 6):
             i = n - 1 - k
             if i < 25:
                 break
@@ -436,7 +436,7 @@ def build(x):
         calib = {"error": f"{type(ex).__name__}: {ex}"}
     add("patti3", "3 Patti (all)", "Swing", "♠",
         "Rebuilt from the Screeningmantis '3 Patti' columns and checked against their 08-Dec list: (1) trend: above the 10/20/50/200 EMA with the 10 EMA over the 20 EMA, no more than 21% over the 20 EMA; "
-        "(2) breakout candle: up 5%+ in a day on 2×+ volume, closing over the 10-day high, in the last 1–8 days, and still holding; "
+        "(2) breakout candle: up 5%+ in a day on 2×+ volume, closing over the 10-day high, in the last 5 days, and still holding; "
         "(3) rest: today's volume no more than ~the 9-day average, RSI 50+ and above its own 14-day average. Sorted by RSI. "
         "Not their exact code: a close copy built from what their table shows.", [z[2] for z in patti[:60]])
     add("patti3_hot", "3 Patti in booming sectors", "Swing", "♠",
@@ -613,6 +613,10 @@ def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates
     S = [s for s in syms]
     n = len(c)
     rsi_ma = rsi.rolling(14).mean()
+    from .rotation import rsi14 as _r14
+    wc = c.resample("W-FRI").last()
+    wr = _r14(wc)
+    wrs = (wr.iloc[-1] >= wr.rolling(14).mean().iloc[-1]).to_dict()
     feats, comp = {}, {}
     def fr(hs, j, k):
         return all(hs[j] > hs[j - t] for t in range(1, k + 1)) and all(hs[j] > hs[j + t] for t in range(1, k + 1))
@@ -637,6 +641,8 @@ def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates
         d["rsi"] = float(rsi[s].iloc[-1]); d["rsi_ma"] = float(rsi_ma[s].iloc[-1])
         av9 = np.nanmean(vs[-10:-1]); d["v19"] = float(vs[-1] / av9) if av9 > 0 else 9.0
         pp = (hs[-2] + ls[-2] + cl[-2]) / 3; d["pp"] = bool(cl[-1] >= pp)
+        d["pp_same"] = bool(cl[-1] >= (hs[-1] + ls[-1] + cl[-1]) / 3)
+        d["wrsi"] = bool(wrs.get(s, False))
         # breakout options: (definition, first-close-only) -> days ago, volume multiple, gain
         bos = {}
         for name_, kind in (("hi20", 20), ("hi50", 50), ("fr2", -2), ("fr3", -3), ("fr5", -5)):
@@ -660,7 +666,7 @@ def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates
                         got = (kk, float(vs[i] / av) if av > 0 else 0.0, float((cl[-1] / lvl - 1) * 100))
                         break
                 bos[f"{name_}{'_first' if first else ''}"] = got
-        for dc in (0.0, 0.04, 0.05, 0.06):
+        for dc in (0.04, 0.05, 0.06):
             got = None
             for kk in range(1, 13):
                 i = n - 1 - kk
@@ -668,7 +674,7 @@ def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates
                     break
                 av = np.nanmean(vs[i - 20:i])
                 if av > 0 and vs[i] >= 1.5 * av and cl[i] / cl[i - 1] - 1 >= dc and cl[i] > np.nanmax(hs[i - 10:i]):
-                    got = (kk, float(vs[i] / av), float((cl[i] / cl[i - 1] - 1) * 100))
+                    got = (kk, float(vs[i] / av), float((cl[-1] / cl[i] - 1) * 100))
                     break
             bos[f"candle{int(dc * 100)}"] = got
         d["bo"] = bos
@@ -676,16 +682,19 @@ def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates
     # combine options
     keys = list(feats.keys())
     opts = {
-        "trend": ["t_10_20_50", "t_20_50", "t_10_20"],
+        "trend": ["t_10_20_50", "t_20_50"],
         "t200": [True, False],
-        "align": [True, False],
-        "cross": [None, 25],
-        "bo": list(next(iter(feats.values()))["bo"].keys()),
-        "bowin": [5, 8, 12],
-        "bovol": [0, 1.5, 2.0],
+        "align": [False],
+        "cross": [None],
+        "bo": ["candle4", "candle5", "candle6", "fr3_first"],
+        "bowin": [5, 8],
+        "bomin": [1, 2],
+        "hold": [None, -3.0],
+        "bovol": [1.5, 2.0],
         "v19": [None, 1.15],
-        "rsi": ["50", "ma", "none"],
-        "pp": [True, False],
+        "rsi": ["ma", "ma55"],
+        "pp": ["none", "prev", "same"],
+        "wrsi": [False, True],
         "f20": [21],
     }
     names_ = list(opts.keys())
@@ -705,15 +714,23 @@ def _patti_calibrate(syms, M, names, c, h, l, v, e10, e20, e50, e200, rsi, dates
             if o["cross"] and (d["cross"] is None or d["cross"] > o["cross"]):
                 continue
             b = d["bo"][o["bo"]]
-            if not b or b[0] > o["bowin"] or b[1] < o["bovol"]:
+            if not b or b[0] > o["bowin"] or b[0] < o["bomin"] or b[1] < o["bovol"]:
+                continue
+            if o["hold"] is not None and o["bo"].startswith("candle") and b[2] < o["hold"]:
                 continue
             if o["v19"] and d["v19"] > o["v19"]:
                 continue
             if o["rsi"] == "50" and not d["rsi"] >= 50:
                 continue
-            if o["rsi"] == "ma" and not d["rsi"] >= d["rsi_ma"]:
+            if o["rsi"].startswith("ma") and not d["rsi"] >= d["rsi_ma"]:
                 continue
-            if o["pp"] and not d["pp"]:
+            if o["rsi"] in ("ma55", "ma60") and d["rsi"] < float(o["rsi"][2:]):
+                continue
+            if o["pp"] == "prev" and not d["pp"]:
+                continue
+            if o["pp"] == "same" and not d["pp_same"]:
+                continue
+            if o["wrsi"] and not d["wrsi"]:
                 continue
             if o["f20"] and d["f20"] > o["f20"]:
                 continue
