@@ -21,9 +21,7 @@
   {
    "live_rule_list": [
     "SUDEEPPHRM",
-    "RAYMOND",
     "ARFIN",
-    "ORCHPHARMA",
     "COHANCE",
     "HEGAM",
     "SONA",
@@ -36,11 +34,9 @@
     "VEEGALAND",
     "TECHNOCRAF",
     "AEGISLOG",
-    "SASKEN",
     "SYNCOMF",
     "INDIGOPNTS",
     "PARAS",
-    "REGAAL",
     "HUBTOWN",
     "PARAGMILK",
     "KSHINTL",
@@ -51,14 +47,10 @@
     "DWARKESH",
     "MTARTECH",
     "URBANCO",
-    "CORONA",
     "ANDHRSUGAR",
-    "SANATHAN",
     "NETWEB",
     "JUSTDIAL",
-    "RBA",
     "KARAMTARA",
-    "DELTACORP",
     "INDNIPPON"
    ],
    "live_matched": [
@@ -74,7 +66,7 @@
     "SYNCOMF",
     "URBANCO"
    ],
-   "live_total": 40
+   "live_total": 32
   },
   {
    "f1": 0.5,
