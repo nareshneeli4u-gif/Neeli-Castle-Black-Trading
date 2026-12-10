@@ -39,7 +39,7 @@ IPO_TAG = {"ipo_break": "New listing high", "ipo_base": "Tight near listing high
 CAP_CORE, CAP_MORE, KEEP_FAIL = 10, 10, 25
 STUDY_ONLY = {"aplus", "top10", "patti3"}
 # looser limits where the setup itself is a big candle or a weekly/monthly chart; IPOs have too little history for RS and trend
-LIMITS = {"fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
+LIMITS = {"darvas_bo": {"ext": 10}, "fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
           "weekly": {"risk": 12, "ext": 12}, "monthly": {"risk": 15, "ext": 15}, "twt": {"risk": 10},
           "ipo": {"young": True, "ext": 12}, "core_ipo": {"young": True, "ext": 12}}            # curated already / kept raw to compare with Screeningmantis
 CORE = [  # id, name, icon, one line, source scans, stage rule
@@ -559,7 +559,7 @@ def build(x):
     n_ind_ = max(1, len(lvl_ind))
     import re as _re
     etf = _re.compile(r"(BEES|ETF|IETF|NIFTY|SENSEX|SML\d|MID\d|LIQUID|GILT|GOLD\d|SILVER\d)")
-    patti = []
+    patti, patti_old = [], []
     for s in syms:
         r = M.loc[s]
         nm = names.get(s, "")
@@ -598,6 +598,20 @@ def build(x):
             if av > 0 and vs[i] >= 2.0 * av and dchg >= 0.05 and cl[i] > lvl:
                 bo = (i, lvl, vs[i] / av)
                 break
+        older = False
+        if bo is None and r["stage2"] and (r["rs"] or 0) >= 80:
+            # leaders only: a breakout candle 6-10 sessions ago that is still holding above its level
+            for k in range(6, 11):
+                i = n - 1 - k
+                if i < 25:
+                    break
+                av = np.nanmean(vs[i - 20:i])
+                dchg = cl[i] / cl[i - 1] - 1
+                lvl = np.nanmax(hs[i - 10:i])
+                if av > 0 and vs[i] >= 1.8 * av and dchg >= 0.04 and cl[i] > lvl and cl[-1] >= lvl * 0.99 and np.nanmin(cl[i:]) >= lvl * 0.97:
+                    bo = (i, lvl, vs[i] / av)
+                    older = True
+                    break
         if bo is None:
             continue
         i, lvl, bovol = bo
@@ -626,12 +640,13 @@ def build(x):
             plan["stop"] = tick(np.nanmin(ls[-5:]) * 0.99)
         plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
         gtxt = f"{grp} #{gi['rank']}" + (f", money {gi['money'].lower()}" if gi and gi.get("money") else "") if gi else grp
-        tags = ["3 Patti"] + (["🔥 Booming sector"] if hot else [])
-        patti.append((rv, hot, row(s, f"Breakout candle {dates[i - n].strftime('%d %b')}: {bday:+.1f}% on {bovol:.1f}× volume, now {gain:+.1f}% vs the breakout level; "
+        tags = ["3 Patti"] + (["Breakout 6-10 days ago, holding"] if older else []) + (["🔥 Booming sector"] if hot else [])
+        (patti_old if older else patti).append((rv, hot, row(s, f"Breakout candle {dates[i - n].strftime('%d %b')}: {bday:+.1f}% on {bovol:.1f}× volume, now {gain:+.1f}% vs the breakout level; "
                                      f"10×20 EMA cross {f'{cross} days ago' if cross else 'over a month ago'}; {f20:.1f}% over the 20 EMA; RSI {rv:.0f}; "
                                      f"volume today {v19:.1f}× the 9-day average; price {piv}. Sector: {gtxt}"
                                      + (f"; hot theme {', '.join(hot_th)}" if hot_th else ""), tags, plan)))
     patti.sort(key=lambda z: -z[0])                         # RSI high to low, as Screeningmantis sorts
+    # (patti_old: strong Stage 2 leaders whose breakout was 6-10 sessions ago; only used in the leaders list)
     live_list = [z[2]["s"] for z in patti]
     # ---- one-time self-check against Screeningmantis' 3 Patti list of 08-Dec-2026
     calib = None
@@ -644,12 +659,13 @@ def build(x):
         "(2) breakout candle: up 5%+ in a day on 2×+ volume, closing over the 10-day high, 2 to 5 days ago, and still holding; "
         "(3) rest: today's volume no more than ~the 9-day average, RSI 50+ and above its own 14-day average. Sorted by RSI. "
         "Not their exact code: a close copy built from what their table shows.", [z[2] for z in patti[:60]])
-    lead = [z for z in patti if M.at[z[2]["s"], "stage2"] and (M.at[z[2]["s"], "rs"] or 0) >= 70]
+    lead = [z for z in patti if M.at[z[2]["s"], "stage2"] and (M.at[z[2]["s"], "rs"] or 0) >= 70] + patti_old
     lead.sort(key=lambda z: (not z[1], -(M.at[z[2]["s"], "rs"] or 0)))      # booming sectors first, then RS
     for z in lead:
         z[2]["tags"] = z[2]["tags"] + ["Stage 2", f"RS {int(M.at[z[2]['s'], 'rs'])}"] if "Stage 2" not in z[2]["tags"] else z[2]["tags"]
     add("patti3_lead", "3 Patti + Stage 2 leaders", "Swing", "♠",
-        "The short list: 3 Patti breakouts that are ALSO in a Stage 2 uptrend with RS 70+ (strong trend behind the breakout, not a bounce). "
+        "The short list: 3 Patti breakouts that are ALSO in a Stage 2 uptrend with RS 70+ (strong trend behind the breakout, not a bounce), "
+        "plus Stage 2 leaders with RS 80+ whose breakout candle was 6-10 sessions ago and is still holding. "
         "Stocks in booming sectors come first, then by RS. 3 Patti is the trigger; Stage 2 + RS is the quality check.",
         [z[2] for z in lead][:30])
     add("patti3_hot", "3 Patti in booming sectors", "Swing", "♠",
@@ -932,6 +948,60 @@ def build(x):
             [z[1] for z in sq])
     except Exception as e:
         print("[ema_squeeze] skipped:", type(e).__name__, e, flush=True)
+
+    # ---------------------------------------------------------------- Darvas box breakout (high probability)
+    # Darvas: a box forms near the highs (top not exceeded for 3+ days, bottom holding), then price closes
+    # above the box top on volume. Only boxes near the 52-week high, no deeper than 15%, in Stage 2 stocks.
+    try:
+        v50d = v.rolling(50, min_periods=20).mean().shift(1)
+        hi250 = h.rolling(250, min_periods=120).max()
+        dbx = []
+        for s_ in syms:
+            r = M.loc[s_]
+            if r["turn"] < 5 or not r["stage2"]:
+                continue
+            cl, op, hs, ls, vs = c[s_].values, o[s_].values, h[s_].values, l[s_].values, v[s_].values
+            n = len(cl)
+            if n < 60 or np.isnan(cl[-1]) or np.isnan(cl[-2]):
+                continue
+            win = hs[n - 41:n - 1]
+            if np.isnan(win).all():
+                continue
+            j = n - 41 + int(np.nanargmax(win))                 # box top: the highest high of the last 40 sessions
+            if j > n - 5:                                        # needs 3+ sessions without a higher high
+                continue
+            top = hs[j]
+            lows = ls[j:n - 1]
+            kb = j + int(np.nanargmin(lows))
+            bot = ls[kb]
+            if kb > n - 4 and kb != j:                           # bottom must have held for 2+ sessions
+                continue
+            depth = (top / bot - 1) * 100
+            blen = n - 1 - j
+            h52 = hi250[s_].iloc[-2]
+            va = v50d[s_].iloc[-1]
+            rg = hs[-1] - ls[-1]
+            if not (cl[-1] > top and cl[-2] <= top and (cl[-1] / top - 1) * 100 <= 5
+                    and 3 <= depth <= 15 and blen >= 5
+                    and pd.notna(h52) and top >= 0.9 * h52                     # a box near the highs, not a bottom-fishing box
+                    and cl[-1] > op[-1] and rg > 0 and (cl[-1] - ls[-1]) / rg >= 0.5
+                    and pd.notna(va) and va > 0 and vs[-1] >= 1.5 * va):
+                continue
+            vm = vs[-1] / va
+            score = min(vm, 4) / 4 * 30 + (15 - depth) / 15 * 20 + min(blen, 30) / 30 * 15 + (cl[-1] - ls[-1]) / rg * 15 + (r["rs"] or 0) / 100 * 20
+            plan = {"entry": tick(hs[-1] * 1.002), "stop": tick(max(bot, top * 0.95, ls[-1] * 0.98) * 0.995)}
+            if plan["entry"] <= plan["stop"]:
+                continue
+            plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+            dbx.append((score, row(s_, f"Closed above the Darvas box top ₹{top:,.2f} (box {blen} sessions, ₹{bot:,.2f}-₹{top:,.2f}, {depth:.0f}% deep, "
+                                       f"{(1 - top / h52) * 100:.0f}% under the 52-week high) on {vm:.1f}× volume", ["Darvas breakout"], plan)))
+        dbx.sort(key=lambda z: -z[0])
+        add("darvas_bo", "Darvas box breakout", "Setups & patterns", "▭",
+            "First close above a Darvas box top: the box sits near the 52-week high (top not beaten for 3+ days, bottom holding), "
+            "is 3-15% deep and 5+ sessions long; today a green candle closes above it on 1.5×+ volume, no more than 5% above. "
+            "Stage 2 stocks only. Best 10 after the checks.", [z[1] for z in dbx])
+    except Exception as e:
+        print("[darvas_bo] skipped:", type(e).__name__, e, flush=True)
 
     scans = _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy)
     member = {}
