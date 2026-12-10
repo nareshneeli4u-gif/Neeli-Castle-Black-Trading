@@ -30,7 +30,7 @@ def _data_for(page, D):
         d["charts"] = {k: v for k, v in D["charts"].items() if k in want}
         return d
     if page == "market":
-        keep |= {"lede", "today", "yday", "strip", "hist", "lead", "sectors", "indices", "adv", "dec", "flows", "ipos"}
+        keep |= {"lede", "today", "yday", "strip", "hist", "lead", "sectors", "indices", "adv", "dec", "flows", "ipos", "ghl"}
         d = {k: D[k] for k in keep}
         d["nswing"], d["ncook"], d["nipo"], d["ntop"] = len(D["swing"]), len(D["cooking"]), len(D["ipos"]), len(D["top10"])
         d["nipo_setups"] = sum(1 for x in D["ipos"] if set(x["tags"]) & {"ipo_break", "ipo_base", "ipo_first"})

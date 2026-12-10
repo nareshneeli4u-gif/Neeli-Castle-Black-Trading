@@ -586,6 +586,12 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
         import traceback
         traceback.print_exc()
         SC = {"scans": [], "profiles": {}, "bars": {"d": [], "s": {}}, "index": []}
+    try:
+        GH = FL.group_highs(c, h, l, syms, {"industry": AP.get("group_of", {}), "theme": AP.get("themes_of", {}),
+                                            "sector": {s: M.at[s, "sector"] for s in syms if s in M.index}})
+    except Exception as e:
+        print("[group highs] skipped:", type(e).__name__, e, flush=True)
+        GH = None
     AP.pop("group_of", None)
     AP.pop("themes_of", None)
 
@@ -604,7 +610,7 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
     verdict = {"now": VERD.get(read, "half"), "last": [VERD.get(x) if x else None for x in reads[-10:]]}
 
     return {
-        "ap": AP, "sc": SC, "flows": flows, "sessions": sess, "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
+        "ap": AP, "sc": SC, "flows": flows, "sessions": sess, "ghl": GH, "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
         "charts_m": LONG["charts_m"], "weeks": LONG["weeks"], "months": LONG["months"], "top10": top10, "top10_pool": len(cands), "patterns": pats,
         "asof": last.strftime("%Y-%m-%d"), "asof_txt": last.strftime("%d %b %Y"), "n": len(syms), "adv": adv, "dec": dec,
         "read": read, "reads": READS, "lede": lede, "today": today, "yday": yday, "strip": strip,

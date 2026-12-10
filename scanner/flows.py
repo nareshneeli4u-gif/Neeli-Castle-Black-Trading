@@ -117,3 +117,57 @@ def sessions(c, h, l, dates, p50, n1, k=250):
             ["Above 21-day average (vs 50%)", [r1(x - 50, 0) if x == x else None for x in a21], "b"],
         ],
     }
+
+
+def group_highs(c, h, l, syms, groups, min_n=4):
+    """Which groups have stocks making fresh highs or lows, today and over the last 5 sessions.
+
+    groups: {"industry": {sym: name}, "theme": {sym: [names]}, "sector": {sym: name}}
+    New 1-month high = today's high above the highest high of the previous 21 sessions (lows the same way).
+    New 52-week high = above the previous 250 sessions (only for stocks with that much history).
+    """
+    H, Lw, C = h[syms], l[syms], c[syms]
+    p21h, p21l = H.shift(1).rolling(21, min_periods=21).max(), Lw.shift(1).rolling(21, min_periods=21).min()
+    p250h, p250l = H.shift(1).rolling(250, min_periods=200).max(), Lw.shift(1).rolling(250, min_periods=200).min()
+    nh1, nl1 = H > p21h, Lw < p21l
+    nh52, nl52 = H > p250h, Lw < p250l
+    hi52 = H.rolling(250, min_periods=120).max()
+    near = (C.iloc[-1] >= hi52.iloc[-1] * 0.95)
+    t_h1, t_l1, t_h52, t_l52 = nh1.iloc[-1], nl1.iloc[-1], nh52.iloc[-1], nl52.iloc[-1]
+    w_h1, w_l1 = nh1.iloc[-5:].any(), nl1.iloc[-5:].any()            # made one at least once in the last 5 sessions
+    p_h1, p_l1 = nh1.iloc[-10:-5].any(), nl1.iloc[-10:-5].any()      # the 5 sessions before that
+    ch = C.iloc[-1] / C.iloc[-6] - 1
+    out = {}
+    for kind, gmap in groups.items():
+        mem = {}
+        for s in syms:
+            g = gmap.get(s)
+            for x in (g if isinstance(g, (list, tuple)) else [g]):
+                if x and str(x) not in ("nan", "Other", "None"):
+                    mem.setdefault(str(x), []).append(s)
+        rows = []
+        for g, ms in mem.items():
+            n = len(ms)
+            if n < min_n:
+                continue
+            wh, wl = int(w_h1[ms].sum()), int(w_l1[ms].sum())
+            ph, pl = int(p_h1[ms].sum()), int(p_l1[ms].sum())
+            hi_names = sorted([s for s in ms if t_h52.get(s, False)], key=lambda s: -ch.get(s, 0))
+            hi1_names = sorted([s for s in ms if w_h1.get(s, False) and s not in hi_names], key=lambda s: -ch.get(s, 0))
+            lo_names = sorted([s for s in ms if t_l52.get(s, False) or (w_l1.get(s, False))], key=lambda s: ch.get(s, 0))
+            share_h, share_l = wh / n * 100, wl / n * 100
+            rows.append({
+                "g": g, "n": n,
+                "h1": int(t_h1[ms].sum()), "h52": int(t_h52[ms].sum()), "l1": int(t_l1[ms].sum()), "l52": int(t_l52[ms].sum()),
+                "wh": wh, "wl": wl, "sh": r1(share_h, 0), "sl": r1(share_l, 0),
+                "net": wh - wl, "dnet": (wh - wl) - (ph - pl),
+                "near": r1(near[ms].mean() * 100, 0), "r5": r1(ch[ms].median() * 100),
+                "cl": bool(wh >= 3 and share_h >= 25 and wl <= max(1, wh // 4)),          # a group breaking out together
+                "bd": bool(wl >= 3 and share_l >= 25 and wh <= max(1, wl // 4)),          # a group breaking down together
+                "hi": hi_names[:4], "hi1": hi1_names[:4], "lo": lo_names[:4],
+            })
+        up = sorted([r for r in rows if r["wh"] > r["wl"]], key=lambda r: (-r["sh"], -r["wh"], -r["near"]))
+        dn = sorted([r for r in rows if r["wl"] > r["wh"]], key=lambda r: (-r["sl"], -r["wl"]))
+        out[kind] = {"up": up[:15], "dn": dn[:10], "nup": len(up), "ndn": len(dn), "ng": len(rows),
+                     "clusters": sum(r["cl"] for r in up), "breaks": sum(r["bd"] for r in dn)}
+    return out

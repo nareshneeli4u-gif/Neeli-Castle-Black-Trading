@@ -137,3 +137,37 @@ fq.addEventListener("input", async () => {
     <div class="acts" style="margin:0;grid-column:1/-1"><a class="pill sm" href="${stockUrl(r[0])}">Full info</a>${watchBtn(r[0])}${chartLinks(r[0])}</div></div>`).join("")
     : `<p class="empty">No stock matches “${esc(fq.value)}”. Only stocks trading ₹5 Cr+ a day are listed.</p>`;
 });
+
+// ---------- industries making fresh highs and lows
+const GH = D.ghl;
+if (GH && GH.industry) {
+  const grpUrl = (k, g) => k === "industry" ? `scans.html#grp=${encodeURIComponent(g)}` : null;
+  const names = (arr, star) => arr.map(s => `<a href="${stockUrl(s)}">${esc(s)}</a>${star ? '<i class="s52">★</i>' : ""}`).join(" ");
+  const ghRow = (k, r, i, up) => {
+    const u = grpUrl(k, r.g), sh = up ? r.sh : r.sl;
+    const badge = up && r.cl ? '<span class="tag gok">Breaking out together</span>' : !up && r.bd ? '<span class="tag gbd">Breaking down together</span>' : "";
+    const mv = r.dnet > 0 ? `<span class="up">▲ ${r.dnet}</span>` : r.dnet < 0 ? `<span class="dn">▼ ${-r.dnet}</span>` : "";
+    return `<li class="${up ? "u" : "d"}"><span class="rk">${i + 1}</span><div class="gm">
+      <div class="gt">${u ? `<a href="${u}"><b>${esc(r.g)}</b></a>` : `<b>${esc(r.g)}</b>`} ${badge}</div>
+      <div class="gbar" title="${r.sh}% made new highs, ${r.sl}% made new lows"><i class="gh" style="width:${r.sh}%"></i><i class="gl" style="width:${r.sl}%"></i></div>
+      <small>${up ? `<b class="up">${r.wh}</b> of ${r.n} made new highs` : `<b class="dn">${r.wl}</b> of ${r.n} made new lows`}, ${up ? r.wl : r.wh} ${up ? "lows" : "highs"} · today ${r.h1}↑ ${r.l1}↓${r.h52 ? ` · ${r.h52} at 52W high` : ""}${r.l52 ? ` · ${r.l52} at 52W low` : ""} · ${r.near}% near 52W high · 1W ${pct(r.r5)} ${mv}</small>
+      <div class="gn">${up ? names(r.hi, true) + " " + names(r.hi1) : names(r.lo)}</div></div>
+      <div class="gp ${up ? "up" : "dn"}"><b>${sh}%</b><small>of group</small></div></li>`;
+  };
+  function drawGH(k) {
+    const X = GH[k]; if (!X) return;
+    $("ghk").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+    const lab = {industry: "industries", theme: "themes", sector: "sectors"}[k];
+    $("ghsay").innerHTML = `${X.nup} of ${X.ng} ${lab} have more stocks making new highs than new lows; ${X.ndn} the other way.` +
+      (X.clusters ? ` <b>${X.clusters}</b> ${X.clusters === 1 ? "is" : "are"} breaking out together.` : "") + (X.breaks ? ` ${X.breaks} ${X.breaks === 1 ? "is" : "are"} breaking down together: avoid buying there.` : "");
+    $("ghnu").textContent = X.nup; $("ghnd").textContent = X.ndn;
+    $("ghup").innerHTML = X.up.length ? X.up.map((r, i) => ghRow(k, r, i, true)).join("") : '<p class="empty">No group has more new highs than lows.</p>';
+    $("ghdn").innerHTML = X.dn.length ? X.dn.map((r, i) => ghRow(k, r, i, false)).join("") : '<p class="empty">No group is making more new lows than highs.</p>';
+    $("ghl").classList.remove("ghall");
+    $("ghmore").hidden = X.up.length <= 8 && X.dn.length <= 6;
+  }
+  $("ghmore").addEventListener("click", () => { const all = $("ghl").classList.toggle("ghall"); $("ghmore").textContent = all ? "Show fewer" : "Show all"; });
+  let ghk = store("msd-ghk") || "industry"; if (!GH[ghk]) ghk = "industry";
+  $("ghk").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ghk = b.dataset.k; store("msd-ghk", ghk); drawGH(ghk); });
+  drawGH(ghk);
+} else $("ghl").remove();

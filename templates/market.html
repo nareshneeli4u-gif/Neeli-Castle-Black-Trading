@@ -1,4 +1,4 @@
-<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#find">Find a stock</a><a href="#read">The read</a><a href="#trade">Should you trade?</a><a href="#strip">Indices today</a><a href="#flows">Money flow by size</a><a href="#lead">Top 7 sectors</a><a href="#strong">Strongest stocks</a><a href="#history">How the read changed</a><a href="#highs">Fresh highs and lows</a><a href="#iponow">Recent IPOs</a><a href="#all">All sectors ranked</a><a href="#idx">NSE index ranking</a></nav>
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#find">Find a stock</a><a href="#read">The read</a><a href="#trade">Should you trade?</a><a href="#strip">Indices today</a><a href="#flows">Money flow by size</a><a href="#lead">Top 7 sectors</a><a href="#strong">Strongest stocks</a><a href="#history">How the read changed</a><a href="#highs">Fresh highs and lows</a><a href="#ghl">Industry highs and lows</a><a href="#iponow">Recent IPOs</a><a href="#all">All sectors ranked</a><a href="#idx">NSE index ranking</a></nav>
 <section class="sec" id="find" style="--acc:var(--b);--ic:'⌕'">
   <div class="sh"><h2>Find a stock</h2></div>
   <input class="bigq" id="fq" type="search" placeholder="Type a symbol or company name, e.g. BEL or Bharat Electronics" autocomplete="off" spellcheck="false" aria-label="Find a stock">
@@ -54,6 +54,18 @@
   <div class="sh"><h2>Fresh highs against fresh lows</h2></div>
   <p class="desc">How many stocks traded above their highest (right) or below their lowest (left) price of the last 1 month, 6 months and 52 weeks.</p>
   <div class="hl" id="hl"></div>
+</section>
+
+<section class="sec" id="ghl" style="--acc:var(--g);--ic:'⇅'">
+  <div class="sh"><h2>Industries making fresh highs and lows</h2>
+    <div class="rng" id="ghk"><button type="button" data-k="industry" class="on">Industries</button><button type="button" data-k="theme">Themes</button><button type="button" data-k="sector">Sectors</button></div></div>
+  <p class="lede" id="ghsay" style="margin-top:8px"></p>
+  <p class="desc">Counts stocks that made a new 1-month high or low at least once in the last 5 sessions, as a share of the group. When several stocks in one group break out together, money is usually rotating in: that's where to look for your next A+ setup. <b>★ 52W</b> = new 52-week high today.</p>
+  <div class="ghc">
+    <div><h3 class="h3 up">Breaking out <span class="cnt" id="ghnu"></span></h3><ol class="ghl" id="ghup"></ol></div>
+    <div><h3 class="h3 dn">Breaking down <span class="cnt" id="ghnd"></span></h3><ol class="ghl" id="ghdn"></ol></div>
+  </div>
+  <div class="acts" style="justify-content:center;margin-top:10px"><button class="pill" type="button" id="ghmore">Show all</button></div>
 </section>
 
 <section class="sec" id="iponow" style="--acc:var(--o);--ic:'✦'">
