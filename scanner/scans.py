@@ -31,6 +31,183 @@ CHECKS = [
 ]
 
 
+IPO_TAG = {"ipo_break": "New listing high", "ipo_base": "Tight near listing high", "ipo_first": "First base"}
+
+# ======================================================================== quality check
+# Every scan is studied a second time with the same checks, and only stocks that pass the
+# must-have checks are shown, best first. The others are kept (with the reason) for study.
+CAP_CORE, CAP_MORE, KEEP_FAIL = 10, 12, 25
+STUDY_ONLY = {"aplus", "top10", "patti3"}
+# looser limits where the setup itself is a big candle or a weekly/monthly chart; IPOs have too little history for RS and trend
+LIMITS = {"patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
+          "weekly": {"risk": 12, "ext": 12}, "monthly": {"risk": 15, "ext": 15}, "twt": {"risk": 10},
+          "ipo": {"young": True, "ext": 12}, "core_ipo": {"young": True, "ext": 12}}            # curated already / kept raw to compare with Screeningmantis
+CORE = [  # id, name, icon, one line, source scans, stage rule
+    ("aplus", None, None, None, None, None),
+    ("core_vcp", "VCP & tight bases", "◳", "Strong stocks going quiet in ever-smaller swings near a pivot. Buy as it clears the pivot.",
+     ["tight", "tightspot", "cook_tight", "ready", "breakout", "top10"], "pivot"),
+    ("patti3_lead", None, None, None, None, None),
+    ("core_dry", "Sellers dried up", "◉", "Big buying first, then quiet days with no heavy selling: supply is gone and the next push can be fast.",
+     ["sellers_dry", "vol_wake"], "dry"),
+    ("core_leg", "Second leg", "⇈", "A strong first move, a calm rest, and now set up for the next leg up.", ["prior_leg", "winners"], "leg"),
+    ("core_pull", "Pullback to a rising EMA", "↘", "Leaders resting on a rising 10/21-day average on light volume: a low-risk entry in a strong trend.",
+     ["pullback", "cook_dry", "pat_retest_ema"], None),
+    ("twt", None, None, None, None, None),
+    ("core_ipo", "IPO breakouts", "✦", "Recent listings building their first base or clearing the listing high.", ["ipo"], "ipo"),
+    ("core_adx", "ADX trend power", "⇡", "Trend strength is turning up (ADXpress) or a strong trend is resting before it continues (ADXtender).",
+     ["adxpress", "adxtender"], "adx"),
+]
+STAGES = {
+    "pivot": [("forming", "Forming", "More than 3% below the pivot: on the watchlist."), ("ready", "Ready", "Within 3% under the pivot: set a buy-stop."),
+              ("breakout", "Breakouts", "Closed above the pivot: buy only if not stretched.")],
+    "dry": [("quiet", "Sellers dried up", "Quiet after a big-volume buying day."), ("wake", "Volume waking up", "First big-volume up day after a long quiet spell.")],
+    "leg": [("base", "Resting", "Basing after the first leg."), ("go", "Breaking out", "Leaving the base: the second leg may be starting.")],
+    "ipo": [("first", "First base", "Building its first base after listing."), ("base", "Tight near the high", "Tight just under the listing high."),
+            ("go", "New listing high", "Broke out to a new high since listing.")],
+    "adx": [("start", "Trend starting", "ADXpress: trend strength turning up."), ("cont", "Trend continuing", "ADXtender: a strong trend resting.")],
+}
+
+
+def _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy):
+    by = {sc["id"]: sc for sc in scans}
+    lv = {d["name"]: d for d in AP["levels"].get("industry", [])}
+    n_ind = max(1, len(lv))
+    focus = set(AP["focus"].get("industry", [])) | set(AP["focus"].get("theme", []))
+    themes_of = AP.get("themes_of", {})
+    e50_up = (e50.iloc[-1] > e50.iloc[-11])
+    lo10 = l.iloc[-10:].min()
+    cache = {}
+
+    def checks(s, plan, breakout, lim):
+        k = (s, (plan or {}).get("entry"), (plan or {}).get("stop"), breakout, tuple(sorted(lim.items())))
+        if k in cache:
+            return cache[k]
+        r = M.loc[s]
+        close = float(r["close"])
+        rs = r["rs"] if pd.notna(r["rs"]) else 0
+        g = group_of.get(s, r["sector"])
+        gd = lv.get(g)
+        grank = gd["rank"] if gd else None
+        hot = bool(focus & ({g} | set(themes_of.get(s, []))))
+        trend = bool(r["stage2"]) or (close > r["e21"] > r["e50"] and bool(e50_up.get(s, False)))
+        ext = (close / r["e21"] - 1) * 100 if pd.notna(r["e21"]) and r["e21"] else 99
+        if plan and plan.get("entry") and plan.get("stop") and plan["entry"] > plan["stop"]:
+            risk = (plan["entry"] - plan["stop"]) / plan["entry"] * 100
+        else:
+            risk = (close - float(lo10[s])) / close * 100 if pd.notna(lo10[s]) else 99
+        heavy = int(dn_heavy.get(s, 0))
+        fh = float(r["from_high"]) if pd.notna(r["from_high"]) else -99
+        young = bool(lim.get("young"))
+        if young and pd.isna(r["e50"]):
+            trend = close >= float(c[s].dropna().iloc[:5].mean())          # above where it listed
+        C = [
+            ("trend", "Stage 2" if r["stage2"] else "Uptrend" if trend else "No uptrend", trend, not young),
+            ("rs", f"RS {int(rs)}", rs >= 70, not young),
+            ("group", (f"Group #{grank}/{n_ind}" if grank else "Group") + (" ★" if hot else ""),
+             hot or grank is None or grank <= n_ind * 0.6, not young),
+            ("risk", f"Stop {risk:.1f}%", risk <= lim.get("risk", 8.0), True),
+            ("ext", f"{ext:+.0f}% vs 21 EMA", ext <= lim.get("ext", 10.0 if breakout else 7.0), True),
+            ("sell", "No heavy selling" if heavy <= 1 else f"{heavy} heavy sell days", heavy <= 1, False),
+            ("high", f"{fh:.0f}% from high", fh >= -15, False),
+        ]
+        score = (min(rs, 99) * 0.30                                   # strength vs market
+                 + (20 if hot else 0 if grank is None else 20 * (1 - (grank - 1) / n_ind))   # group strength
+                 + max(0, 15 - max(risk - 3, 0) * 2.5)                # tight, cheap stop
+                 + max(0, 15 + fh)                                     # near highs (0..15)
+                 + (10 if r["stage2"] else 5 if trend else 0)
+                 + (10 if heavy == 0 else 5 if heavy == 1 else 0))
+        fails = [cid for cid, _, ok, must in C if not ok and must]
+        warns = [cid for cid, _, ok, must in C if not ok and not must]
+        score = round(score - 6 * len(warns))
+        out = {"q": max(0, min(100, score)), "ok": not fails, "f": fails, "w": warns,
+               "ck": [[cid, lab, 1 if ok else (0 if must else 2)] for cid, lab, ok, must in C]}
+        cache[k] = out
+        return out
+
+    def stage_of(rule, r, src):
+        s, plan, tags = r["s"], r.get("plan") or {}, r.get("tags") or []
+        close = float(M.at[s, "close"])
+        if rule == "pivot":
+            if src == "breakout" or any("Breakout" in t for t in tags) or (r.get("note") or "").startswith("Breakout today"):
+                return "breakout"
+            pv = plan.get("entry") or float(h[s].iloc[-21:-1].max())
+            if close >= pv:
+                return "breakout"
+            return "ready" if (pv / close - 1) * 100 <= 3 else "forming"
+        if rule == "dry":
+            return "wake" if src == "vol_wake" else "quiet"
+        if rule == "leg":
+            return "go" if any("Breakout" in t for t in tags) or src == "winners" and close >= float(h[s].iloc[-30:-1].max()) else "base"
+        if rule == "ipo":
+            return "go" if "New listing high" in tags else "base" if "Tight near listing high" in tags else "first"
+        if rule == "adx":
+            return "start" if src == "adxpress" else "cont"
+        return None
+
+    def gate(rows, cap, src_of=None, sid=None):
+        lim = LIMITS.get(sid, {})
+        good, bad = [], []
+        for r in rows:
+            src = src_of.get(id(r)) if src_of else None
+            br = src == "breakout" or any("Breakout" in t or "listing high" in t for t in r.get("tags") or [])
+            qc = checks(r["s"], r.get("plan"), br, LIMITS.get(src, lim) if src_of else lim)
+            r2 = dict(r, q=qc["q"], ck=qc["ck"])
+            (good if qc["ok"] else bad).append(r2)
+        good.sort(key=lambda z: -z["q"])
+        bad.sort(key=lambda z: (len([c_ for c_ in z["ck"] if c_[2] == 0]), -z["q"]))
+        return good[:cap], bad[:KEEP_FAIL], len(rows), len(good)
+
+    merged = set()
+    out = []
+    for cid, name, icon, desc, srcs, rule in CORE:
+        if srcs is None:
+            sc = by.get(cid)
+            if not sc:
+                continue
+            sc = dict(sc, core=True)
+            if cid not in STUDY_ONLY:
+                sc["rows"], sc["rest"], sc["found"], sc["passed"] = gate(sc["rows"], CAP_CORE, sid=cid)
+            else:
+                sc["found"] = sc["passed"] = len(sc["rows"])
+            out.append(sc)
+            continue
+        seen, rows, src_of = set(), [], {}
+        for sid in srcs:
+            for r in (by.get(sid) or {}).get("rows", []):
+                if r["s"] in seen:
+                    continue
+                seen.add(r["s"])
+                r = dict(r)
+                if rule:
+                    r["st"] = stage_of(rule, r, sid)
+                    r["tags"] = [t for t in r.get("tags") or [] if t not in ("Ready at pivot", "Breakout today", "Top 10", "IPO") and t not in IPO_TAG.values()]
+                rows.append(r)
+                src_of[id(r)] = sid
+            merged.add(sid)
+        good, bad, found, passed = gate(rows, 99, src_of, sid=cid)
+        if rule:                                    # best few in every stage
+            keep = []
+            for k, _, _ in STAGES[rule]:
+                keep += [r for r in good if r.get("st") == k][:CAP_CORE]
+            good = keep
+        else:
+            good = good[:CAP_CORE]
+        out.append({"id": cid, "name": name, "cat": "Core", "icon": icon, "desc": desc, "rows": good, "rest": bad,
+                    "found": found, "passed": passed, "core": True, "from": srcs,
+                    "stages": [{"k": k, "name": n, "desc": d} for k, n, d in STAGES[rule]] if rule else None})
+    core_ids = {sc["id"] for sc in out}
+    for sc in scans:
+        if sc["id"] in core_ids:
+            continue
+        sc = dict(sc, core=False, merged=sc["id"] in merged)
+        if sc["id"] in STUDY_ONLY:
+            sc["found"] = sc["passed"] = len(sc["rows"])
+        else:
+            sc["rows"], sc["rest"], sc["found"], sc["passed"] = gate(sc["rows"], CAP_MORE, sid=sc["id"])
+        out.append(sc)
+    return out
+
+
 def build(x):
     c, o, h, l, v = x["c"], x["o"], x["h"], x["l"], x["v"]
     e10, e21, e50, s50, s150 = x["e10"], x["e21"], x["e50"], x["s50"], x["s150"]
@@ -236,6 +413,21 @@ def build(x):
     #  6 riding     : on or above a rising 10 / 21 EMA, above the 50 EMA (new listings excused)
     vavg_all = v.rolling(50, min_periods=12).mean().shift(1)
     rng_pct = (h - l) / c * 100
+    DL = x.get("deliv")                                    # delivery % per day (shares taken into demat), if NSE gave it
+
+    def dratio(s, i):
+        """Delivery % on day i against its own previous 20-day average: (ratio, pct, avg) or None."""
+        if DL is None or s not in DL.columns:
+            return None
+        dv = DL[s].values
+        if i < 0:
+            i += len(dv)
+        if i < 5 or i >= len(dv) or np.isnan(dv[i]):
+            return None
+        av = np.nanmean(dv[max(0, i - 20):i])
+        if np.isnan(av) or av <= 0:
+            return None
+        return dv[i] / av, dv[i], av
     acc, wake = [], []
     for s in syms:
         r = M.loc[s]
@@ -254,10 +446,15 @@ def build(x):
             up = cl[-1] / cl[-2] - 1
             if (vs[-1] >= 3 * va[-1] and quiet <= 0.8 and up >= 0.03 and rg > 0 and (cl[-1] - ls[-1]) / rg >= 0.6
                     and pd.notna(e21v) and cl[-1] > e21v and cl[-2] <= e21[s].iloc[-2] * 1.03):
-                plan = {"entry": tick(hs[-1] * 1.002), "stop": tick(ls[-1] * 0.995)}
-                plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
-                wake.append((vs[-1] / va[-1] * (1 - quiet), row(s, f"Volume {vs[-1] / va[-1]:.1f}× normal after 15 quiet days ({quiet:.1f}×); up {up * 100:.1f}% and closed "
-                                                                       f"{(cl[-1] / e21v - 1) * 100:+.1f}% over the 21 EMA", ["Volume wakes up"], plan)))
+                dw = dratio(s, n - 1)
+                if not (dw and dw[0] < 0.8):                # mostly same-day trading, not real buying: skip
+                    plan = {"entry": tick(hs[-1] * 1.002), "stop": tick(ls[-1] * 0.995)}
+                    plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+                    hd = bool(dw and dw[0] >= 1.3 and dw[1] >= 35)
+                    wake.append((vs[-1] / va[-1] * (1 - quiet) * (1.3 if hd else 1), row(s, f"Volume {vs[-1] / va[-1]:.1f}× normal after 15 quiet days ({quiet:.1f}×); up {up * 100:.1f}% and closed "
+                                                                           f"{(cl[-1] / e21v - 1) * 100:+.1f}% over the 21 EMA"
+                                                                           + (f"; delivery {dw[1]:.0f}% vs normal {dw[2]:.0f}%" if dw else ""),
+                                                                           ["Volume wakes up"] + (["High delivery"] if hd else []), plan)))
         # ---- footprints in the last 3-60 sessions
         fps = []
         for i in range(max(1, n - 61), n - 2):
@@ -268,7 +465,13 @@ def build(x):
                 fps.append(i)
         if not fps:
             continue
-        j = max(fps, key=lambda i: vs[i] / va[i])           # the strongest footprint
+        dfp = {i: dratio(s, i) for i in fps}
+        fps = [i for i in fps if not (dfp[i] and dfp[i][0] < 0.8)]    # big volume but low delivery = traders churning, not institutions
+        if not fps:
+            continue
+        j = max(fps, key=lambda i: vs[i] / va[i] * (min(dfp[i][0], 2.0) if dfp[i] else 1.0))   # the strongest footprint, delivery-weighted
+        dj = dfp[j]
+        hi_del = bool(dj and dj[0] >= 1.3 and dj[1] >= 40)
         last_fp = fps[-1]
         base_v = va[j]
         mult = vs[j] / base_v
@@ -310,7 +513,9 @@ def build(x):
         # score (out of 100)
         sc = (min(mult, 8) / 8 * 20 + (10 if hv_year else 0) + (1 - min(d5, 1)) * 20 + (1 - min(red_v, 1)) * 10
               + (8 + off) / 8 * 15 + max(0, 1 - box5 / max(6.0, 2.5 * normal)) * 10 + (5 if on10 else 0)
-              + (r["rs"] or 0) / 100 * 10 + (5 if len(fps) >= 2 else 0))
+              + (r["rs"] or 0) / 100 * 10 + (5 if len(fps) >= 2 else 0)
+              + (min(dj[0] - 1, 1) * 10 if dj and dj[0] > 1 else 0))
+        sc = min(sc, 100)
         tight_lo = np.nanmin(ls[-5:])
         entry = res * 1.002 if off >= -4 else np.nanmax(hs[-5:]) * 1.002
         plan = {"entry": tick(entry), "stop": tick(max(tight_lo, ls[j]) * 0.995)}
@@ -318,16 +523,18 @@ def build(x):
             continue
         plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
         grade = "A+" if sc >= 72 else "A" if sc >= 60 else "B"
-        tags = [f"Grade {grade}", "Footprint"] + (["Highest volume in a year"] if hv_year else []) + ([f"{len(fps)} footprints"] if len(fps) >= 2 else [])
+        tags = [f"Grade {grade}", "Footprint"] + (["High delivery"] if hi_del else []) + (["Highest volume in a year"] if hv_year else []) + ([f"{len(fps)} footprints"] if len(fps) >= 2 else [])
         acc.append((sc, row(s, f"Score {sc:.0f}/100. Footprint {dates[j - n].strftime('%d %b')}: {mult:.1f}× volume up-day"
-                               f"{' (highest in a year)' if hv_year else ''}. Since: no heavy selling (red days {red_v:.1f}×), "
+                               f"{' (highest in a year)' if hv_year else ''}"
+                               f"{f', delivery {dj[1]:.0f}% vs its normal {dj[2]:.0f}%' if dj else ''}. Since: no heavy selling (red days {red_v:.1f}×), "
                                f"last 5 days {d5:.1f}× volume, held above the footprint low, lows rising, 5-day box {box5:.1f}%"
                                f"{', riding the 10 EMA' if on10 else ''}. {abs(off):.1f}% {'under' if off < 0 else 'over'} resistance ₹{res:,.2f}",
                                tags, plan)))
     acc.sort(key=lambda z: -z[0])
     wake.sort(key=lambda z: -z[0])
     add("sellers_dry", "Sellers dried, institutions in (high probability)", "Swing", "◉",
-        "All six must be true: (1) an institutional footprint: an up-day on 2.5×+ volume in the last 3 months; (2) no heavy-volume selling since; "
+        "All six must be true: (1) an institutional footprint: an up-day on 2.5×+ volume in the last 3 months, with delivery % not below its normal "
+        "(high delivery = shares really bought and kept, scored higher); (2) no heavy-volume selling since; "
         "(3) the last 5 days the quietest (≤0.65× volume); (4) price never broke the footprint low and sits within 8% of resistance; "
         "(5) a tight 5-day box with rising lows; (6) on a rising 10/21 EMA, above the 50 EMA. Scored out of 100 and graded A+ / A / B, best first. "
         "Buy on a move over resistance with volume; stop under the 5-day low.",
@@ -553,7 +760,7 @@ def build(x):
         rows = [row(d["sym"], d["notes"][d["tags"].index(t)], [name]) for d in x["cooking"] if t in d["tags"]]
         add("cook_" + t, name, "Setups & patterns", CI[t], "Early signs that something is cooking.", rows)
     add("ipo", "IPO bases", "Setups & patterns", "✦", "Recent listings basing near or breaking out of their post-listing high.",
-        [row(d["sym"], (d["notes"] or [""])[0], ["IPO"]) for d in x["ipos"] if set(d.get("tags") or []) & {"ipo_break", "ipo_base", "ipo_first"}])
+        [row(d["sym"], (d["notes"] or [""])[0], ["IPO"] + [IPO_TAG[t] for t in (d.get("tags") or []) if t in IPO_TAG][:1]) for d in x["ipos"] if set(d.get("tags") or []) & {"ipo_break", "ipo_base", "ipo_first"}])
     add("weekly", "Weekly setups (positional)", "Setups & patterns", "W", "Weekly-candle breakouts, tight weeks and 10-week pullbacks.",
         [row(d["sym"], (d["notes"] or [""])[0], ["Weekly"], d.get("plan")) for d in x["positional"]])
     add("monthly", "Monthly setups (investment)", "Setups & patterns", "M", "Monthly-candle breakouts and long bases for investing.",
@@ -601,6 +808,30 @@ def build(x):
         [r for r in lead_rows if not (r["s"] in seen or seen.add(r["s"]))])
 
     scans = [s for s in scans if s["rows"] is not None]
+
+    # ---------------------------------------------------------------- 3-week tight closes (weekly)
+    try:
+        wk = c.iloc[-80:].resample("W-FRI").last().dropna(how="all")
+        if dates[-1].weekday() != 4:            # this week is not finished: use the last 3 complete weeks plus none of this one
+            wk = wk.iloc[:-1]
+        twt = []
+        for s_ in syms:
+            w3 = wk[s_].iloc[-3:]
+            if w3.isna().any() or len(w3) < 3:
+                continue
+            spread = (w3.max() / w3.min() - 1) * 100
+            r = M.loc[s_]
+            if spread <= 3.0 and r["r63"] >= 10 and r["close"] > r["e50"] and r["from_high"] >= -15:
+                pv = float(h[s_].iloc[-15:].max())
+                plan = {"entry": pv * 1.002, "stop": float(l[s_].iloc[-15:].min()) * 0.995}
+                twt.append((-spread, row(s_, f"Last 3 weekly closes within {spread:.1f}% of each other after +{r['r63']:.0f}% in 3 months", ["3 weeks tight"], plan)))
+        twt.sort(key=lambda z: z[0], reverse=True)
+        add("twt", "3-week tight closes", "Setups & patterns", "☰",
+            "Three weekly closes within 3% of each other after a strong run: big holders are not selling. Buy above the high of the tight area.", [r_ for _, r_ in twt])
+    except Exception as e:
+        print("[3wt] skipped:", type(e).__name__, e, flush=True)
+
+    scans = _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy)
     member = {}
     for sc in scans:
         for r in sc["rows"]:

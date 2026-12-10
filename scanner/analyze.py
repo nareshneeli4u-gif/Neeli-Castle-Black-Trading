@@ -581,7 +581,8 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
                         "v50": v50, "hi52": hi52, "lo52": lo52, "M": M, "syms": syms, "names": names, "dates": dates, "T": T, "AP": AP,
                         "rs_prev": rank99(rs_rating(c, max(T - 5, 0))), "top10": top10, "swing": out_sw, "patterns": pats,
                         "cooking": cook, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"],
-                        "s200": s200, "market_gate": _nifty500_gate(idx)})
+                        "s200": s200, "market_gate": _nifty500_gate(idx),
+                        "deliv": P["deliv"].reindex(index=c.index, columns=syms) if "deliv" in P else None})
     except Exception:
         import traceback
         traceback.print_exc()

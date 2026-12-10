@@ -20,7 +20,9 @@ def _data_for(page, D):
         sc = D.get("sc") or {}
         d["scans"] = sc.get("scans", [])
         P = sc.get("profiles", {})
-        want = {r["s"] for x in d["scans"] for r in x["rows"]}
+        want = {r["s"] for x in d["scans"] for r in x["rows"] + x.get("rest", [])}
+        cy = D["ap"]["cycle"]
+        d["mkt"] = {"mode": cy.get("mode"), "read": cy.get("read"), "p50": cy.get("p50"), "stage": cy.get("stage_txt")}
         d["mini"] = {s: [P[s]["name"], P[s]["close"], P[s]["chg"], P[s]["rs"], P[s]["rsd"], P[s]["from_high"], P[s]["group"], 1 if P[s]["stage2"] else 0]
                      for s in want if s in P}
         return d
