@@ -37,14 +37,14 @@
    "Mktcap": "52593.10"
   }
  ],
- "bse_matched_codes": 150,
+ "bse_matched_codes": 148,
  "bse_quote_sample": {
-  "SecurityId": "ENCUBE",
+  "SecurityId": "SBINIFTY50",
   "Grp_Index": "B",
-  "FaceVal": "1.00",
-  "SecurityCode": "545047",
-  "ISIN": "INE302V01026",
-  "Industry": "Pharmaceuticals",
+  "FaceVal": "10.00",
+  "SecurityCode": "590138",
+  "ISIN": "INF200KA1FS1",
+  "Industry": "-",
   "Group": "B",
   "Index": "",
   "PAIDUP_VALUE": "",
@@ -55,11 +55,11 @@
   "NPM": "-",
   "PB": "-",
   "ROE": "-",
-  "Sector": "Healthcare",
-  "IndustryNew": "Healthcare",
-  "IGroup": "Pharmaceuticals & Biotechnology",
-  "ISubGroup": "Pharmaceuticals",
-  "IShow": "1",
+  "Sector": "",
+  "IndustryNew": "",
+  "IGroup": "",
+  "ISubGroup": "",
+  "IShow": "0",
   "SetlType": "T+1",
   "COName": "",
   "Contact": "",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 2 stocks from BSE stock pages"
+ "bse": "classified 0 stocks from BSE stock pages"
 }
