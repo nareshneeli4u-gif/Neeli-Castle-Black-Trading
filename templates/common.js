@@ -158,11 +158,23 @@ async function loadIndex() {
 }
 const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market & sectors", "market.html"], ["Top 10", "top10.html"], ["Swing setups", "swing.html"],
   ["Patterns", "patterns.html"], ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"], ["Cooking", "cooking.html"],
-  ["New IPOs", "ipos.html"], ["Journal", "journal.html"], ["Backtest", "backtest.html"]];
+  ["New IPOs", "ipos.html"], ["Journal", "journal.html"]];
 function openSearch() {
   $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value));
 }
 function closeSearch() { $("sov").hidden = true; }
+// which of today's scans a stock is in (core scans first), shown as a box at the top of the results
+function scanBox(r, I) {
+  const byId = Object.fromEntries((I.scans || []).map(x => [x.id, x]));
+  const ids = (r[9] || []).filter(id => byId[id] && !byId[id].m).sort((a, b) => (byId[b].core ? 1 : 0) - (byId[a].core ? 1 : 0));
+  const chips = ids.map(id => { const x = byId[id], st = x.st && x.st[r[0]], stn = st && x.stn ? x.stn[st] : "";
+    return `<a class="sbchip${x.core ? " core" : ""}" href="scans.html#${esc(id)}${st ? "/" + st : ""}">${esc(x.name)}${stn ? ` · <b>${esc(stn)}</b>` : ""}</a>`; }).join("");
+  return `<div class="sbox2 ${ids.length ? (ids.length > 1 ? "multi" : "one") : "none"}"><div class="sbh"><b>${esc(r[0])}</b>
+    ${ids.length ? `is in <b>${ids.length}</b> of today's scan${ids.length > 1 ? "s" : ""}${ids.length > 1 ? " (more lists = stronger confirmation)" : ""}` : "is <b>not in any scan</b> today"}
+    <span class="sbp">${r[5] != null ? "₹" + n2(r[5]) : ""} <i class="${cls(r[6])}">${pct(r[6])}</i></span></div>
+    ${ids.length ? `<div class="sbc">${chips}</div>` : `<p>It didn't pass the checks of any list (uptrend, RS 70+, healthy group, stop within 8%, not stretched). Open its full info page to see which checks it fails.</p>`}
+    <div class="sbc"><a class="sbchip go" href="${stockUrl(r[0])}">Full info →</a></div></div>`;
+}
 function runSearch(q) {
   q = q.trim().toLowerCase();
   const I = SIDX || {stocks: [], scans: []}, out = [];
@@ -172,7 +184,13 @@ function runSearch(q) {
     out.push(`<h4>Pages</h4>` + PAGES_.map(p => `<a href="${p[1]}"><b>${esc(p[0])}</b></a>`).join(""));
   } else {
     const st = I.stocks.filter(r => r[0].toLowerCase().startsWith(q)).concat(I.stocks.filter(r => !r[0].toLowerCase().startsWith(q) && (hit(r[0]) || hit(r[1])))).slice(0, 25);
-    if (st.length) out.push(`<h4>Stocks</h4>` + st.map(r => `<a href="${stockUrl(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[1])} · ${esc(r[2])}</small><span>${r[3] ? "Stage 2 · " : ""}RS ${r[4] ?? "–"}</span></a>`).join(""));
+    if (st.length) {
+      const exact = st.find(r => r[0].toLowerCase() === q) || (st.length === 1 || st[0][0].toLowerCase().startsWith(q) ? st[0] : null);
+      if (exact) out.push(scanBox(exact, I));
+      const live = new Set((I.scans || []).filter(x => !x.m).map(x => x.id));
+      out.push(`<h4>Stocks</h4>` + st.map(r => { const k = (r[9] || []).filter(id => live.has(id)).length;
+        return `<a href="${stockUrl(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[1])} · ${esc(r[2])}</small><span>${r[3] ? "Stage 2 · " : ""}RS ${r[4] ?? "–"}${k ? ` · <i class="inscan">${k} scan${k > 1 ? "s" : ""}</i>` : ""}</span></a>`; }).join(""));
+    }
     const grp = [...new Set(I.stocks.map(r => r[2]))].filter(g => hit(g)).slice(0, 6);
     if (grp.length) out.push(`<h4>Industries</h4>` + grp.map(g => { const n = I.stocks.filter(r => r[2] === g).length; return `<a href="scans.html#grp=${encodeURIComponent(g)}"><b>${esc(g)}</b><small>all its stocks</small><span>${n} stocks</span></a>`; }).join(""));
     const sc = I.scans.filter(x => hit(x.name) || hit(x.cat));

@@ -616,6 +616,16 @@ tbody tr:hover td{background:rgba(120,120,128,.06)}
 .rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--paper);text-decoration:none;color:var(--ink)}
 .rrow .qring{width:32px;height:32px}.rrow .qring b{width:25px;height:25px;font-size:11px}.rrow .cks{grid-column:1/-1;margin:0}
 @media (max-width:760px){.ccn b{font-size:26px}.funnel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.funnel i{display:none}.funnel div{padding:7px 9px}.funnel b{font-size:19px}.funnel span{font-size:11px;line-height:1.25;display:block}}
+/* search: which scans a stock is in */
+.sbox2{margin:10px 12px 6px;padding:12px 14px;border-radius:16px;background:var(--paper);border:1px solid var(--rule)}
+.sbox2.multi{background:rgba(52,199,89,.10);border-color:rgba(52,199,89,.35)}.sbox2.one{background:var(--acs);border-color:transparent}
+.sbh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:14.5px}.sbh>b:first-child{font:700 17px var(--sans)}
+.sbp{margin-left:auto;font:600 13.5px var(--sans)}.sbp i{font-style:normal;margin-left:4px}
+.sbox2 p{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.sbc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sres a.sbchip,.sbchip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;background:var(--card);border:1px solid var(--rule2);font:600 13px var(--sans);color:var(--ink);text-decoration:none;min-height:0}
+.sres a.sbchip.core,.sbchip.core{border-color:var(--ac);color:var(--ac)}.sres a.sbchip.go,.sbchip.go{background:var(--ac);color:#fff;border-color:var(--ac)}
+.inscan{font-style:normal;color:var(--up);font-weight:700}
 /* finder + strongest stocks */
 .fres{display:grid;gap:8px}
 .fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 14px;border-radius:16px;background:var(--paper)}
@@ -639,7 +649,7 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
   <details class="morel" id="morel"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>More lists</summary>
     <a href="top10.html" data-p="top10">★ Top 10</a><a href="swing.html" data-p="swing">Swing setups</a><a href="patterns.html" data-p="patterns">Patterns</a>
     <a href="positional.html" data-p="positional">Positional (weekly)</a><a href="invest.html" data-p="invest">Investment (monthly)</a>
-    <a href="cooking.html" data-p="cooking">Cooking</a><a href="ipos.html" data-p="ipos">New IPOs</a><a href="backtest.html" data-p="backtest">Backtest</a>
+    <a href="cooking.html" data-p="cooking">Cooking</a><a href="ipos.html" data-p="ipos">New IPOs</a>
   </details>
   <p class="side-h" id="onh">On this page</p>
   <nav class="sub" id="onpage" aria-label="On this page"></nav>

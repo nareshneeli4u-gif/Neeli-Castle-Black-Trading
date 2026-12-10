@@ -36,10 +36,10 @@ IPO_TAG = {"ipo_break": "New listing high", "ipo_base": "Tight near listing high
 # ======================================================================== quality check
 # Every scan is studied a second time with the same checks, and only stocks that pass the
 # must-have checks are shown, best first. The others are kept (with the reason) for study.
-CAP_CORE, CAP_MORE, KEEP_FAIL = 10, 12, 25
+CAP_CORE, CAP_MORE, KEEP_FAIL = 10, 10, 25
 STUDY_ONLY = {"aplus", "top10", "patti3"}
 # looser limits where the setup itself is a big candle or a weekly/monthly chart; IPOs have too little history for RS and trend
-LIMITS = {"patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
+LIMITS = {"fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
           "weekly": {"risk": 12, "ext": 12}, "monthly": {"risk": 15, "ext": 15}, "twt": {"risk": 10},
           "ipo": {"young": True, "ext": 12}, "core_ipo": {"young": True, "ext": 12}}            # curated already / kept raw to compare with Screeningmantis
 CORE = [  # id, name, icon, one line, source scans, stage rule
@@ -831,6 +831,108 @@ def build(x):
     except Exception as e:
         print("[3wt] skipped:", type(e).__name__, e, flush=True)
 
+    # ---------------------------------------------------------------- fractal breakout (high probability)
+    # A confirmed swing high (5-bar fractal) that capped a 5-40 session base, broken TODAY by a strong
+    # close on real volume, in a stock that is already in a clean uptrend. Fresh breaks only.
+    try:
+        v50 = v.rolling(50, min_periods=20).mean().shift(1)
+        fb = []
+        for s_ in syms:
+            r = M.loc[s_]
+            if r["turn"] < 5 or pd.isna(r["e50"]):
+                continue
+            cl, op, hs, ls, vs = c[s_].values, o[s_].values, h[s_].values, l[s_].values, v[s_].values
+            n = len(cl)
+            if n < 60 or np.isnan(cl[-1]) or np.isnan(cl[-2]):
+                continue
+            # latest confirmed fractal high 5-40 sessions ago (2 bars each side, the highest of the base)
+            lvl, at = None, None
+            for i in range(n - 6, max(2, n - 41), -1):
+                w = hs[i - 2:i + 3]
+                if np.isnan(w).any() or hs[i] < w.max():
+                    continue
+                if hs[i] >= np.nanmax(hs[i + 1:n - 1]):          # nothing higher since: it is the lid of the base
+                    lvl, at = hs[i], i
+                    break
+            if lvl is None:
+                continue
+            base_len = n - 1 - at
+            depth = (lvl / np.nanmin(ls[at:n - 1]) - 1) * 100       # how deep the rest went
+            rg = hs[-1] - ls[-1]
+            va = v50[s_].iloc[-1]
+            if not (cl[-1] > lvl and cl[-2] <= lvl                    # first close above the lid
+                    and 0 < (cl[-1] / lvl - 1) * 100 <= 5              # not stretched beyond it
+                    and cl[-1] > op[-1] and rg > 0 and (cl[-1] - ls[-1]) / rg >= 0.65   # strong close
+                    and (cl[-1] / cl[-2] - 1) * 100 >= 1.5
+                    and pd.notna(va) and va > 0 and vs[-1] >= 1.5 * va             # real volume
+                    and depth <= 18 and base_len >= 5
+                    and r["close"] > r["e21"] > r["e50"] and e50[s_].iloc[-1] > e50[s_].iloc[-11]
+                    and r["from_high"] >= -12):
+                continue
+            vm = vs[-1] / va
+            score = min(vm, 4) / 4 * 30 + max(0, 18 - depth) / 18 * 20 + min(base_len, 30) / 30 * 15 + \
+                (cl[-1] - ls[-1]) / rg * 15 + (r["rs"] or 0) / 100 * 20
+            plan = {"entry": tick(hs[-1] * 1.002), "stop": tick(max(ls[-1], lvl * 0.97) * 0.995)}
+            if plan["entry"] <= plan["stop"]:
+                continue
+            plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+            fb.append((score, row(s_, f"Broke the swing high ₹{lvl:,.2f} that capped a {base_len}-session base ({depth:.0f}% deep) "
+                                      f"with a close in the top of the day on {vm:.1f}× volume", ["Fractal breakout"], plan)))
+        fb.sort(key=lambda z: -z[0])
+        add("fractal_bo", "Fractal breakout", "Setups & patterns", "⤒",
+            "First close above a confirmed swing high (fractal) that capped a 5-40 day base, on 1.5×+ volume, closing near the day's high, "
+            "in a stock already in an uptrend (21 EMA over 50 EMA, 50 EMA rising) within 12% of its 52-week high. Best 10 after the checks.",
+            [z[1] for z in fb])
+    except Exception as e:
+        print("[fractal_bo] skipped:", type(e).__name__, e, flush=True)
+
+    # ---------------------------------------------------------------- 10 / 21 / 50 EMA squeeze, closed above
+    # The three averages bunch together (the market has "agreed" on a price), then a closed green candle
+    # lifts above all three on rising volume, with the 10 EMA turning above the 21 EMA.
+    try:
+        v20 = v.rolling(20, min_periods=10).mean().shift(1)
+        sq = []
+        for s_ in syms:
+            r = M.loc[s_]
+            if r["turn"] < 5 or pd.isna(r["e50"]):
+                continue
+            E10, E21, E50 = e10[s_].values, e21[s_].values, e50[s_].values
+            cl, op, hs, ls, vs = c[s_].values, o[s_].values, h[s_].values, l[s_].values, v[s_].values
+            n = len(cl)
+            if n < 60 or np.isnan(cl[-1]):
+                continue
+            spread = [(max(E10[i], E21[i], E50[i]) - min(E10[i], E21[i], E50[i])) / cl[i] * 100 for i in range(n - 4, n)]
+            tight = min(spread[:-1])                                   # squeeze in the 3 sessions before today
+            hi3, hi3_prev = max(E10[-1], E21[-1], E50[-1]), max(E10[-2], E21[-2], E50[-2])
+            rg = hs[-1] - ls[-1]
+            va = v20[s_].iloc[-1]
+            crossed = any(E10[i - 1] <= E21[i - 1] and E10[i] > E21[i] for i in range(n - 3, n))
+            if not (tight <= 2.0
+                    and cl[-1] > hi3 and cl[-2] <= hi3_prev * 1.01             # today's close lifted above all three
+                    and (cl[-1] / hi3 - 1) * 100 <= 4
+                    and cl[-1] > op[-1] and rg > 0 and (cl[-1] - ls[-1]) / rg >= 0.6
+                    and pd.notna(va) and va > 0 and vs[-1] >= 1.2 * va
+                    and (crossed or E10[-1] > E21[-1] > E50[-1])
+                    and E50[-1] >= E50[-11] * 0.998                           # 50 EMA flat or rising, not falling
+                    and (pd.isna(r["e200"]) or r["close"] > r["e200"])
+                    and r["from_high"] >= -25):
+                continue
+            vm = vs[-1] / va
+            score = max(0, 2.0 - tight) / 2.0 * 30 + min(vm, 3) / 3 * 25 + (cl[-1] - ls[-1]) / rg * 15 + (r["rs"] or 0) / 100 * 20 + (10 if crossed else 0)
+            plan = {"entry": tick(hs[-1] * 1.002), "stop": tick(min(ls[-1], min(E10[-1], E21[-1], E50[-1])) * 0.99)}
+            if plan["entry"] <= plan["stop"]:
+                continue
+            plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+            sq.append((score, row(s_, f"10/21/50 EMAs were within {tight:.1f}% of each other; today closed {(cl[-1] / hi3 - 1) * 100:.1f}% above all three "
+                                      f"on {vm:.1f}× volume{', 10 EMA just crossed above 21 EMA' if crossed else ''}", ["EMA squeeze"], plan)))
+        sq.sort(key=lambda z: -z[0])
+        add("ema_squeeze", "10/21/50 EMA squeeze: closed above", "Setups & patterns", "≋",
+            "The 10, 21 and 50 EMAs bunched within 2% of each other, and today a green candle closed above all three (near the day's high, "
+            "1.2×+ volume), with the 10 EMA over the 21 EMA and the 50 EMA not falling. Best 10 after the checks.",
+            [z[1] for z in sq])
+    except Exception as e:
+        print("[ema_squeeze] skipped:", type(e).__name__, e, flush=True)
+
     scans = _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy)
     member = {}
     for sc in scans:
@@ -899,7 +1001,7 @@ def build(x):
             "th": [{"name": t, "rank": lv_rows["theme"][t]["rank"] if t in lv_rows["theme"] else None, "q": lv_rows["theme"].get(t, {}).get("q"), "hot": t in focus_th} for t in ths],
             "peers": [[p, int(M.at[p, "rs"]) if pd.notna(M.at[p, "rs"]) else None, r1(M.at[p, "r21"]), bool(M.at[p, "stage2"])] for p in peers],
         }
-        index.append([s, names.get(s, ""), grp, 1 if r["stage2"] else 0, rsv, _num(r["close"]), r1(r["chg"]), r1(r["r5"]), r1(r["from_high"])])
+        index.append([s, names.get(s, ""), grp, 1 if r["stage2"] else 0, rsv, _num(r["close"]), r1(r["chg"]), r1(r["r5"]), r1(r["from_high"]), member.get(s, [])])
 
     # ---------------------------------------------------------------- bars (kept small: rounded prices,
     # volume in hundreds, and only the starting value of each EMA; the page works the EMAs out itself)

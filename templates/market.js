@@ -132,10 +132,11 @@ fq.addEventListener("input", async () => {
   const q = fq.value.trim().toLowerCase(), I = await loadIndex();
   if (!q) { $("fres").innerHTML = ""; return; }
   const st = I.stocks.filter(r => r[0].toLowerCase().startsWith(q)).concat(I.stocks.filter(r => !r[0].toLowerCase().startsWith(q) && (r[0].toLowerCase().includes(q) || (r[1] || "").toLowerCase().includes(q)))).slice(0, 6);
-  $("fres").innerHTML = st.length ? st.map(r => `<div class="fr"><div><a class="fs" href="${stockUrl(r[0])}">${esc(r[0])}</a> ${rsb(r[4])} ${r[3] ? '<span class="tag st2">Stage 2</span>' : ""}<small>${esc(r[1])} · ${esc(r[2])}</small></div>
+  const ex = st.find(r => r[0].toLowerCase() === q) || st[0];
+  $("fres").innerHTML = (ex ? scanBox(ex, I) : "") + (st.length ? st.map(r => `<div class="fr"><div><a class="fs" href="${stockUrl(r[0])}">${esc(r[0])}</a> ${rsb(r[4])} ${r[3] ? '<span class="tag st2">Stage 2</span>' : ""}<small>${esc(r[1])} · ${esc(r[2])}</small></div>
     <div class="fp"><b>${r[5] != null ? "₹" + n2(r[5]) : "–"}</b><span class="${cls(r[6])}">${pct(r[6])} today</span><span class="${cls(r[7])}">${pct(r[7])} 1W</span></div>
     <div class="acts" style="margin:0;grid-column:1/-1"><a class="pill sm" href="${stockUrl(r[0])}">Full info</a>${watchBtn(r[0])}${chartLinks(r[0])}</div></div>`).join("")
-    : `<p class="empty">No stock matches “${esc(fq.value)}”. Only stocks trading ₹5 Cr+ a day are listed.</p>`;
+    : `<p class="empty">No stock matches “${esc(fq.value)}”. Only stocks trading ₹5 Cr+ a day are listed.</p>`);
 });
 
 // ---------- industries making fresh highs and lows

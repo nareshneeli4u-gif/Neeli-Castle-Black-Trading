@@ -75,7 +75,9 @@ def write_data(D, out):
     dd = os.path.join(out, "data")
     os.makedirs(dd, exist_ok=True)
     idx = {"asof": D["asof"], "stocks": sc.get("index", []),
-           "scans": [{"id": x["id"], "name": x["name"], "cat": x["cat"], "n": len(x["rows"])} for x in sc.get("scans", [])]}
+           "scans": [{"id": x["id"], "name": x["name"], "cat": x["cat"], "n": len(x["rows"]), "core": bool(x.get("core")), "m": bool(x.get("merged")),
+                      "st": {r["s"]: r["st"] for r in x["rows"] if r.get("st")} or None,
+                      "stn": {g["k"]: g["name"] for g in x.get("stages") or []} or None} for x in sc.get("scans", [])]}
     if sc.get("calib") is not None:
         with open(os.path.join(dd, "patti_calib.json"), "w", encoding="utf-8") as f:
             json.dump(sc["calib"], f, indent=1, default=_num)
