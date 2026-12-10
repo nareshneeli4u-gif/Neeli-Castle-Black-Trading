@@ -20,7 +20,7 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/abb-india-ltd/abb/500002/",
    "Issuer_Name": "ABB India Limited",
-   "Mktcap": "154396.44"
+   "Mktcap": "156487.98"
   },
   {
    "SCRIP_CD": "500003",
@@ -34,17 +34,17 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/aegis-logistics-ltd/aegislog/500003/",
    "Issuer_Name": "Aegis Logistics Ltd.",
-   "Mktcap": "52617.80"
+   "Mktcap": "52593.10"
   }
  ],
  "bse_matched_codes": 150,
  "bse_quote_sample": {
-  "SecurityId": "ITBEES",
+  "SecurityId": "ENCUBE",
   "Grp_Index": "B",
-  "FaceVal": "10.00",
-  "SecurityCode": "590141",
-  "ISIN": "INF204KB15V2",
-  "Industry": "-",
+  "FaceVal": "1.00",
+  "SecurityCode": "545047",
+  "ISIN": "INE302V01026",
+  "Industry": "Pharmaceuticals",
   "Group": "B",
   "Index": "",
   "PAIDUP_VALUE": "",
@@ -55,11 +55,11 @@
   "NPM": "-",
   "PB": "-",
   "ROE": "-",
-  "Sector": "",
-  "IndustryNew": "",
-  "IGroup": "",
-  "ISubGroup": "",
-  "IShow": "0",
+  "Sector": "Healthcare",
+  "IndustryNew": "Healthcare",
+  "IGroup": "Pharmaceuticals & Biotechnology",
+  "ISubGroup": "Pharmaceuticals",
+  "IShow": "1",
   "SetlType": "T+1",
   "COName": "",
   "Contact": "",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 0 stocks from BSE stock pages"
+ "bse": "classified 2 stocks from BSE stock pages"
 }
