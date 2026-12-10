@@ -616,6 +616,16 @@ tbody tr:hover td{background:rgba(120,120,128,.06)}
 .rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--paper);text-decoration:none;color:var(--ink)}
 .rrow .qring{width:32px;height:32px}.rrow .qring b{width:25px;height:25px;font-size:11px}.rrow .cks{grid-column:1/-1;margin:0}
 @media (max-width:760px){.ccn b{font-size:26px}.funnel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.funnel i{display:none}.funnel div{padding:7px 9px}.funnel b{font-size:19px}.funnel span{font-size:11px;line-height:1.25;display:block}}
+/* search: which scans a stock is in */
+.sbox2{margin:10px 12px 6px;padding:12px 14px;border-radius:16px;background:var(--paper);border:1px solid var(--rule)}
+.sbox2.multi{background:rgba(52,199,89,.10);border-color:rgba(52,199,89,.35)}.sbox2.one{background:var(--acs);border-color:transparent}
+.sbh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:14.5px}.sbh>b:first-child{font:700 17px var(--sans)}
+.sbp{margin-left:auto;font:600 13.5px var(--sans)}.sbp i{font-style:normal;margin-left:4px}
+.sbox2 p{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.sbc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sres a.sbchip,.sbchip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;background:var(--card);border:1px solid var(--rule2);font:600 13px var(--sans);color:var(--ink);text-decoration:none;min-height:0}
+.sres a.sbchip.core,.sbchip.core{border-color:var(--ac);color:var(--ac)}.sres a.sbchip.go,.sbchip.go{background:var(--ac);color:#fff;border-color:var(--ac)}
+.inscan{font-style:normal;color:var(--up);font-weight:700}
 /* finder + strongest stocks */
 .fres{display:grid;gap:8px}
 .fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 14px;border-radius:16px;background:var(--paper)}
@@ -639,7 +649,7 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
   <details class="morel" id="morel"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>More lists</summary>
     <a href="top10.html" data-p="top10">★ Top 10</a><a href="swing.html" data-p="swing">Swing setups</a><a href="patterns.html" data-p="patterns">Patterns</a>
     <a href="positional.html" data-p="positional">Positional (weekly)</a><a href="invest.html" data-p="invest">Investment (monthly)</a>
-    <a href="cooking.html" data-p="cooking">Cooking</a><a href="ipos.html" data-p="ipos">New IPOs</a><a href="backtest.html" data-p="backtest">Backtest</a>
+    <a href="cooking.html" data-p="cooking">Cooking</a><a href="ipos.html" data-p="ipos">New IPOs</a>
   </details>
   <p class="side-h" id="onh">On this page</p>
   <nav class="sub" id="onpage" aria-label="On this page"></nav>
@@ -736,7 +746,7 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"asof_txt":"10 Dec 2026","n":1155,"top_secs":["Textiles","Healthcare","Realty","Automobile and Auto Components","Consumer Services","Services","Information Technology"],"swing_counts":{"ready":43,"pullback":7,"breakout":3},"note":"","asof":"2026-12-10","read":"mixed","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"built":"2026-12-10T23:30","built_txt":"10 Dec 2026, 11:30 PM","counts":{"stage2":218,"leaders":197},"mode":"half"}</script>
+<script id="data" type="application/json">{"n":1155,"built_txt":"10 Dec 2026, 11:55 PM","asof_txt":"10 Dec 2026","swing_counts":{"ready":43,"pullback":7,"breakout":3},"asof":"2026-12-10","note":"","built":"2026-12-10T23:55","top_secs":["Textiles","Healthcare","Realty","Automobile and Auto Components","Consumer Services","Services","Information Technology"],"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"counts":{"stage2":218,"leaders":197},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"read":"mixed","mode":"half"}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -899,11 +909,23 @@ async function loadIndex() {
 }
 const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market & sectors", "market.html"], ["Top 10", "top10.html"], ["Swing setups", "swing.html"],
   ["Patterns", "patterns.html"], ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"], ["Cooking", "cooking.html"],
-  ["New IPOs", "ipos.html"], ["Journal", "journal.html"], ["Backtest", "backtest.html"]];
+  ["New IPOs", "ipos.html"], ["Journal", "journal.html"]];
 function openSearch() {
   $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value));
 }
 function closeSearch() { $("sov").hidden = true; }
+// which of today's scans a stock is in (core scans first), shown as a box at the top of the results
+function scanBox(r, I) {
+  const byId = Object.fromEntries((I.scans || []).map(x => [x.id, x]));
+  const ids = (r[9] || []).filter(id => byId[id] && !byId[id].m).sort((a, b) => (byId[b].core ? 1 : 0) - (byId[a].core ? 1 : 0));
+  const chips = ids.map(id => { const x = byId[id], st = x.st && x.st[r[0]], stn = st && x.stn ? x.stn[st] : "";
+    return `<a class="sbchip${x.core ? " core" : ""}" href="scans.html#${esc(id)}${st ? "/" + st : ""}">${esc(x.name)}${stn ? ` · <b>${esc(stn)}</b>` : ""}</a>`; }).join("");
+  return `<div class="sbox2 ${ids.length ? (ids.length > 1 ? "multi" : "one") : "none"}"><div class="sbh"><b>${esc(r[0])}</b>
+    ${ids.length ? `is in <b>${ids.length}</b> of today's scan${ids.length > 1 ? "s" : ""}${ids.length > 1 ? " (more lists = stronger confirmation)" : ""}` : "is <b>not in any scan</b> today"}
+    <span class="sbp">${r[5] != null ? "₹" + n2(r[5]) : ""} <i class="${cls(r[6])}">${pct(r[6])}</i></span></div>
+    ${ids.length ? `<div class="sbc">${chips}</div>` : `<p>It didn't pass the checks of any list (uptrend, RS 70+, healthy group, stop within 8%, not stretched). Open its full info page to see which checks it fails.</p>`}
+    <div class="sbc"><a class="sbchip go" href="${stockUrl(r[0])}">Full info →</a></div></div>`;
+}
 function runSearch(q) {
   q = q.trim().toLowerCase();
   const I = SIDX || {stocks: [], scans: []}, out = [];
@@ -913,7 +935,13 @@ function runSearch(q) {
     out.push(`<h4>Pages</h4>` + PAGES_.map(p => `<a href="${p[1]}"><b>${esc(p[0])}</b></a>`).join(""));
   } else {
     const st = I.stocks.filter(r => r[0].toLowerCase().startsWith(q)).concat(I.stocks.filter(r => !r[0].toLowerCase().startsWith(q) && (hit(r[0]) || hit(r[1])))).slice(0, 25);
-    if (st.length) out.push(`<h4>Stocks</h4>` + st.map(r => `<a href="${stockUrl(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[1])} · ${esc(r[2])}</small><span>${r[3] ? "Stage 2 · " : ""}RS ${r[4] ?? "–"}</span></a>`).join(""));
+    if (st.length) {
+      const exact = st.find(r => r[0].toLowerCase() === q) || (st.length === 1 || st[0][0].toLowerCase().startsWith(q) ? st[0] : null);
+      if (exact) out.push(scanBox(exact, I));
+      const live = new Set((I.scans || []).filter(x => !x.m).map(x => x.id));
+      out.push(`<h4>Stocks</h4>` + st.map(r => { const k = (r[9] || []).filter(id => live.has(id)).length;
+        return `<a href="${stockUrl(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[1])} · ${esc(r[2])}</small><span>${r[3] ? "Stage 2 · " : ""}RS ${r[4] ?? "–"}${k ? ` · <i class="inscan">${k} scan${k > 1 ? "s" : ""}</i>` : ""}</span></a>`; }).join(""));
+    }
     const grp = [...new Set(I.stocks.map(r => r[2]))].filter(g => hit(g)).slice(0, 6);
     if (grp.length) out.push(`<h4>Industries</h4>` + grp.map(g => { const n = I.stocks.filter(r => r[2] === g).length; return `<a href="scans.html#grp=${encodeURIComponent(g)}"><b>${esc(g)}</b><small>all its stocks</small><span>${n} stocks</span></a>`; }).join(""));
     const sc = I.scans.filter(x => hit(x.name) || hit(x.cat));
