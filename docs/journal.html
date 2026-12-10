@@ -552,6 +552,22 @@ tbody tr:hover td{background:rgba(120,120,128,.06)}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:760px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) .top{background:rgba(0,0,0,.75)}}
+/* industries making fresh highs and lows */
+.ghc{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px 34px;margin-top:6px}
+.ghc .h3.up{color:var(--up)}.ghc .h3.dn{color:var(--dn)}
+.ghl{list-style:none;margin:8px 0 0;padding:0}
+.ghl li{display:grid;grid-template-columns:32px minmax(0,1fr) 64px;gap:10px;align-items:start;padding:11px 0;border-bottom:1px solid var(--rule)}
+.ghl .rk{width:28px;height:28px;font-size:13px;border-radius:8px}
+.ghl li.u:first-child .rk{background:var(--teal);color:#fff}.ghl li.d:first-child .rk{background:var(--clay);color:#fff}
+.gt{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.gt a{text-decoration:none;color:var(--ink)}.gt b{font:650 15.5px var(--sans)}
+.gbar{display:flex;justify-content:space-between;height:7px;margin:7px 0 5px;border-radius:999px;background:var(--paper2);overflow:hidden}
+.gbar .gh{background:var(--teal);border-radius:999px}.gbar .gl{background:var(--clay);border-radius:999px}
+.ghl small{color:var(--mut);font-size:12.5px;line-height:1.45}
+.gn{margin-top:4px;font-size:13px;line-height:1.7}.gn a{font-weight:600;text-decoration:none;margin-right:3px}.gn .s52{font-style:normal;color:var(--ochre);margin-right:6px;font-size:11px}
+.gp{text-align:right}.gp b{display:block;font:700 20px var(--disp);letter-spacing:-.03em}.gp small{font-size:11px}
+.tag.gok{background:#d9f2e2;color:#0e5a2b}.tag.gbd{background:#fddcd8;color:#8a1c12}
+#ghl:not(.ghall) #ghup li:nth-child(n+9),#ghl:not(.ghall) #ghdn li:nth-child(n+7){display:none}
+@media (max-width:900px){.ghc{grid-template-columns:1fr}}
 /* finder + strongest stocks */
 .fres{display:grid;gap:8px}
 .fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 14px;border-radius:16px;background:var(--paper)}
@@ -682,7 +698,7 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"read":"mixed","note":"","built":"2026-12-10T00:07","counts":{"stage2":229,"leaders":206},"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"swing_counts":{"ready":41,"pullback":11,"breakout":9},"asof":"2026-12-09","asof_txt":"09 Dec 2026","n":1156,"built_txt":"10 Dec 2026, 12:07 AM","top_secs":["Healthcare","Textiles","Services","Information Technology","Media Entertainment & Publication","Automobile and Auto Components","Realty"]}</script>
+<script id="data" type="application/json">{"asof":"2026-12-09","counts":{"stage2":229,"leaders":206},"built_txt":"10 Dec 2026, 08:42 AM","n":1156,"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"top_secs":["Healthcare","Textiles","Services","Information Technology","Media Entertainment & Publication","Automobile and Auto Components","Realty"],"asof_txt":"09 Dec 2026","read":"mixed","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"built":"2026-12-10T08:42","note":"","swing_counts":{"ready":41,"pullback":11,"breakout":9}}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
