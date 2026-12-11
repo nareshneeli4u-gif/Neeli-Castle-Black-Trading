@@ -37,14 +37,14 @@
    "Mktcap": "53134.50"
   }
  ],
- "bse_matched_codes": 154,
+ "bse_matched_codes": 148,
  "bse_quote_sample": {
-  "SecurityId": "INTEGRIS",
+  "SecurityId": "MID150BEES",
   "Grp_Index": "B",
-  "FaceVal": "1.00",
-  "SecurityCode": "545050",
-  "ISIN": "INE05GT01023",
-  "Industry": "Medical Equipment & Supplies",
+  "FaceVal": "10.00",
+  "SecurityCode": "590144",
+  "ISIN": "INF204KB1V68",
+  "Industry": "-",
   "Group": "B",
   "Index": "",
   "PAIDUP_VALUE": "",
@@ -55,11 +55,11 @@
   "NPM": "-",
   "PB": "-",
   "ROE": "-",
-  "Sector": "Healthcare",
-  "IndustryNew": "Healthcare",
-  "IGroup": "Healthcare Equipment & Supplies",
-  "ISubGroup": "Medical Equipment & Supplies",
-  "IShow": "1",
+  "Sector": "",
+  "IndustryNew": "",
+  "IGroup": "",
+  "ISubGroup": "",
+  "IShow": "0",
   "SetlType": "T+1",
   "COName": "",
   "Contact": "",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 6 stocks from BSE stock pages"
+ "bse": "classified 0 stocks from BSE stock pages"
 }
