@@ -622,6 +622,12 @@ tbody tr:hover td{background:rgba(120,120,128,.06)}
 .sbh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:14.5px}.sbh>b:first-child{font:700 17px var(--sans)}
 .sbp{margin-left:auto;font:600 13.5px var(--sans)}.sbp i{font-style:normal;margin-left:4px}
 .sbox2 p{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.nbox{margin:6px 12px 8px;padding:10px 14px;border-radius:16px;background:var(--paper);border:1px solid var(--rule)}
+.nbox.good{background:rgba(52,199,89,.10);border-color:rgba(52,199,89,.35)}.nbox.bad{background:rgba(255,59,48,.08);border-color:rgba(255,59,48,.35)}.nbox.warn{background:rgba(255,204,0,.12);border-color:rgba(214,162,28,.4)}
+.nbox p{margin:6px 0 0;font-size:13px;color:var(--mut)}.nbox .sbh small{color:var(--mut);font-size:12.5px}
+.nbl{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin-top:8px;font-size:13.5px;line-height:1.35}
+.nbl b{font-size:13px}.nbl small{color:var(--mut)}.nbl a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;flex-basis:100%;display:block;padding:0;min-height:0;background:none}.nbl span:not(.fl){flex-basis:100%}
+.nbl .nck{flex-basis:100%;font-size:12.5px}
 .sbc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sres a.sbchip,.sbchip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;background:var(--card);border:1px solid var(--rule2);font:600 13px var(--sans);color:var(--ink);text-decoration:none;min-height:0}
 .sres a.sbchip.core,.sbchip.core{border-color:var(--ac);color:var(--ac)}.sres a.sbchip.go,.sbchip.go{background:var(--ac);color:#fff;border-color:var(--ac)}
@@ -762,7 +768,7 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"counts":{"stage2":224,"leaders":204},"built_txt":"11 Dec 2026, 11:14 PM","built":"2026-12-11T23:14","swing_counts":{"ready":52,"breakout":4,"pullback":25},"top_secs":["Healthcare","Textiles","Automobile and Auto Components","Services","Consumer Services","Realty","Media Entertainment & Publication"],"asof_txt":"11 Dec 2026","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"n":1150,"read":"mixed","note":"","asof":"2026-12-11","mode":"half"}</script>
+<script id="data" type="application/json">{"read":"mixed","top_secs":["Healthcare","Textiles","Automobile and Auto Components","Services","Consumer Services","Realty","Media Entertainment & Publication"],"n":1150,"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"built":"2026-12-11T23:23","counts":{"stage2":224,"leaders":204},"asof":"2026-12-11","built_txt":"11 Dec 2026, 11:23 PM","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof_txt":"11 Dec 2026","swing_counts":{"ready":52,"breakout":4,"pullback":25},"note":"","mode":"half"}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -927,8 +933,49 @@ async function loadIndex() {
 const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market & sectors", "market.html"], ["Top 10", "top10.html"], ["Swing setups", "swing.html"],
   ["Patterns", "patterns.html"], ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"], ["Cooking", "cooking.html"],
   ["New IPOs", "ipos.html"], ["Fundamentals & news", "fundamentals.html"], ["Journal", "journal.html"]];
+// fundamental news for the search box (data/news.json, loaded on first search)
+let NEWSX = null;
+async function loadNewsX() {
+  if (NEWSX) return NEWSX;
+  try { const r = await fetch("data/news.json", {cache: "no-cache"}); NEWSX = await r.json(); } catch (e) { NEWSX = {items: []}; }
+  return NEWSX;
+}
+const NLAB = {pos: "Positive", neg: "Negative", sec: "Sector news", neu: "Neutral", rev: "Read yourself"};
+function newsVerdict(xs) {
+  const c = {pos: 0, neg: 0, rev: 0}; xs.forEach(x => { if (c[x.l] != null) c[x.l]++; });
+  if (c.neg && c.pos) return ["warn", "Mixed news: be careful", `${c.pos} good, ${c.neg} bad this week`];
+  if (c.neg) return ["bad", "Careful: bad news this week", `${c.neg} negative item${c.neg > 1 ? "s" : ""}`];
+  if (c.pos) return ["good", "Good news this week", `${c.pos} positive item${c.pos > 1 ? "s" : ""}`];
+  if (c.rev) return ["warn", "News to read yourself", "the rules could not judge it"];
+  if (xs.length) return ["neu", "Only neutral news", "nothing that changes the business"];
+  return ["neu", "No business news this week", "nothing found in filings or news"];
+}
+function newsLines(xs, n) {
+  const order = {neg: 0, pos: 1, rev: 2, sec: 3, neu: 4};
+  return xs.slice().sort((a, b) => order[a.l] - order[b.l] || (b.w > a.w ? 1 : -1)).slice(0, n).map(x =>
+    `<div class="nbl"><span class="fl ${x.l}">${NLAB[x.l]}</span>${x.ty ? `<b>${esc(x.ty)}</b>` : ""}${x.y && x.y.length ? ` <small>${esc(x.y.slice(0, 2).join(", "))}</small>` : ""}
+     ${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : `<span>${esc(x.t)}</span>`}
+     ${x.c && (x.l === "pos" || x.l === "neg") ? `<small class="nck">Check: ${esc(x.c)}</small>` : ""}</div>`).join("");
+}
+function newsBoxStock(sym) {
+  if (!NEWSX) return `<div class="nbox neu"><p>Loading fundamental news…</p></div>`;
+  const xs = (NEWSX.items || []).filter(x => (x.y || []).includes(sym));
+  const [k, head, sub] = newsVerdict(xs);
+  return `<div class="nbox ${k}"><div class="sbh"><b>Fundamentals</b> ${esc(head)} <small>· ${esc(sub)}</small></div>
+    ${newsLines(xs, 3)}<div class="sbc"><a class="sbchip" href="fundamentals.html#q=${encodeURIComponent(sym)}">All news for ${esc(sym)} →</a></div></div>`;
+}
+function newsBoxGroup(g, I) {
+  if (!NEWSX) return "";
+  const syms = new Set(I.stocks.filter(r => r[2] === g).map(r => r[0]));
+  const xs = (NEWSX.items || []).filter(x => (x.y || []).some(s => syms.has(s)) && x.l !== "neu");
+  const good = new Set(), bad = new Set();
+  xs.forEach(x => x.y.forEach(s => { if (syms.has(s)) { if (x.l === "pos") good.add(s); if (x.l === "neg") bad.add(s); } }));
+  const k = bad.size > good.size ? "bad" : good.size ? "good" : "neu";
+  return `<div class="nbox ${k}"><div class="sbh"><b>${esc(g)}</b> news this week <small>· ${good.size} stock${good.size === 1 ? "" : "s"} with good news, ${bad.size} with bad news</small></div>
+    ${xs.length ? newsLines(xs, 4) : "<p>No business news this week for stocks in this group.</p>"}</div>`;
+}
 function openSearch() {
-  $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value));
+  $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value)); loadNewsX().then(() => runSearch($("sq").value));
 }
 function closeSearch() { $("sov").hidden = true; }
 // which of today's scans a stock is in (core scans first), shown as a box at the top of the results
@@ -954,12 +1001,17 @@ function runSearch(q) {
     const st = I.stocks.filter(r => r[0].toLowerCase().startsWith(q)).concat(I.stocks.filter(r => !r[0].toLowerCase().startsWith(q) && (hit(r[0]) || hit(r[1])))).slice(0, 25);
     if (st.length) {
       const exact = st.find(r => r[0].toLowerCase() === q) || (st.length === 1 || st[0][0].toLowerCase().startsWith(q) ? st[0] : null);
-      if (exact) out.push(scanBox(exact, I));
+      if (exact) out.push(scanBox(exact, I) + newsBoxStock(exact[0]));
       const live = new Set((I.scans || []).filter(x => !x.m).map(x => x.id));
       out.push(`<h4>Stocks</h4>` + st.map(r => { const k = (r[9] || []).filter(id => live.has(id)).length;
         return `<a href="${stockUrl(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[1])} · ${esc(r[2])}</small><span>${r[3] ? "Stage 2 · " : ""}RS ${r[4] ?? "–"}${k ? ` · <i class="inscan">${k} scan${k > 1 ? "s" : ""}</i>` : ""}</span></a>`; }).join(""));
     }
     const grp = [...new Set(I.stocks.map(r => r[2]))].filter(g => hit(g)).slice(0, 6);
+    if (grp.length && !st.length && NEWSX) {               // news for the matching groups: groups that have news first
+      const has = g => (NEWSX.items || []).some(x => x.l !== "neu" && (x.y || []).some(s => (I.stocks.find(r => r[0] === s) || [])[2] === g));
+      const withNews = grp.filter(has);
+      out.push(withNews.length ? withNews.slice(0, 2).map(g => newsBoxGroup(g, I)).join("") : `<div class="nbox neu"><p>No business news this week for stocks in these groups.</p></div>`);
+    }
     if (grp.length) out.push(`<h4>Industries</h4>` + grp.map(g => { const n = I.stocks.filter(r => r[2] === g).length; return `<a href="scans.html#grp=${encodeURIComponent(g)}"><b>${esc(g)}</b><small>all its stocks</small><span>${n} stocks</span></a>`; }).join(""));
     const sc = I.scans.filter(x => hit(x.name) || hit(x.cat));
     if (sc.length) out.push(`<h4>Scans</h4>` + sc.map(x => `<a href="scans.html#${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc(x.cat)}</small><span>${x.n} stocks</span></a>`).join(""));
