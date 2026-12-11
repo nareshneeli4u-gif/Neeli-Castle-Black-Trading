@@ -93,6 +93,8 @@ async function fBoot() {
   }
   (I.stocks || []).forEach(r => byS[r[0]] = r);
   (I.scans || []).forEach(x => { if (!x.m && x.id !== "most") scanName[x.id] = x.name; });
+  const hq = decodeURIComponent((location.hash.match(/q=([^&]+)/) || [])[1] || "");
+  if (hq) { $("qf").value = hq; $("stockf").checked = true; setTimeout(() => $("ffeed").scrollIntoView(), 50); }
   drawLabs(); drawPicks(); fnWatch(); drawFeed(); drawSect(); drawSrc();
 }
 $("labf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.lab = b.dataset.l; shownN = 60; drawLabs(); drawFeed(); });

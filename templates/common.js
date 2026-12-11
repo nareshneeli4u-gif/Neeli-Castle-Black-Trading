@@ -160,8 +160,49 @@ async function loadIndex() {
 const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market & sectors", "market.html"], ["Top 10", "top10.html"], ["Swing setups", "swing.html"],
   ["Patterns", "patterns.html"], ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"], ["Cooking", "cooking.html"],
   ["New IPOs", "ipos.html"], ["Fundamentals & news", "fundamentals.html"], ["Journal", "journal.html"]];
+// fundamental news for the search box (data/news.json, loaded on first search)
+let NEWSX = null;
+async function loadNewsX() {
+  if (NEWSX) return NEWSX;
+  try { const r = await fetch("data/news.json", {cache: "no-cache"}); NEWSX = await r.json(); } catch (e) { NEWSX = {items: []}; }
+  return NEWSX;
+}
+const NLAB = {pos: "Positive", neg: "Negative", sec: "Sector news", neu: "Neutral", rev: "Read yourself"};
+function newsVerdict(xs) {
+  const c = {pos: 0, neg: 0, rev: 0}; xs.forEach(x => { if (c[x.l] != null) c[x.l]++; });
+  if (c.neg && c.pos) return ["warn", "Mixed news: be careful", `${c.pos} good, ${c.neg} bad this week`];
+  if (c.neg) return ["bad", "Careful: bad news this week", `${c.neg} negative item${c.neg > 1 ? "s" : ""}`];
+  if (c.pos) return ["good", "Good news this week", `${c.pos} positive item${c.pos > 1 ? "s" : ""}`];
+  if (c.rev) return ["warn", "News to read yourself", "the rules could not judge it"];
+  if (xs.length) return ["neu", "Only neutral news", "nothing that changes the business"];
+  return ["neu", "No business news this week", "nothing found in filings or news"];
+}
+function newsLines(xs, n) {
+  const order = {neg: 0, pos: 1, rev: 2, sec: 3, neu: 4};
+  return xs.slice().sort((a, b) => order[a.l] - order[b.l] || (b.w > a.w ? 1 : -1)).slice(0, n).map(x =>
+    `<div class="nbl"><span class="fl ${x.l}">${NLAB[x.l]}</span>${x.ty ? `<b>${esc(x.ty)}</b>` : ""}${x.y && x.y.length ? ` <small>${esc(x.y.slice(0, 2).join(", "))}</small>` : ""}
+     ${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : `<span>${esc(x.t)}</span>`}
+     ${x.c && (x.l === "pos" || x.l === "neg") ? `<small class="nck">Check: ${esc(x.c)}</small>` : ""}</div>`).join("");
+}
+function newsBoxStock(sym) {
+  if (!NEWSX) return `<div class="nbox neu"><p>Loading fundamental news…</p></div>`;
+  const xs = (NEWSX.items || []).filter(x => (x.y || []).includes(sym));
+  const [k, head, sub] = newsVerdict(xs);
+  return `<div class="nbox ${k}"><div class="sbh"><b>Fundamentals</b> ${esc(head)} <small>· ${esc(sub)}</small></div>
+    ${newsLines(xs, 3)}<div class="sbc"><a class="sbchip" href="fundamentals.html#q=${encodeURIComponent(sym)}">All news for ${esc(sym)} →</a></div></div>`;
+}
+function newsBoxGroup(g, I) {
+  if (!NEWSX) return "";
+  const syms = new Set(I.stocks.filter(r => r[2] === g).map(r => r[0]));
+  const xs = (NEWSX.items || []).filter(x => (x.y || []).some(s => syms.has(s)) && x.l !== "neu");
+  const good = new Set(), bad = new Set();
+  xs.forEach(x => x.y.forEach(s => { if (syms.has(s)) { if (x.l === "pos") good.add(s); if (x.l === "neg") bad.add(s); } }));
+  const k = bad.size > good.size ? "bad" : good.size ? "good" : "neu";
+  return `<div class="nbox ${k}"><div class="sbh"><b>${esc(g)}</b> news this week <small>· ${good.size} stock${good.size === 1 ? "" : "s"} with good news, ${bad.size} with bad news</small></div>
+    ${xs.length ? newsLines(xs, 4) : "<p>No business news this week for stocks in this group.</p>"}</div>`;
+}
 function openSearch() {
-  $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value));
+  $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value)); loadNewsX().then(() => runSearch($("sq").value));
 }
 function closeSearch() { $("sov").hidden = true; }
 // which of today's scans a stock is in (core scans first), shown as a box at the top of the results
@@ -187,12 +228,17 @@ function runSearch(q) {
     const st = I.stocks.filter(r => r[0].toLowerCase().startsWith(q)).concat(I.stocks.filter(r => !r[0].toLowerCase().startsWith(q) && (hit(r[0]) || hit(r[1])))).slice(0, 25);
     if (st.length) {
       const exact = st.find(r => r[0].toLowerCase() === q) || (st.length === 1 || st[0][0].toLowerCase().startsWith(q) ? st[0] : null);
-      if (exact) out.push(scanBox(exact, I));
+      if (exact) out.push(scanBox(exact, I) + newsBoxStock(exact[0]));
       const live = new Set((I.scans || []).filter(x => !x.m).map(x => x.id));
       out.push(`<h4>Stocks</h4>` + st.map(r => { const k = (r[9] || []).filter(id => live.has(id)).length;
         return `<a href="${stockUrl(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[1])} · ${esc(r[2])}</small><span>${r[3] ? "Stage 2 · " : ""}RS ${r[4] ?? "–"}${k ? ` · <i class="inscan">${k} scan${k > 1 ? "s" : ""}</i>` : ""}</span></a>`; }).join(""));
     }
     const grp = [...new Set(I.stocks.map(r => r[2]))].filter(g => hit(g)).slice(0, 6);
+    if (grp.length && !st.length && NEWSX) {               // news for the matching groups: groups that have news first
+      const has = g => (NEWSX.items || []).some(x => x.l !== "neu" && (x.y || []).some(s => (I.stocks.find(r => r[0] === s) || [])[2] === g));
+      const withNews = grp.filter(has);
+      out.push(withNews.length ? withNews.slice(0, 2).map(g => newsBoxGroup(g, I)).join("") : `<div class="nbox neu"><p>No business news this week for stocks in these groups.</p></div>`);
+    }
     if (grp.length) out.push(`<h4>Industries</h4>` + grp.map(g => { const n = I.stocks.filter(r => r[2] === g).length; return `<a href="scans.html#grp=${encodeURIComponent(g)}"><b>${esc(g)}</b><small>all its stocks</small><span>${n} stocks</span></a>`; }).join(""));
     const sc = I.scans.filter(x => hit(x.name) || hit(x.cat));
     if (sc.length) out.push(`<h4>Scans</h4>` + sc.map(x => `<a href="scans.html#${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc(x.cat)}</small><span>${x.n} stocks</span></a>`).join(""));
