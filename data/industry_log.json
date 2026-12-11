@@ -20,7 +20,7 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/abb-india-ltd/abb/500002/",
    "Issuer_Name": "ABB India Limited",
-   "Mktcap": "155908.41"
+   "Mktcap": "155953.97"
   },
   {
    "SCRIP_CD": "500003",
@@ -34,17 +34,17 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/aegis-logistics-ltd/aegislog/500003/",
    "Issuer_Name": "Aegis Logistics Ltd.",
-   "Mktcap": "53246.58"
+   "Mktcap": "53134.50"
   }
  ],
- "bse_matched_codes": 148,
+ "bse_matched_codes": 154,
  "bse_quote_sample": {
-  "SecurityId": "SBINIFTY50",
+  "SecurityId": "INTEGRIS",
   "Grp_Index": "B",
-  "FaceVal": "10.00",
-  "SecurityCode": "590138",
-  "ISIN": "INF200KA1FS1",
-  "Industry": "-",
+  "FaceVal": "1.00",
+  "SecurityCode": "545050",
+  "ISIN": "INE05GT01023",
+  "Industry": "Medical Equipment & Supplies",
   "Group": "B",
   "Index": "",
   "PAIDUP_VALUE": "",
@@ -55,11 +55,11 @@
   "NPM": "-",
   "PB": "-",
   "ROE": "-",
-  "Sector": "",
-  "IndustryNew": "",
-  "IGroup": "",
-  "ISubGroup": "",
-  "IShow": "0",
+  "Sector": "Healthcare",
+  "IndustryNew": "Healthcare",
+  "IGroup": "Healthcare Equipment & Supplies",
+  "ISubGroup": "Medical Equipment & Supplies",
+  "IShow": "1",
   "SetlType": "T+1",
   "COName": "",
   "Contact": "",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 0 stocks from BSE stock pages"
+ "bse": "classified 6 stocks from BSE stock pages"
 }
