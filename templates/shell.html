@@ -635,6 +635,20 @@ tbody tr:hover td{background:rgba(120,120,128,.06)}
 .sb{overflow-x:auto}.sb h3{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
 .sb h3 .rk{width:28px;height:28px;font-size:14px;border-radius:8px}
 table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:none}
+/* fundamentals */
+.fl{display:inline-block;font:700 11.5px var(--sans);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.fl.pos{background:#d9f2e2;color:#0e5a2b}.fl.neg{background:#fddcd8;color:#8a1c12}.fl.sec{background:#dde7fb;color:#1d3f8a}.fl.neu{background:rgba(120,120,128,.14);color:var(--ink2)}.fl.rev{background:#fdedc6;color:#6b4a00}
+.fi{border:1px solid var(--rule);border-left:4px solid var(--rule2);border-radius:14px;background:var(--card);padding:10px 14px;margin:10px 0}
+.fi.pos{border-left-color:#2f9e5b}.fi.neg{border-left-color:#d64535}.fi.sec{border-left-color:#4a72d1}.fi.rev{border-left-color:#d4a21c}
+.fih{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fty{font-size:13.5px}.famt{font:700 12.5px var(--mono);color:var(--ink2);margin:0 4px}
+.fmeta{margin-left:auto;font-size:12.5px;color:var(--mut)}
+.fht{font-size:16px;margin:6px 0 4px;line-height:1.35}.fht a{color:var(--ink);text-decoration:none}.fht a:hover{text-decoration:underline}
+.fsyms{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0}.fsg{display:inline-flex;gap:5px;align-items:center}.fsym{font-weight:700}
+.fmean{margin:4px 0 0;font-size:14px;color:var(--ink2)}.fchk{color:var(--mut)}.fsx{margin:4px 0 0;font-size:13.5px}
+.mut{color:var(--mut)}.sm{font-size:12.5px}.fpt td{vertical-align:top}.fpt td div{margin:2px 0}
+.fck{display:inline-flex;gap:6px;align-items:center;font-size:14px}.fhow ol{padding-left:20px;max-width:85ch}.fhow li{margin:6px 0}
+.fsrc{margin-top:12px}.fsrc summary{cursor:pointer;font-weight:600}
+@media (max-width:640px){.fmeta{margin-left:0;width:100%}.fpt th:nth-child(4),.fpt td:nth-child(4){display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -646,6 +660,7 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
   <a class="sl" href="market.html" data-p="market"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Market &amp; sectors</a>
   <a class="sl" href="scans.html" data-p="scans"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><line x1="16" y1="16" x2="21" y2="21"/><line x1="8" y1="11" x2="14" y2="11"/></svg>Scans</a>
   <a class="sl" href="scans.html#most" data-p="most"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>Most confirmed</a>
+  <a class="sl" href="fundamentals.html" data-p="funda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>Fundamentals &amp; news</a>
   <a class="sl" href="journal.html" data-p="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>Trade journal</a>
   <details class="morel" id="morel"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>More lists</summary>
     <a href="top10.html" data-p="top10">★ Top 10</a><a href="swing.html" data-p="swing">Swing setups</a><a href="patterns.html" data-p="patterns">Patterns</a>

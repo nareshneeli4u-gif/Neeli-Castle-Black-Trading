@@ -159,7 +159,7 @@ async function loadIndex() {
 }
 const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market & sectors", "market.html"], ["Top 10", "top10.html"], ["Swing setups", "swing.html"],
   ["Patterns", "patterns.html"], ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"], ["Cooking", "cooking.html"],
-  ["New IPOs", "ipos.html"], ["Journal", "journal.html"]];
+  ["New IPOs", "ipos.html"], ["Fundamentals & news", "fundamentals.html"], ["Journal", "journal.html"]];
 function openSearch() {
   $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value));
 }

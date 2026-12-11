@@ -1,0 +1,103 @@
+// Fundamentals & news: data/news.json (collected each evening) joined with data/index.json (RS, Stage 2, scans)
+const LAB = {pos: "Positive", neg: "Negative", sec: "Sector news", neu: "Neutral", rev: "Read yourself"};
+const SCOPE = {company: "Company", market: "Market", macro: "RBI · SEBI · Govt", global: "World"};
+let N = null, I = null, byS = {}, scanName = {}, shownN = 60;
+const F = {lab: "all", pick: "strong"};
+
+function techChips(s) {
+  const r = byS[s];
+  if (!r) return "";
+  const sc = (r[9] || []).filter(id => scanName[id]);
+  return `${r[3] ? '<span class="tag k-ready">Stage 2</span>' : ""}${rsb(r[4])}${sc.length ? `<span class="tag" title="${esc(sc.map(id => scanName[id]).join(", "))}">In ${sc.length} scan${sc.length > 1 ? "s" : ""}</span>` : ""}`;
+}
+const symLink = s => `<a class="fsym" href="${stockUrl(s)}">${esc(s)}</a>`;
+const when = w => { const d = new Date(w.replace(" ", "T") + ":00+05:30"); return isNaN(d) ? esc(w) : d.toLocaleString("en-IN", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); };
+const amt = a => a == null ? "" : `<span class="famt">₹${a >= 100 ? Math.round(a).toLocaleString("en-IN") : a.toFixed(1)} Cr</span>`;
+
+function fItem(x, wide) {
+  const secs = (x.sec || []).map(v => `<p class="fsx">${v.up.length ? `<span class="up">Helps: ${esc(v.up.join(", "))}</span>` : ""}${v.up.length && v.down.length ? " · " : ""}${v.down.length ? `<span class="dn">Hurts: ${esc(v.down.join(", "))}</span>` : ""} <span class="mut">(${esc(v.why)})</span></p>`).join("");
+  return `<article class="fi ${x.l}">
+    <div class="fih"><span class="fl ${x.l}">${LAB[x.l]}</span>${x.ty ? `<b class="fty">${esc(x.ty)}</b>` : ""}${amt(x.a)}<span class="fmeta">${esc(x.src)} · ${when(x.w)}</span></div>
+    <h3 class="fht">${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}</h3>
+    ${x.y.length ? `<div class="fsyms">${x.y.map(s => `<span class="fsg">${symLink(s)}${techChips(s)}</span>`).join("")}</div>` : x.co ? `<div class="fsyms mut">${esc(x.co)}</div>` : ""}
+    ${x.m && x.l !== "rev" || x.ty ? `<p class="fmean">${esc(x.m)}${x.c && x.c !== "Nothing to do." ? ` <span class="fchk">Check: ${esc(x.c)}</span>` : ""}</p>` : ""}
+    ${secs}
+  </article>`;
+}
+
+function drawPicks() {
+  const rows = Object.entries(N.tally).filter(([s, t]) => t.pos > 0 && t.neg === 0).map(([s, t]) => {
+    const r = byS[s] || [];
+    const sc = (r[9] || []).filter(id => scanName[id]).length;
+    return {s, t, r, sc, score: sc * 30 + (r[3] ? 25 : 0) + (r[4] || 0) * 0.5 + t.pos * 5};
+  }).filter(p => F.pick === "all" || p.sc > 0 || p.r[3]).sort((a, b) => b.score - a.score).slice(0, 30);
+  $("pickn").textContent = rows.length;
+  $("picks").innerHTML = rows.length ? `<table class="mini fpt"><thead><tr><th>Stock</th><th>Good news this week</th><th>Chart</th><th>Close · 5 days</th></tr></thead><tbody>${rows.map(p => {
+    const news = N.items.filter(x => x.l === "pos" && x.y.includes(p.s)).slice(0, 2);
+    return `<tr><td class="sym">${symLink(p.s)}<div class="mut sm">${esc(p.r[2] || "")}</div></td>
+      <td>${news.map(x => `<div><b class="fty">${esc(x.ty)}</b>${amt(x.a)} ${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}</div>`).join("")}</td>
+      <td>${techChips(p.s) || '<span class="mut">not in our list</span>'}</td>
+      <td>${p.r[5] != null ? n2(p.r[5]) : "–"} <span class="${cls(p.r[7])}">${pct(p.r[7])}</span></td></tr>`;
+  }).join("")}</tbody></table>` : '<p class="empty">No stock has good news and a strong chart today. Try "All with good news".</p>';
+}
+
+function fnWatch() {
+  const wl = (() => { try { return JSON.parse(store("msd-watch") || "[]"); } catch (e) { return []; } })();
+  const xs = N.items.filter(x => x.y.some(s => wl.includes(s))).sort((a, b) => (a.l === "neg" ? 0 : 1) - (b.l === "neg" ? 0 : 1));
+  $("wln").textContent = xs.length;
+  $("wlist").innerHTML = !wl.length ? '<p class="empty">Your watchlist is empty. Tap ☆ Watch on any stock to add it.</p>'
+    : xs.length ? xs.slice(0, 20).map(x => fItem(x)).join("") : '<p class="empty">No news this week on the stocks in your watchlist.</p>';
+}
+
+function feedRows() {
+  const q = $("qf").value.trim().toLowerCase(), sc = $("scopef").value, days = +$("dayf").value, only = $("stockf").checked;
+  const cut = new Date(Date.now() - (days === 1 ? 2 : days) * 864e5);
+  return N.items.filter(x => (F.lab === "all" || x.l === F.lab) && (!sc || x.sc === sc) && (!only || x.y.length)
+    && new Date(x.w.replace(" ", "T") + ":00+05:30") >= cut
+    && (!q || (x.t + " " + x.y.join(" ") + " " + x.co + " " + x.ty).toLowerCase().includes(q)));
+}
+function drawFeed() {
+  const rows = feedRows();
+  $("feedn").textContent = rows.length;
+  $("feed").innerHTML = rows.length ? rows.slice(0, shownN).map(x => fItem(x)).join("") : '<p class="empty">Nothing matches.</p>';
+  $("more").hidden = rows.length <= shownN;
+}
+function drawLabs() {
+  const cnt = {all: N.items.length}; N.items.forEach(x => cnt[x.l] = (cnt[x.l] || 0) + 1);
+  $("labf").innerHTML = [["all", "All"], ...Object.entries(LAB)].map(([k, t]) => `<button class="pill sm fb-${k}" type="button" data-l="${k}" aria-pressed="${F.lab === k}">${t} <small>${cnt[k] || 0}</small></button>`).join("");
+}
+
+function drawSect() {
+  const m = {};
+  N.items.forEach(x => (x.sec || []).forEach(v => {
+    v.up.forEach(s => { (m[s] = m[s] || {up: 0, dn: 0, why: new Set()}).up++; m[s].why.add(v.why); });
+    v.down.forEach(s => { (m[s] = m[s] || {up: 0, dn: 0, why: new Set()}).dn++; m[s].why.add(v.why); });
+  }));
+  const rows = Object.entries(m).sort((a, b) => (b[1].up - b[1].dn) - (a[1].up - a[1].dn));
+  $("sect").innerHTML = rows.length ? `<table class="mini"><thead><tr><th>Sector</th><th>Good news</th><th>Bad news</th><th>Why</th></tr></thead><tbody>${rows.map(([s, v]) =>
+    `<tr><td><b>${esc(s)}</b></td><td class="up">${v.up || ""}</td><td class="dn">${v.dn || ""}</td><td class="mut">${esc([...v.why].join(" · "))}</td></tr>`).join("")}</tbody></table>`
+    : '<p class="empty">No big-picture news this week.</p>';
+}
+
+function drawSrc() {
+  $("srcs").innerHTML = `<p class="fine">Last collected: ${esc(N.fetched || "–")} IST · ${N.routine || 0} routine filings hidden.</p><table class="mini"><tbody>${(N.report || []).map(r =>
+    `<tr><td>${esc(r.src)}</td><td>${r.ok ? `<span class="up">✓ ${r.got} items, ${r.new} new</span>` : `<span class="dn">✗ could not read</span> <span class="mut sm">${esc(r.err || "")}</span>`}</td></tr>`).join("")}</tbody></table>`;
+}
+
+async function fBoot() {
+  try {
+    const [a, b] = await Promise.all([fetch("data/news.json", {cache: "no-cache"}), fetch("data/index.json", {cache: "no-cache"})]);
+    N = await a.json(); I = await b.json();
+  } catch (e) {
+    $("feed").innerHTML = '<p class="empty">News has not been collected yet. It appears after the next evening update.</p>'; return;
+  }
+  (I.stocks || []).forEach(r => byS[r[0]] = r);
+  (I.scans || []).forEach(x => { if (!x.m && x.id !== "most") scanName[x.id] = x.name; });
+  drawLabs(); drawPicks(); fnWatch(); drawFeed(); drawSect(); drawSrc();
+}
+$("labf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.lab = b.dataset.l; shownN = 60; drawLabs(); drawFeed(); });
+$("pickf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.pick = b.dataset.k; $("pickf").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawPicks(); });
+["scopef", "dayf", "stockf"].forEach(id => $(id).addEventListener("change", () => { shownN = 60; drawFeed(); }));
+$("qf").addEventListener("input", () => { shownN = 60; drawFeed(); });
+$("more").addEventListener("click", () => { shownN += 60; drawFeed(); });
+fBoot();

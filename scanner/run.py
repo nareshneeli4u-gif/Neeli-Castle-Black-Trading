@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from . import analyze, fetch, industry, mailer, render
+from . import analyze, fetch, industry, mailer, news, render
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -64,6 +64,21 @@ def main():
             shutil.copy(bp, os.path.join(a.out, "data", "ids.json"))
     except Exception:
         pass
+    try:                                        # Fundamentals tab: today's news and filings, sorted good / bad / neutral
+        names = dict(zip(uni["symbol"], uni["company"])) if len(uni) else {}
+        if a.sample:
+            store = news.sample(names)
+        elif a.offline:
+            store = news.load_store(data_dir)
+        else:
+            store = news.collect(data_dir, os.path.join(ROOT, "config"), names)
+        os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
+        fj = news.build(store)
+        with open(os.path.join(a.out, "data", "news.json"), "w", encoding="utf-8") as f:
+            json.dump(fj, f, ensure_ascii=False, separators=(",", ":"))
+        print(f"[news] {len(fj['items'])} items shown, {fj['routine']} routine filings hidden", flush=True)
+    except Exception as e:                      # news must never stop the website update
+        print("[news] skipped:", type(e).__name__, e, flush=True)
     D["built"] = dt.datetime.now(fetch.IST).strftime("%Y-%m-%dT%H:%M")
     D["built_txt"] = dt.datetime.now(fetch.IST).strftime("%d %b %Y, %I:%M %p")
     render.write_all(D, a.out)

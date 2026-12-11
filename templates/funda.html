@@ -1,0 +1,52 @@
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#fpicks">Good news + strong chart</a><a href="#fwatch">My watchlist news</a><a href="#ffeed">All news</a><a href="#fsect">Sector impact</a><a href="#fhow">How we read news</a><a href="scans.html">Scans →</a></nav>
+
+<section class="sec" id="fpicks" style="--acc:var(--up);--ic:'↑'">
+  <div class="sh"><h2>Good news + strong chart <span class="cnt" id="pickn"></span></h2></div>
+  <p class="desc">Stocks with a real business change this week (an order, new capacity, a demerger, better guidance, promoters buying) and no bad news, ranked by how strong the chart already is. The news says <b>why</b>, the chart says <b>when</b>.</p>
+  <div class="filters" id="pickf">
+    <button class="pill sm" type="button" data-k="strong" aria-pressed="true">Only Stage 2 or in a scan</button>
+    <button class="pill sm" type="button" data-k="all" aria-pressed="false">All with good news</button>
+  </div>
+  <div class="fpk" id="picks"></div>
+</section>
+
+<section class="sec" id="fwatch" style="--acc:var(--y);--ic:'★'">
+  <div class="sh"><h2>News on my watchlist <span class="cnt" id="wln"></span></h2></div>
+  <p class="desc">Anything this week about the stocks in your watchlist, good or bad. Bad news on a stock you hold comes first.</p>
+  <div id="wlist"></div>
+</section>
+
+<section class="sec" id="ffeed" style="--acc:var(--c);--ic:'≡'">
+  <div class="sh"><h2>All news, sorted <span class="cnt" id="feedn"></span></h2></div>
+  <p class="desc">Company filings from BSE plus business news, RBI, SEBI and government releases, collected every evening. Each item is marked <span class="fl pos">Positive</span> <span class="fl neg">Negative</span> <span class="fl sec">Sector news</span> <span class="fl neu">Neutral</span> or <span class="fl rev">Read yourself</span>. Routine filings (trading window, meeting notices, certificates) are hidden.</p>
+  <div class="filters" id="labf"></div>
+  <div class="filters">
+    <select id="scopef" aria-label="Kind of news"><option value="">All kinds</option><option value="company">Company news &amp; filings</option><option value="market">Market news</option><option value="macro">RBI, SEBI &amp; government</option><option value="global">World</option></select>
+    <select id="dayf" aria-label="How far back"><option value="1">Today and yesterday</option><option value="7" selected>Last 7 days</option></select>
+    <label class="fck"><input type="checkbox" id="stockf"> Only news linked to a stock</label>
+    <input type="search" id="qf" placeholder="Search a stock or word…" aria-label="Search the news">
+  </div>
+  <div id="feed"></div>
+  <button class="pill" type="button" id="more" hidden>Show more</button>
+</section>
+
+<section class="sec" id="fsect" style="--acc:var(--l);--ic:'▦'">
+  <div class="sh"><h2>Sector impact this week</h2></div>
+  <p class="desc">Big-picture news (oil, interest rates, the rupee, government schemes, duties) and the sectors it usually helps or hurts. Use it with the Top 7 sectors on the Market page.</p>
+  <div id="sect"></div>
+</section>
+
+<section class="sec" id="fhow" style="--acc:var(--ochre);--ic:'?'">
+  <div class="sh"><h2>How we read news</h2></div>
+  <div class="fhow">
+    <ol>
+      <li><b>Look for a change in the business.</b> A new order, new capacity, a demerger, a change in guidance, a regulator's action. Opinions and price-target chatter are ignored.</li>
+      <li><b>Size it against the company.</b> A ₹500 Cr order is huge for a ₹2,000 Cr company and nothing for a ₹2 lakh Cr one. Where the headline gives an amount, we show it so you can compare it with yearly sales.</li>
+      <li><b>Ask what was already known.</b> Was it in the guidance? Did the stock already run up before the news? If yes, much of it may be in the price.</li>
+      <li><b>Read past the headline.</b> Profit jumps from one-off gains, "adjusted" margins and orders spread over many years look better than they are. Each item tells you what to check.</li>
+      <li><b>Let the chart decide when.</b> Good news on a stock in Stage 2 with high RS is the best combination. Good news on a falling stock often needs time.</li>
+    </ol>
+    <p class="fine">Labels come from simple word rules, so they can be wrong: always open the source before acting. For study only, not buy or sell advice.</p>
+  </div>
+  <details class="fsrc"><summary>Where the news comes from (last run)</summary><div id="srcs"></div></details>
+</section>
