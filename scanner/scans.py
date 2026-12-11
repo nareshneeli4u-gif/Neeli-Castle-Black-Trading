@@ -42,6 +42,10 @@ def _dow(hs, ls, cl, k=3, look=120):
     h1, h2, l1, l2 = hs[sh[-2]], hs[sh[-1]], ls[sl[-2]], ls[sl[-1]]
     if cl[-1] < l2:
         return "broken", f"Closed below the last swing low ₹{l2:,.2f}: structure broken"
+    if cl[-1] > h2 and h2 >= h1 * 0.98:
+        # price has closed above the last swing high: a new higher high, the uptrend has resumed
+        # (a dip inside a base can make a lower low; the breakout repairs the structure)
+        return "up", "New higher high: uptrend resumed"
     if l2 < l1:
         return "broken", "Lower low: structure broken"
     if h2 > h1:
