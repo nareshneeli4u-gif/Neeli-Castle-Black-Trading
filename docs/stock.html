@@ -645,6 +645,7 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
   <a class="sl" href="index.html" data-p="aplus"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 3 14.8 9 21 9.6 16.3 13.8 17.7 20 12 16.8 6.3 20 7.7 13.8 3 9.6 9.2 9"/></svg>Today's A+</a>
   <a class="sl" href="market.html" data-p="market"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Market &amp; sectors</a>
   <a class="sl" href="scans.html" data-p="scans"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><line x1="16" y1="16" x2="21" y2="21"/><line x1="8" y1="11" x2="14" y2="11"/></svg>Scans</a>
+  <a class="sl" href="scans.html#most" data-p="most"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>Most confirmed</a>
   <a class="sl" href="journal.html" data-p="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>Trade journal</a>
   <details class="morel" id="morel"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>More lists</summary>
     <a href="top10.html" data-p="top10">★ Top 10</a><a href="swing.html" data-p="swing">Swing setups</a><a href="patterns.html" data-p="patterns">Patterns</a>
@@ -746,7 +747,7 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"built_txt":"11 Dec 2026, 12:28 AM","note":"","top_secs":["Textiles","Healthcare","Realty","Automobile and Auto Components","Consumer Services","Services","Information Technology"],"asof":"2026-12-10","n":1155,"read":"mixed","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof_txt":"10 Dec 2026","built":"2026-12-11T00:28","counts":{"stage2":218,"leaders":197},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"swing_counts":{"ready":43,"pullback":7,"breakout":3},"mode":"half"}</script>
+<script id="data" type="application/json">{"asof_txt":"10 Dec 2026","counts":{"stage2":218,"leaders":197},"note":"","n":1155,"read":"mixed","top_secs":["Textiles","Healthcare","Realty","Automobile and Auto Components","Consumer Services","Services","Information Technology"],"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"built":"2026-12-11T08:38","built_txt":"11 Dec 2026, 08:38 AM","swing_counts":{"ready":43,"pullback":7,"breakout":3},"asof":"2026-12-10","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"mode":"half"}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -768,10 +769,11 @@ $("pills").innerHTML = `<span class="spill">${(D.n || 0).toLocaleString("en-IN")
   (D.counts ? `<span class="spill w">${D.counts.stage2} in Stage 2</span>` : "");
 const page = document.documentElement.dataset.page;
 const markNav = () => {
-  document.querySelectorAll("[data-p]").forEach(a => { if (a.dataset.p === page) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const cur = page === "scans" && location.hash.startsWith("#most") ? "most" : page;
+  document.querySelectorAll("[data-p]").forEach(a => { if (a.dataset.p === cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (document.querySelector("#morel [aria-current=page]")) $("morel").open = true;
 };
-markNav();
+markNav(); window.addEventListener("hashchange", markNav);
 
 // theme
 const root = document.documentElement, tb = $("theme");
@@ -1133,7 +1135,7 @@ let PROF = null, BARS = null, SCNAMES = {}, sym = "", tf = "d6";
 const QN2 = {leading: "Leading", improving: "Improving", weakening: "Weakening", lagging: "Lagging"};
 const CHK = {stage2: "Stage 2 uptrend", rs: "RS 80 or more", focus: "In a hot industry or theme", ext: "Not extended (≤10% over 21 EMA)",
   high: "Within 15% of 52-week high", tight: "Tight last 10 days (≤12%)", sellers: "No heavy selling", chase: "Not a chase",
-  liq: "Liquid (₹10 Cr+/day)", smooth: "Smooth trend"};
+  liq: "Liquid (₹10 Cr+/day)", smooth: "Smooth trend", dow: "Higher highs & higher lows (Dow)"};
 
 async function loadAll() {
   const get = async u => { const r = await fetch(u, {cache: "no-cache"}); if (!r.ok) throw new Error(u); return r.json(); };
