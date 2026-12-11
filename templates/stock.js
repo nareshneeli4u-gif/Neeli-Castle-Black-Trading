@@ -57,7 +57,7 @@ function sizeFor(pl) {
   const r = D.mode === "cash" ? 0 : D.mode === "half" ? Math.min(ACC.risk, 0.5) : ACC.risk, rr = r || 0.5, per = pl.entry - pl.stop;
   if (!(per > 0)) return null;
   let q = Math.floor(ACC.cap * rr / 100 / per), note = "";
-  if (q * pl.entry > ACC.cap * 0.4) { q = Math.floor(ACC.cap * 0.4 / pl.entry); note = "capped at 40% of capital"; }
+  if (q * pl.entry > ACC.cap * MAXPOS) { q = Math.floor(ACC.cap * MAXPOS / pl.entry); note = "capped at 25% of capital"; }
   const pos = q * pl.entry / ACC.cap * 100;
   if (pos < 10) note = "under 10% of capital: stop too wide for your rules";
   return {q, pos, risk: q * per, rr, watch: !r, note};

@@ -23,7 +23,7 @@ function sizeOf(a) {
   if (!(per > 0)) return null;
   const rr = r || 0.5;                      // in cash mode show what it would be at 0.5%
   let q = Math.floor(cap * rr / 100 / per), note = "";
-  if (q * a.entry > cap * 0.4) { q = Math.floor(cap * 0.4 / a.entry); note = "capped at 40% of capital"; }
+  if (q * a.entry > cap * MAXPOS) { q = Math.floor(cap * MAXPOS / a.entry); note = "capped at 25% of capital"; }
   const pos = q * a.entry / cap * 100;
   if (pos < 10) note = `At ${rr}% risk this is under 10% of capital. Skip it, or use 1% risk if the market allows`;
   return {q, pos, rupees: q * per, note, watch: !r};

@@ -49,7 +49,7 @@ function qtyFor(p) {
   if (!p || !(p.entry > p.stop)) return null;
   const per = p.entry - p.stop;
   let q = Math.floor(ACC.cap * ACC.risk / 100 / per);
-  q = Math.min(q, Math.floor(ACC.cap / p.entry));
+  q = Math.min(q, Math.floor(ACC.cap * 0.25 / p.entry));   // rule 2: at most 25% of capital in one stock
   return q > 0 ? q : 0;
 }
 
@@ -394,6 +394,14 @@ async function drawWatch() {
     : '<p class="empty">Your watchlist is empty. Add a stock above.</p>';
   $("wl").onclick = e => { const x = e.target.closest("[data-wx]"); if (x) toggleWL(x.dataset.wx); if (e.target.id === "wcopy") copyText(WL.map(s => "NSE:" + s).join(","), "Watchlist copied"); };
 }
+const MAXPOS = 0.25;      // largest position, as a share of capital (rule 2)
+// money at risk in open journal trades (a stop at or above the buy price counts as zero)
+function openRisk() {
+  let J = []; try { J = JSON.parse(store("msd-journal") || "[]"); } catch (e) {}
+  const O = J.filter(t => t.exit == null || t.exit === "");
+  const rk = O.reduce((a, t) => a + Math.max(0, (+t.entry - +t.stop) * +t.qty || 0), 0);
+  return {n: O.length, rk, pct: ACC.cap > 0 ? rk / ACC.cap * 100 : 0};
+}
 function drawSize() {
   const B = $("tbody");
   B.innerHTML = `<div class="tf">
@@ -402,7 +410,7 @@ function drawSize() {
     <label>Buy price (₹)<input id="pe" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 412.5"></label>
     <label>Stop loss (₹)<input id="ps" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 389"></label></div>
     <div class="tout" id="pout"></div>
-    <p class="fine">Your rules: risk 0.5–1% of capital on a trade, and keep each position between 10% and 40% of capital. Capital and risk are saved on this device and used for the quantities across the site.</p>`;
+    <p class="fine">Your rules: risk 0.5–1% of capital on a trade, keep each position between 10% and 25% of capital, and never more than 5% at risk across all open trades. Capital and risk are saved on this device and used for the quantities across the site.</p>`;
   $("pr").value = [0.5, 0.75, 1].includes(+ACC.risk) ? String(+ACC.risk) : "1";
   const calc = () => {
     const cap = +$("pc").value || 0, r = +$("pr").value, e = +$("pe").value, st = +$("ps").value;
@@ -411,7 +419,7 @@ function drawSize() {
     if (st >= e) { $("pout").innerHTML = '<p class="warn" style="grid-column:1/-1">The stop must be below the buy price.</p>'; return; }
     const per = e - st, sp = per / e * 100;
     let q = Math.floor(cap * r / 100 / per), note = "";
-    if (q * e > cap * 0.4) { q = Math.floor(cap * 0.4 / e); note = "Capped at 40% of capital (your largest position)."; }
+    if (q * e > cap * MAXPOS) { q = Math.floor(cap * MAXPOS / e); note = "Capped at 25% of capital (your largest position)."; }
     const pos = q * e / cap * 100;
     if (pos < 10) note = `Only ${pos.toFixed(0)}% of capital: the stop (${sp.toFixed(1)}%) is too wide for your 10% minimum. Skip it or find a tighter stop.`;
     if (sp < 1.5) note = "A stop under 1.5% is likely to be hit by normal noise.";
@@ -420,6 +428,8 @@ function drawSize() {
       <div><span>Money at risk</span><b>${inr(q * per)}</b><span>${(q * per / cap * 100).toFixed(2)}% of capital</span></div>
       <div><span>Stop distance</span><b>${sp.toFixed(1)}%</b><span>₹${n2(per)} a share</span></div>
       <div><span>Targets 2R · 3R</span><b style="font-size:16px">₹${n2(e + 2 * per)}</b><span>₹${n2(e + 3 * per)}</span></div>
+      ${(() => { const o = openRisk(), after = o.pct + q * per / cap * 100;
+        return `<p class="${after > 5.05 ? "warn" : "fine"}" style="grid-column:1/-1;margin:0">Open trades in your journal already risk <b>${o.pct.toFixed(2)}%</b> (${o.n} trade${o.n === 1 ? "" : "s"}). With this one: <b>${after.toFixed(2)}%</b> of capital${after > 5.05 ? " — over your 5% total limit. Wait until a trade closes or its stop reaches the buy price." : " — within your 5% limit ✓"}</p>`; })()}
       ${note ? `<p class="warn" style="grid-column:1/-1;margin:0">${esc(note)}</p>` : ""}`;
   };
   B.querySelectorAll("input,select").forEach(x => x.addEventListener("input", calc)); calc();

@@ -27,11 +27,12 @@ try {
 } catch (e) {}
 function riskLine() {
   const e = +F.entry.value, s = +F.stop.value, q = +F.qty.value;
-  if (!(e > s && s > 0 && q > 0)) { $("riskline").textContent = `Your rules: risk 0.5–1% of ₹${Math.round(ACC.cap).toLocaleString("en-IN")} per trade, position 10–40% of capital.`; return; }
+  if (!(e > s && s > 0 && q > 0)) { $("riskline").textContent = `Your rules: risk 0.5–1% of ₹${Math.round(ACC.cap).toLocaleString("en-IN")} per trade, position 10–25% of capital, total open risk under 5%.`; return; }
   const rk = (e - s) * q, rp = rk / ACC.cap * 100, pp = e * q / ACC.cap * 100;
   const bad = [];
   if (rp > 1.05) bad.push(`risk ${rp.toFixed(2)}% is over your 1% limit`);
-  if (pp > 40.5) bad.push(`position ${pp.toFixed(0)}% is over 40%`);
+  if (pp > 25.5) bad.push(`position ${pp.toFixed(0)}% is over 25%`);
+  const o = openRisk(); if (o.pct + rp > 5.05) bad.push(`open trades would risk ${(o.pct + rp).toFixed(1)}% in total, over your 5% limit`);
   if (pp < 9.5) bad.push(`position ${pp.toFixed(0)}% is under 10%`);
   $("riskline").innerHTML = `Money at risk <b>${inr(rk)}</b> (${rp.toFixed(2)}% of capital) · position <b>${inr(e * q)}</b> (${pp.toFixed(0)}% of capital)` +
     (bad.length ? ` · <span class="warn">⚠ ${esc(bad.join("; "))}</span>` : ` · <span class="ok">within your rules ✓</span>`);

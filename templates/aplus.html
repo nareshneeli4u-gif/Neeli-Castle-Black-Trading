@@ -50,12 +50,22 @@
 
 <section class="sec" id="rules" style="--acc:var(--b);--ic:'§'">
   <div class="sh"><h2>My rules</h2></div>
+  <p class="desc">Before you buy</p>
   <ol class="lessons">
     <li><b>Risk only 0.5–1% of total capital on a trade</b>, so a string of losses can't knock you out of the game. 1% in a strong market, 0.5% in a mixed one, nothing in a weak one.</li>
-    <li><b>Position size between 10% and 40% of capital.</b> If the stop is so wide that the size falls under 10%, skip the trade. Never put more than 40% in one stock.</li>
-    <li><b>Trade only A+ setups:</b> the stocks on this page with no reason against them.</li>
-    <li><b>Journal every trade and review the losses at the weekend.</b> <a href="journal.html">Open the journal →</a></li>
+    <li><b>Position size between 10% and 25% of capital.</b> If the stop is so wide that the size falls under 10%, skip the trade. Go up to 40% only in a strong market, and only after your journal shows 50+ trades with good results.</li>
+    <li><b>Trade only A+ setups:</b> the stocks on this page with no reason against them. Skip it if the Fundamentals box shows bad news, and don't buy 2–3 days before its quarterly results (the price can jump past your stop overnight).</li>
     <li><b>Market first, then sector, then the leading stock in that sector.</b> Don't predict. Look for reasons <i>not</i> to take the trade before you look for reasons to take it.</li>
+    <li><b>Total risk limit: never more than 5% of capital at risk across all open trades.</b> A trade whose stop is at or above your buy price counts as zero. The position size tool checks this from your journal.</li>
+  </ol>
+  <p class="desc">After you buy</p>
+  <ol class="lessons" start="6">
+    <li><b>The stop loss only moves up, never down.</b> If the stock opens below your stop, sell at the open. Don't wait and hope.</li>
+    <li><b>At +2R (profit = twice your risk), sell about a third and move the stop to your buy price.</b> From there the trade can't become a loss. Ride the rest and exit when it closes below the 21 EMA.</li>
+    <li><b>Time stop:</b> if the stock does nothing for 7–10 days, exit and use the money elsewhere.</li>
+    <li><b>Never average down.</b> Add only to a winner, and only after the first part is safe at breakeven.</li>
+    <li><b>Losing-streak brake:</b> after 3 losses in a row, or if capital falls 8% from its high, risk only 0.5% until you get two wins. If it falls 15%, stop trading and review the journal.</li>
+    <li><b>Journal every trade and review the losses at the weekend.</b> After 30–50 trades, check where your profits and losses really came from and adjust these numbers. <a href="journal.html">Open the journal →</a></li>
   </ol>
   <div class="acct" style="margin-top:16px">
     <label>My total capital (₹)<input id="cap" type="number" min="10000" step="10000" inputmode="numeric"></label>
