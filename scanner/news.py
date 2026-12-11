@@ -46,7 +46,6 @@ DEFAULT_SOURCES = [
     ("Business Standard companies", "rss", "https://www.business-standard.com/rss/companies-101.rss", "company"),
     ("Livemint markets", "rss", "https://www.livemint.com/rss/markets", "market"),
     ("Livemint companies", "rss", "https://www.livemint.com/rss/companies", "company"),
-    ("Financial Express market", "rss", "https://www.financialexpress.com/market/feed/", "market"),
     ("Hindu BusinessLine markets", "rss", "https://www.thehindubusinessline.com/markets/feeder/default.rss", "market"),
     ("NDTV Profit", "rss", "https://feeds.feedburner.com/ndtvprofit-latest", "market"),
     # regulators and government
@@ -170,7 +169,9 @@ projects systems solutions technologies technology tech services products engine
 housing home homes life health care hospitals media entertainment hotels resorts gas oil paper sugar tea coffee
 digital network networks software data cables wires plastics polymers glass gold jewellers fashion retail trade
 international holdings investments ventures agro organics labs laboratories bharat hindustan supreme standard
-premier royal star sun prime modern future smart green rural city urban south north east west central""".split())
+premier royal star sun prime modern future smart green rural city urban south north east west central
+solar wind zinc copper aluminium coal railway railways defence ports airports roads water textile auto
+motor sugar diamond silver crystal ocean river valley hill mountain sky""".split())
 
 
 def build_matcher(names):
@@ -187,6 +188,10 @@ def build_matcher(names):
         if not words:
             continue
         keys = set()
+        if len(words) == 1:                              # 'Coal India', 'Solar Industries': keep the full short name
+            raw = re.sub(r"[^a-z0-9 ]", " ", re.sub(r"\b(limited|ltd)\b\.?", " ", (nm or "").lower())).split()
+            if len(raw) >= 2:
+                keys.add(" ".join(raw[:2]))
         if len(words) >= 2:
             keys.add(" ".join(words[:2]))
             if len(words) >= 3:
@@ -205,7 +210,7 @@ def build_matcher(names):
 
     def match(text):
         out = []
-        t = " ".join(_norm(text))
+        t = " ".join(_norm(text)) + " | " + " ".join(re.sub(r"[^a-z0-9 ]", " ", (text or "").lower()).split())
         if pat:
             for m in pat.finditer(t):
                 s = exact[m.group(1)]
@@ -282,6 +287,15 @@ RULES = [
      r"\b(net profit|profit|pat|revenue|ebitda|earnings|margin)\b.{0,40}\b(falls?|fell|drops?|dropped|declines?|declined|slumps?|plunges?|tanks?|misses?|halves|down \d)\b|\b(net loss|posts? loss|swings? to loss|widens? loss)\b"),
     ("Guidance cut", -1, "Management expects less than before.", "Old vs new guidance and the reason.",
      r"\b(cuts?|lowers?|lowered|trims?|slashes?|reduces?|revises? down(ward)?)\b.{0,30}\b(guidance|outlook|forecast)\b|guidance (cut|lowered)"),
+    ("Big investment plan", 1, "Company plans a large investment to grow the business.",
+     "Investment size vs market cap and yearly sales; how it is funded; when it starts earning.",
+     r"\b(to invest|will invest|plans? to invest|investment of|invests?)\b.{0,40}(crore|cr\b|bn|billion)|\b(expansion|new plant|new facility)\b.{0,40}(crore|cr\b)"),
+    ("Broker view", 0, "A broker's buy/sell call: an opinion, not a change in the business.",
+     "What fact is the call based on? Check it yourself.",
+     r"\b(broker'?s call|target price|price target|brokerages?|initiates? coverage|maintains? (buy|sell|hold)|(buy|sell|accumulate|reduce),? (says|recommends)|stocks? to (buy|watch)|top picks?)\b"),
+    ("Price move only", 0, "News about the share price moving, not about the business.",
+     "Nothing new about the business. Use the chart.",
+     r"\b(52[- ]week (high|low)|hits? (upper|lower) circuit|shares? (jump|surge|rally|fall|slump|tank|gain|rise|decline|plunge)s?|stocks? (to watch|in focus|in news)|top (gainers|losers)|nifty|sensex|market (wrap|close|today)|closing bell|opening bell|stock market today)\b"),
     # --- routine filings: neutral, shown only if asked
     ("Routine filing", 0, "A routine exchange filing with no business change.", "Nothing to do.",
      r"\b(trading window|closure of trading window|newspaper (publication|advertisement)|loss of share certificate|duplicate share|intimation of (board )?meeting|board meeting intimation|investor (meet|conference)|analyst(s|/institutional investor)? meet|AGM|annual general meeting|postal ballot|record date|certificate under regulation|compliance certificate|regulation 74|reg\.? 74|change in (registered )?address|book closure|e-voting|scrutinizer)\b"),
@@ -419,16 +433,16 @@ def collect(data_dir, cfg_dir, names, log=print):
                     continue
                 text = it["t"] + ". " + it.get("s", "")
                 typ, d, meaning, check = classify(text + (" " + it.get("sub", "") if it.get("sub") else ""))
-                syms = []
+                syms, bse = [], False
                 if it.get("code") and codes.get(it["code"]):
-                    syms = [codes[it["code"]]]
+                    syms, bse = [codes[it["code"]]], True
                 if not syms:
                     syms = match(it.get("co", "") + " " + it["t"]) or match(text)
                 w = it.get("w") or datetime.now(IST)
                 items[k] = {"t": it["t"][:300], "s": it.get("s", "")[:300], "u": it.get("u", ""), "src": name, "scope": scope,
                             "w": w.strftime("%Y-%m-%d %H:%M"), "type": typ, "d": d, "mean": meaning, "check": check,
                             "syms": syms, "amt": amount_cr(text), "sec": sector_view(text), "co": it.get("co", ""),
-                            "cat": (it.get("cat") or "") + (" / " + it["sub"] if it.get("sub") else "")}
+                            "bse": bse, "cat": (it.get("cat") or "") + (" / " + it["sub"] if it.get("sub") else "")}
                 new += 1
             report.append({"src": name, "ok": True, "got": len(got), "new": new, "sec": round(time.time() - t0, 1)})
             log(f"[news] {name}: {len(got)} items, {new} new")
@@ -436,6 +450,12 @@ def collect(data_dir, cfg_dir, names, log=print):
             report.append({"src": name, "ok": False, "err": f"{type(ex).__name__}: {str(ex)[:120]}"})
             log(f"[news] {name}: failed ({type(ex).__name__}: {str(ex)[:120]})")
         time.sleep(0.3)
+    for v in items.values():                           # re-read old items with today's rules
+        text = v["t"] + ". " + v.get("s", "")
+        typ, d, meaning, check = classify(text)
+        v.update({"type": typ, "d": d, "mean": meaning, "check": check, "sec": sector_view(text)})
+        if not v.get("bse"):
+            v["syms"] = match(v.get("co", "") + " " + v["t"]) or match(text)
     cut = (datetime.now(IST) - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
     store["items"] = {k: v for k, v in items.items() if v["w"][:10] >= cut}
     store["report"] = report
@@ -459,6 +479,8 @@ def build(store, days=7, cap=1500):
         if v.get("type") is None and not v.get("syms") and v.get("scope") == "company":
             continue                                    # unreadable filing of an unknown company: noise
         lab = "pos" if v.get("d") == 1 else "neg" if v.get("d") == -1 else "neu" if v.get("d") == 0 else "rev"
+        if v.get("type") is None and not v.get("syms") and not v.get("sec"):
+            lab = "neu"                                  # general news that names no listed company
         if lab == "neu" and v.get("sec"):
             ups = any(x["up"] for x in v["sec"]); downs = any(x["down"] for x in v["sec"])
             lab = "neu"
