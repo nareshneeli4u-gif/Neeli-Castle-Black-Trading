@@ -227,6 +227,9 @@ def build_matcher(names):
 # ------------------------------------------------------------------ rules
 # (type, direction, plain meaning, what to check next, pattern)  direction: +1 positive, -1 negative, 0 neutral, None review
 RULES = [
+    ("IPO news", 0, "News about a new share sale (IPO). Not about an already-listed stock's business.",
+     "If a listed parent owns the IPO company, check how much value it adds to the parent.",
+     r"\b(IPO|initial public offering|price band|anchor investors?|grey market premium|GMP|listing day|subscribed \d)\b"),
     ("Beyond guidance", 1, "Something big that management's own forecast did not include: the forecast can be beaten.",
      "How big vs the guided revenue; when it will be booked.",
      r"\b(not (included|part of|factored) in (the |its )?(guidance|outlook)|over and above (the |its )?(guidance|order book)|upside to (the |its )?guidance|beyond (the |its )?guidance)\b"),
@@ -269,7 +272,7 @@ RULES = [
      r"\b(downgrades?|downgraded|cut to (sell|reduce|hold)|rating downgrade|outlook (revised|cut) to negative)\b"),
     ("Auditor / key person exit", -1, "Auditor, CFO or CEO resigned: possible governance issue.",
      "Reason given in the letter; any reservations by the auditor.",
-     r"\b(auditor|statutory auditor|CFO|chief financial officer|CEO|managing director|independent director|company secretary)\b.{0,30}\b(resigns?|resigned|quits?|steps? down|resignation)\b"),
+     r"\b(auditor|statutory auditor|CFO|chief financial officer|CEO|managing director|independent director|company secretary|director|KMP|key managerial|senior management|senior managerial)\b.{0,40}\b(resigns?|resigned|quits?|steps? down|resignation|cessation)\b|\b(resignation|cessation)\b.{0,15}\bof\b.{0,30}\b(auditor|director|KMP|key managerial|CFO|CEO|senior managerial|senior management)\b"),
     ("Promoter selling / pledge", -1, "Promoters selling or pledging shares.",
      "Stake sold %, reason, pledge share of holding.",
      r"\bpromoters?( group| entity)?\b.{0,20}\b(sells?|sold|offloads?|trims?|cuts?|divests?|dilutes?)\b.{0,25}\b(stake|shares|holding)\b|offer for sale|\bOFS\b|pledge (created|creation|invoked|invocation)|creates? pledge\b"),
@@ -292,13 +295,13 @@ RULES = [
      r"\b(to invest|will invest|plans? to invest|investment of|invests?)\b.{0,40}(crore|cr\b|bn|billion)|\b(expansion|new plant|new facility)\b.{0,40}(crore|cr\b)"),
     ("Broker view", 0, "A broker's buy/sell call: an opinion, not a change in the business.",
      "What fact is the call based on? Check it yourself.",
-     r"\b(broker'?s call|target price|price target|brokerages?|initiates? coverage|maintains? (buy|sell|hold)|(buy|sell|accumulate|reduce),? (says|recommends)|stocks? to (buy|watch)|top picks?)\b"),
+     r"\b(broker.?s call|target price|price target|brokerages?|initiates? coverage|maintains? (buy|sell|hold)|(buy|sell|accumulate|reduce),? (says|recommends)|stocks? to (buy|watch)|top picks?)\b"),
     ("Price move only", 0, "News about the share price moving, not about the business.",
      "Nothing new about the business. Use the chart.",
      r"\b(52[- ]week (high|low)|hits? (upper|lower) circuit|shares? (jump|surge|rally|fall|slump|tank|gain|rise|decline|plunge)s?|stocks? (to watch|in focus|in news)|top (gainers|losers)|nifty|sensex|market (wrap|close|today)|closing bell|opening bell|stock market today)\b"),
     # --- routine filings: neutral, shown only if asked
     ("Routine filing", 0, "A routine exchange filing with no business change.", "Nothing to do.",
-     r"\b(trading window|closure of trading window|newspaper (publication|advertisement)|loss of share certificate|duplicate share|intimation of (board )?meeting|board meeting intimation|investor (meet|conference)|analyst(s|/institutional investor)? meet|AGM|annual general meeting|postal ballot|record date|certificate under regulation|compliance certificate|regulation 74|reg\.? 74|change in (registered )?address|book closure|e-voting|scrutinizer)\b"),
+     r"\b(trading window|closure of trading window|newspaper (publication|advertisement)|loss of share certificate|duplicate share|intimation of (board )?meeting|board meeting intimation|investor (meet|conference)|analyst(s|/institutional investor)? meet|AGM|annual general meeting|postal ballot|record date|certificate under regulation|compliance certificate|regulation 74|reg\.? 74|change in (registered )?address|book closure|e-voting|scrutini[sz]er|security cover|ESOP|ESOS|employee stock|allotment of (equity )?shares (under|pursuant)|investor presentation|earnings call|con(ference)?[- ]call|transcript|audio recording|general updates?|press release|copy of newspaper|disclosure under regulation 31|credit rating)\b"),
 ]
 RULES_C = [(a, b, c, d, re.compile(p, re.I)) for a, b, c, d, p in RULES]
 
