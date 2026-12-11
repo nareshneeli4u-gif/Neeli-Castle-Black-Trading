@@ -8,9 +8,9 @@ const sw = D.swing_counts || {};
 $("kpis").innerHTML = `
   <div class="kpi"><b>${D.today.p50 ?? "–"}%</b><span>stocks above their 50-day average</span></div>
   <div class="kpi"><b>${D.counts.stage2}</b><span>stocks in Stage 2 (rising)</span></div>
-  <div class="kpi"><b>★ ${D.ntop}</b><span>best breakout setups, hand-picked by the checklist</span><br><a href="top10.html">Open →</a></div>
-  <div class="kpi"><b>${D.nswing}</b><span>swing setups for next session</span><br><a href="swing.html">Open →</a></div>
-  <div class="kpi"><b>${D.ncook}</b><span>early setups cooking</span><br><a href="cooking.html">Open →</a></div>
+  <div class="kpi"><b>★ ${D.ntop}</b><span>best breakout setups, hand-picked by the checklist</span><br><a href="scans.html#most">Open →</a></div>
+  <div class="kpi"><b>${D.nswing}</b><span>swing setups for next session</span><br><a href="scans.html">Open →</a></div>
+  <div class="kpi"><b>${D.ncook}</b><span>early setups cooking</span><br><a href="scans.html#cook_coc">Open →</a></div>
   <div class="kpi"><b>${D.nipo}</b><span>recent IPOs, ${D.nipo_setups} in a setup</span><br><a href="ipos.html">Open →</a></div>`;
 
 $("verdict").innerHTML = verdictHTML(D.verdict);
@@ -42,7 +42,7 @@ drawHist(126);
 const mv = (rank, was) => was == null ? '<span class="mv new">New</span>' : was === rank ? "" : was > rank ? `<span class="mv up">▲${was - rank}</span>` : `<span class="mv dn">▼${rank - was}</span>`;
 $("secs").innerHTML = (D.lead || []).map(s => `<li>
   <span class="rk">${s.rank}</span>
-  <div><div class="sn"><a class="secl" href="swing.html" data-sector="${esc(s.name)}" title="See setups in this sector">${esc(s.name)}</a> ${mv(s.rank, s.was)}</div>
+  <div><div class="sn"><a class="secl" href="scans.html#sec=${encodeURIComponent(s.name)}" title="See setups in this sector">${esc(s.name)}</a> ${mv(s.rank, s.was)}</div>
     <div class="sm"><span><b>${s.st2}%</b> in Stage 2</span><span><b>${s.nh}%</b> near 52W high</span><span>1D <b class="${cls(s.r1)}">${pct(s.r1)}</b></span><span>1W <b class="${cls(s.r5)}">${pct(s.r5)}</b></span><span>1M <b class="${cls(s.r21)}">${pct(s.r21)}</b></span><span>3M <b class="${cls(s.r63)}">${pct(s.r63)}</b></span><span><b>${s.setups}</b> swing setup${s.setups === 1 ? "" : "s"}</span><span>${s.n} stocks</span></div>
     <div class="ss">${s.stocks.map(t => `<a href="${tvUrl(t.sym)}" target="_blank" rel="noopener">${esc(t.sym)} ${rsb(t.rs)}</a>`).join("")}</div></div>
   <div class="ts"><span class="bar"><i style="width:${s.score}%"></i></span><b>${s.score}</b></div></li>`).join("");
@@ -58,7 +58,7 @@ $("hl").innerHTML = `<div class="hlr hlh"><span></span><span style="text-align:r
 
 const pc = k => ({k, r: 1, f: r => pct(r[k]), cl: r => cls(r[k])});
 table($("sectab"), [
-  {k: "rank", t: "#", f: r => r.rank}, {k: "name", t: "Sector", f: r => `<a class="secl" href="swing.html" data-sector="${esc(r.name)}"><b>${esc(r.name)}</b></a>${mv(r.rank, r.was)}`},
+  {k: "rank", t: "#", f: r => r.rank}, {k: "name", t: "Sector", f: r => `<a class="secl" href="scans.html#sec=${encodeURIComponent(r.name)}"><b>${esc(r.name)}</b></a>${mv(r.rank, r.was)}`},
   {k: "score", t: "Score", f: r => `<span class="mb"><i style="width:${r.score}%"></i></span><b>${r.score}</b>`},
   {k: "st2", t: "Stage 2", r: 1, f: r => r.st2 + "%"}, {k: "nh", t: "Near high", r: 1, f: r => r.nh + "%"}, {k: "rs", t: "Avg RS", r: 1, f: r => r.rs},
   Object.assign(pc("r1"), {t: "1D"}), Object.assign(pc("r5"), {t: "1W"}), Object.assign(pc("r21"), {t: "1M"}), Object.assign(pc("r63"), {t: "3M"}), {k: "n", t: "Stocks", r: 1}

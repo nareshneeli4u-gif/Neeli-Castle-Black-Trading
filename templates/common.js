@@ -157,8 +157,8 @@ async function loadIndex() {
   try { const r = await fetch("data/index.json", {cache: "no-cache"}); SIDX = await r.json(); } catch (e) { SIDX = {stocks: [], scans: []}; }
   return SIDX;
 }
-const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market & sectors", "market.html"], ["Top 10", "top10.html"], ["Swing setups", "swing.html"],
-  ["Patterns", "patterns.html"], ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"], ["Cooking", "cooking.html"],
+const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
+  ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"],
   ["New IPOs", "ipos.html"], ["Fundamentals & news", "fundamentals.html"], ["Journal", "journal.html"]];
 // fundamental news for the search box (data/news.json, loaded on first search)
 let NEWSX = null;
@@ -375,6 +375,16 @@ function openTool(k) {
 }
 function closeTool() { $("tpanel").hidden = true; }
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => openTool(b.dataset.tool)));
+// "Size this trade" buttons: open the size tool here, filled with that stock's buy price and stop
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href="#size"]'); if (!a) return;
+  e.preventDefault();
+  setTimeout(() => {
+    openTool("size");
+    try { const z = JSON.parse(sessionStorage.getItem("msd-size") || "null"); sessionStorage.removeItem("msd-size");
+      if (z && $("pe")) { $("pe").value = z.entry; $("ps").value = z.stop; $("pe").dispatchEvent(new Event("input")); } } catch (x) {}
+  }, 0);
+});
 $("tclose").addEventListener("click", closeTool);
 $("tpanel").addEventListener("click", e => { if (e.target === $("tpanel")) closeTool(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeTool(); closeMenu(); } });

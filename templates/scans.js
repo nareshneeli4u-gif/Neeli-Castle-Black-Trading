@@ -53,6 +53,7 @@ function miniChart(sym, n) {
   return true;
 }
 function rowsOf(id) {
+  if (id.startsWith("sec=")) return {name: decodeURIComponent(id.slice(4)), desc: "Stocks in this sector that are in at least one of today's scans (Stage 2 stocks if none), strongest first.", rows: [], sec: decodeURIComponent(id.slice(4))};
   if (id.startsWith("grp=")) return {name: decodeURIComponent(id.slice(4)), desc: "All liquid stocks in this industry group, strongest first.", rows: [], grp: decodeURIComponent(id.slice(4))};
   return SC.find(s => s.id === id);
 }
@@ -102,7 +103,8 @@ let drawList = function () {
     return `<a class="rrow" href="${stockUrl(r.s)}"><b>${esc(r.s)}</b><span class="fine" style="margin:0">${esc(x[6] || "")}</span>${ring(r.q)}<div class="cks">${chips((r.ck || []).filter(c => c[2] !== 1))}</div></a>`; }).join("");
 };
 async function route() {
-  const raw = decodeURIComponent(location.hash.slice(1)), [id, st] = raw.startsWith("grp=") ? [raw, null] : raw.split("/");
+  const raw = decodeURIComponent(location.hash.slice(1)), [id, st] = raw.startsWith("grp=") || raw.startsWith("sec=") ? [raw, null] : raw.split("/");
+  if (id === "guide") { cur = null; $("list").hidden = true; $("hub").hidden = false; drawHub(); setTimeout(() => $("guide").scrollIntoView(), 50); return; }
   if (!id) { cur = null; $("list").hidden = true; $("hub").hidden = false; drawHub(); return; }
   cur = rowsOf(id); stage = st || null;
   if (cur && cur.grp) {
@@ -110,6 +112,17 @@ async function route() {
     const S_ = I.stocks.filter(r => r[2] === cur.grp).sort((a, b) => (b[4] ?? -1) - (a[4] ?? -1));
     S_.forEach(r => { if (!MINI[r[0]]) MINI[r[0]] = [r[1], r[5], r[6], r[4], null, r[8], r[2], r[3]]; });
     cur.rows = S_.map(r => ({s: r[0], note: "", tags: r[3] ? ["Stage 2"] : []}));
+  }
+  if (cur && cur.sec) {
+    const I = await loadIndex();
+    let P = {}; try { P = await (await fetch("data/stocks.json", {cache: "no-cache"})).json(); } catch (e) {}
+    const live = new Set((I.scans || []).filter(x => !x.m && x.id !== "most").map(x => x.id));
+    const inSec = I.stocks.filter(r => P[r[0]] && P[r[0]].sector === cur.sec);
+    let S_ = inSec.filter(r => (r[9] || []).some(id => live.has(id)));
+    if (!S_.length) S_ = inSec.filter(r => r[3]);
+    S_.sort((a, b) => (b[4] ?? -1) - (a[4] ?? -1));
+    S_.forEach(r => { if (!MINI[r[0]]) MINI[r[0]] = [r[1], r[5], r[6], r[4], null, r[8], r[2], r[3]]; });
+    cur.rows = S_.map(r => { const k = (r[9] || []).filter(id => live.has(id)).length; return {s: r[0], note: k ? `In ${k} of today's scans` : "", tags: r[3] ? ["Stage 2"] : []}; });
   }
   if (!cur) { location.hash = ""; return; }
   $("hub").hidden = true; $("list").hidden = false; drawList(); window.scrollTo(0, 0);

@@ -4,7 +4,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(os.path.dirname(HERE), "templates")
-PAGES = {"index.html": "aplus", "scans.html": "scans", "stock.html": "stock", "market.html": "market", "journal.html": "journal", "top10.html": "top10", "patterns.html": "patterns", "positional.html": "positional", "invest.html": "invest", "swing.html": "swing", "cooking.html": "cooking", "ipos.html": "ipos", "fundamentals.html": "funda"}
+PAGES = {"index.html": "aplus", "scans.html": "scans", "stock.html": "stock", "market.html": "market", "journal.html": "journal", "positional.html": "positional", "invest.html": "invest", "ipos.html": "ipos", "fundamentals.html": "funda"}
 
 
 def _data_for(page, D):
@@ -102,8 +102,21 @@ def _clean(x):
     return x
 
 
+# old pages now covered by the Scans page: a tiny page that sends old links/bookmarks to the right place
+REDIRECTS = {"top10.html": "scans.html#most", "swing.html": "scans.html", "cooking.html": "scans.html#cook_coc",
+             "patterns.html": "scans.html#guide", "backtest.html": "index.html"}
+
+
+def write_redirects(out):
+    for old, new in REDIRECTS.items():
+        with open(os.path.join(out, old), "w", encoding="utf-8") as f:
+            f.write(f'<!DOCTYPE html><meta charset="utf-8"><title>Moved</title><meta http-equiv="refresh" content="0; url={new}">'
+                    f'<link rel="canonical" href="{new}"><p>This page has moved: <a href="{new}">open it here</a>.</p>')
+
+
 def write_all(D, out):
     os.makedirs(out, exist_ok=True)
+    write_redirects(out)
     write_data(D, out)
     shell = open(os.path.join(TPL, "shell.html"), encoding="utf-8").read()
     common_js = open(os.path.join(TPL, "common.js"), encoding="utf-8").read()

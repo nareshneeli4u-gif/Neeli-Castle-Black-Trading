@@ -32,7 +32,7 @@ function card(d, i) {
       <div><dt>Last 3 weeks range</dt><dd>${d.rng3}%</dd></div><div><dt>Week's volume vs avg</dt><dd>${d.vnow}×</dd></div><div><dt>Trend straightness</dt><dd>${d.r2}</dd></div>
       <div><dt>10-week MA</dt><dd>${n2(d.ma10)}</dd></div><div><dt>30-week MA</dt><dd>${n2(d.ma30)}</dd></div><div><dt>Sector</dt><dd style="font-size:13px">${esc(d.sector)}</dd></div>
     </dl>
-    <div class="acts" style="margin:0"><a class="pill sm" href="${tvUrl(d.sym)}" target="_blank" rel="noopener">Open chart</a><a class="pill sm" href="swing.html#size" data-size="${i}">Size this trade</a></div>
+    <div class="acts" style="margin:0"><a class="pill sm" href="${tvUrl(d.sym)}" target="_blank" rel="noopener">Open chart</a><a class="pill sm" href="#size" data-size="${i}">Size this trade</a></div>
   </article>`;
 }
 let shown = [];
