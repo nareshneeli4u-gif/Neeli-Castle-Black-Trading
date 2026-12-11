@@ -61,7 +61,7 @@ IPO_TAG = {"ipo_break": "New listing high", "ipo_base": "Tight near listing high
 CAP_CORE, CAP_MORE, KEEP_FAIL = 10, 10, 25
 STUDY_ONLY = {"aplus", "top10", "patti3"}
 # looser limits where the setup itself is a big candle or a weekly/monthly chart; IPOs have too little history for RS and trend
-LIMITS = {"multiyear": {"ext": 10, "risk": 10}, "darvas_bo": {"ext": 10}, "fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
+LIMITS = {"dow_trend": {"ext": 8}, "multiyear": {"ext": 10, "risk": 10}, "darvas_bo": {"ext": 10}, "fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
           "weekly": {"risk": 12, "ext": 12}, "monthly": {"risk": 15, "ext": 15}, "twt": {"risk": 10},
           "ipo": {"young": True, "ext": 12}, "core_ipo": {"young": True, "ext": 12}}            # curated already / kept raw to compare with Screeningmantis
 CORE = [  # id, name, icon, one line, source scans, stage rule
@@ -229,6 +229,9 @@ def _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy, dow_map=Non
         sc = dict(sc, core=False, merged=sc["id"] in merged)
         if sc["id"] in STUDY_ONLY:
             sc["found"] = sc["passed"] = len(sc["rows"])
+        elif sc.get("stages"):
+            good, sc["rest"], sc["found"], sc["passed"] = gate(sc["rows"], 99, sid=sc["id"])
+            sc["rows"] = [r for g in sc["stages"] for r in [x for x in good if x.get("st") == g["k"]][:CAP_MORE]]
         else:
             sc["rows"], sc["rest"], sc["found"], sc["passed"] = gate(sc["rows"], CAP_MORE, sid=sc["id"])
         out.append(sc)
@@ -1087,6 +1090,53 @@ def build(x):
             [z[1] for z in myb])
     except Exception as e:
         print("[multiyear] skipped:", type(e).__name__, e, flush=True)
+
+    # ---------------------------------------------------------------- Dow trend list (higher highs & higher lows)
+    try:
+        dw_rows = []
+        for s_ in syms:
+            r = M.loc[s_]
+            if r["turn"] < 5 or not r["stage2"]:
+                continue
+            hs, ls, cl = h[s_].values[-120:], l[s_].values[-120:], c[s_].values[-120:]
+            m = len(hs)
+            k = 3
+            sh = [i for i in range(k, m - k) if not np.isnan(hs[i]) and hs[i] == np.nanmax(hs[i - k:i + k + 1])]
+            sl = [i for i in range(k, m - k) if not np.isnan(ls[i]) and ls[i] == np.nanmin(ls[i - k:i + k + 1])]
+            if len(sh) < 3 or len(sl) < 3:
+                continue
+            h1, h2, h3 = hs[sh[-3]], hs[sh[-2]], hs[sh[-1]]
+            l1, l2, l3 = ls[sl[-3]], ls[sl[-2]], ls[sl[-1]]
+            if not (h3 > h2 and l3 > l2):                 # the latest swing pair must be higher
+                continue
+            steps = int(h2 > h1) + int(l2 > l1) + 2        # how many of the last 4 swings stepped up
+            stage = None
+            if cl[-1] > h3 and cl[-2] <= h3 and cl[-1] > cl[-2]:
+                stage, txt = "hh", f"Closed above the last swing high ₹{h3:,.2f} today: a new higher high"
+                stop = l3
+            elif sl[-1] > sh[-1] and 0 <= (cl[-1] / l3 - 1) * 100 <= 4 and cl[-1] > cl[-2]:
+                stage, txt = "hl", f"Pulled back to a higher low (₹{l3:,.2f} > ₹{l2:,.2f}) and turned up today"
+                stop = l3
+            if not stage:
+                continue
+            score = steps / 4 * 30 + (r["rs"] or 0) / 100 * 40 + max(0, 15 + r["from_high"]) + (15 if stage == "hl" else 10)
+            plan = {"entry": tick(hs[-1] * 1.002), "stop": tick(stop * 0.99)}
+            if plan["entry"] <= plan["stop"]:
+                continue
+            plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+            rr = row(s_, txt + f"; {steps} of the last 4 swings stepped up", ["Dow uptrend"], plan)
+            rr["st"] = stage
+            dw_rows.append((score, rr))
+        dw_rows.sort(key=lambda z: -z[0])
+        add("dow_trend", "Dow trend: higher highs & higher lows", "Setups & patterns", "⟋",
+            "Stage 2 stocks whose last swing high AND last swing low are both higher than the ones before (Dow theory uptrend). Two entries: "
+            "a fresh close above the last swing high (new higher high), or a pullback that held a higher low and turned up today (lowest risk). "
+            "Stop just under the last swing low. Best 10 in each after the checks.", [z[1] for z in dw_rows])
+        by_dw = next(sc_ for sc_ in scans if sc_["id"] == "dow_trend")
+        by_dw["stages"] = [{"k": "hh", "name": "New higher high", "desc": "Closed above the last swing high today."},
+                           {"k": "hl", "name": "Higher low bounce", "desc": "Pulled back, held above the previous low, turned up today: the lowest-risk entry."}]
+    except Exception as e:
+        print("[dow_trend] skipped:", type(e).__name__, e, flush=True)
 
     # Dow structure for every stock (used by the quality check and the stock page)
     dow_map = {}
