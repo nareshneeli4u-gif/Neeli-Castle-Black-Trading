@@ -61,7 +61,7 @@ IPO_TAG = {"ipo_break": "New listing high", "ipo_base": "Tight near listing high
 CAP_CORE, CAP_MORE, KEEP_FAIL = 10, 10, 25
 STUDY_ONLY = {"aplus", "top10", "patti3"}
 # looser limits where the setup itself is a big candle or a weekly/monthly chart; IPOs have too little history for RS and trend
-LIMITS = {"dow_trend": {"ext": 8}, "multiyear": {"ext": 10, "risk": 10}, "darvas_bo": {"ext": 10}, "fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
+LIMITS = {"htf": {"risk": 12, "ext": 15}, "dbl": {"risk": 10, "ext": 10, "reversal": True}, "dow_trend": {"ext": 8}, "multiyear": {"ext": 10, "risk": 10}, "darvas_bo": {"ext": 10}, "fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
           "weekly": {"risk": 12, "ext": 12}, "monthly": {"risk": 15, "ext": 15}, "twt": {"risk": 10},
           "ipo": {"young": True, "ext": 12}, "core_ipo": {"young": True, "ext": 12}}            # curated already / kept raw to compare with Screeningmantis
 CORE = [  # id, name, icon, one line, source scans, stage rule
@@ -121,11 +121,12 @@ def _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy, dow_map=Non
         heavy = int(dn_heavy.get(s, 0))
         fh = float(r["from_high"]) if pd.notna(r["from_high"]) else -99
         young = bool(lim.get("young"))
+        rev = bool(lim.get("reversal"))
         if young and pd.isna(r["e50"]):
             trend = close >= float(c[s].dropna().iloc[:5].mean())          # above where it listed
         C = [
-            ("trend", "Stage 2" if r["stage2"] else "Uptrend" if trend else "No uptrend", trend, not young),
-            ("rs", f"RS {int(rs)}", rs >= 70, not young),
+            ("trend", "Stage 2" if r["stage2"] else "Uptrend" if trend else "No uptrend", trend, not young and not rev),
+            ("rs", f"RS {int(rs)}" + (" (hot group: 65+ ok)" if hot and 65 <= rs < 70 and not rev else ""), rs >= (50 if rev else 65 if hot else 70), not young),
             ("group", (f"Group #{grank}/{n_ind}" if grank else "Group") + (" ★" if hot else ""),
              hot or grank is None or grank <= n_ind * 0.6, not young),
             ("risk", f"Stop {risk:.1f}%", risk <= lim.get("risk", 8.0), True),
@@ -230,7 +231,10 @@ def _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy, dow_map=Non
         if sc["id"] in STUDY_ONLY:
             sc["found"] = sc["passed"] = len(sc["rows"])
         elif sc.get("stages"):
-            good, sc["rest"], sc["found"], sc["passed"] = gate(sc["rows"], 99, sid=sc["id"])
+            keep_raw = [r_ for r_ in sc["rows"] if str(r_.get("st", "")).startswith("dt_")]     # caution lists: not buys, no buy checks
+            buyable = [r_ for r_ in sc["rows"] if not str(r_.get("st", "")).startswith("dt_")]
+            good, sc["rest"], sc["found"], sc["passed"] = gate(buyable, 99, sid=sc["id"])
+            good = good + keep_raw
             sc["rows"] = [r for g in sc["stages"] for r in [x for x in good if x.get("st") == g["k"]][:CAP_MORE]]
         else:
             sc["rows"], sc["rest"], sc["found"], sc["passed"] = gate(sc["rows"], CAP_MORE, sid=sc["id"])
@@ -1138,6 +1142,148 @@ def build(x):
     except Exception as e:
         print("[dow_trend] skipped:", type(e).__name__, e, flush=True)
 
+    # ---------------------------------------------------------------- double bottom (W) and double top (M)
+    try:
+        v50x = v.rolling(50, min_periods=20).mean().shift(1)
+        e200x = c.ewm(span=200, adjust=False, min_periods=150).mean()
+        db, dt = [], []
+        K = 3
+        for s_ in syms:
+            r = M.loc[s_]
+            if r["turn"] < 5:
+                continue
+            hs, ls, cl, vs = h[s_].values[-130:], l[s_].values[-130:], c[s_].values[-130:], v[s_].values[-130:]
+            m = len(cl)
+            if m < 60 or np.isnan(cl[-1]) or np.isnan(cl[-2]):
+                continue
+            sl = [i for i in range(K, m - K) if not np.isnan(ls[i]) and ls[i] == np.nanmin(ls[i - K:i + K + 1])]
+            sh = [i for i in range(K, m - K) if not np.isnan(hs[i]) and hs[i] == np.nanmax(hs[i - K:i + K + 1])]
+            va = v50x[s_].iloc[-1]
+            vm = vs[-1] / va if pd.notna(va) and va > 0 else np.nan
+            e200v = e200x[s_].iloc[-1]
+            # ---- double bottom: the two most recent swing lows
+            if len(sl) >= 2:
+                a, b = sl[-2], sl[-1]
+                L1, L2 = ls[a], ls[b]
+                if 10 <= b - a <= 80 and -2.5 <= (L2 / L1 - 1) * 100 <= 3 and b <= m - 3:
+                    N = np.nanmax(hs[a:b + 1])                       # neckline = the peak between the two lows
+                    pre = np.nanmax(hs[max(0, a - 60):a]) if a > 5 else np.nan
+                    rise = (N / L1 - 1) * 100
+                    fall = (pre / L1 - 1) * 100 if pd.notna(pre) else 0
+                    held = np.nanmin(ls[b:]) >= min(L1, L2) * 0.995 # never broke the lows after the second bottom
+                    va1 = np.nanmean(vs[max(0, a - 2):a + 3]); va2 = np.nanmean(vs[max(0, b - 2):b + 3])
+                    dry = va2 < va1
+                    if 8 <= rise <= 35 and fall >= 10 and held and (pd.isna(e200v) or cl[-1] > e200v * 0.97):
+                        st = None
+                        if cl[-1] > N and cl[-2] <= N and cl[-1] > cl[-2] and (cl[-1] / N - 1) * 100 <= 5 and vm >= 1.5:
+                            st, txt = "db_go", f"Closed above the neckline ₹{N:,.2f} on {vm:.1f}× volume"
+                        elif cl[-1] <= N and 0 <= (N / cl[-1] - 1) * 100 <= 5 and cl[-1] > L2 * 1.03:
+                            st, txt = "db_ready", f"{(N / cl[-1] - 1) * 100:.1f}% under the neckline ₹{N:,.2f}"
+                        if st:
+                            score = (r["rs"] or 0) / 100 * 30 + (15 if dry else 0) + max(0, 3 - abs(L2 / L1 - 1) * 100) / 3 * 15 + \
+                                (20 if st == "db_go" else 10) + (10 if L2 < L1 else 0) + min(b - a, 50) / 50 * 10
+                            plan = {"entry": tick((hs[-1] if st == "db_go" else N) * 1.002), "stop": tick(max(L2 * 0.985, (N if st == "db_go" else L2) * (0.94 if st == "db_go" else 0.985)))}
+                            if plan["entry"] > plan["stop"]:
+                                plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+                                rr = row(s_, f"Double bottom: lows ₹{L1:,.2f} and ₹{L2:,.2f} ({b - a} sessions apart{', second low on lighter volume' if dry else ''}"
+                                             f"{', small shakeout below the first' if L2 < L1 else ''}), after a {fall:.0f}% fall; {txt}", ["Double bottom"], plan)
+                                rr["st"] = st
+                                db.append((score, rr))
+            # ---- double top: the two most recent swing highs (a warning for holders)
+            if len(sh) >= 2:
+                a, b = sh[-2], sh[-1]
+                H1, H2 = hs[a], hs[b]
+                if 10 <= b - a <= 80 and abs(H2 / H1 - 1) * 100 <= 3 and b <= m - 3:
+                    T = np.nanmin(ls[a:b + 1])                       # neckline = the trough between the two tops
+                    dip = (H1 / T - 1) * 100
+                    pre = np.nanmin(ls[max(0, a - 60):a]) if a > 5 else np.nan
+                    run = (H1 / pre - 1) * 100 if pd.notna(pre) else 0
+                    capped = np.nanmax(hs[b:]) <= max(H1, H2) * 1.005
+                    if 6 <= dip <= 30 and run >= 15 and capped:
+                        st = None
+                        if cl[-1] < T and cl[-2] >= T and vm >= 1.2:
+                            st, txt = "dt_break", f"Closed below the neckline ₹{T:,.2f} on {vm:.1f}× volume"
+                        elif cl[-1] >= T and (cl[-1] / T - 1) * 100 <= 4 and cl[-1] < H2 * 0.95:
+                            st, txt = "dt_warn", f"Falling back from the second top; only {(cl[-1] / T - 1) * 100:.1f}% above the neckline ₹{T:,.2f}"
+                        if st:
+                            rr = row(s_, f"Double top: highs ₹{H1:,.2f} and ₹{H2:,.2f} ({b - a} sessions apart) after a {run:.0f}% run; {txt}. "
+                                         f"If you hold it: tighten the stop; don't buy it.", ["Double top", "Caution"])
+                            rr["st"] = st
+                            dt.append(((r["rs"] or 0) + (50 if st == "dt_break" else 0), rr))
+        db.sort(key=lambda z: -z[0]); dt.sort(key=lambda z: -z[0])
+        add("dbl", "Double bottom & double top", "Setups & patterns", "W",
+            "Double bottom (W): two lows within ~3% of each other 10-80 sessions apart after a 10%+ fall, never broken since; buy near or above the "
+            "neckline (the peak between them), best with the second low on lighter volume. Double top (M): two highs within 3% after a 15%+ run; "
+            "a warning list for stocks you hold. Bottoms pass the usual risk checks; tops are shown as caution, not buys.",
+            [z[1] for z in db] + [z[1] for z in dt[:20]])
+        next(x_ for x_ in scans if x_["id"] == "dbl")["stages"] = [
+            {"k": "db_ready", "name": "Double bottom: near neckline", "desc": "Within 5% under the neckline: set a buy-stop just above it."},
+            {"k": "db_go", "name": "Double bottom: breakout", "desc": "Closed above the neckline today on 1.5×+ volume."},
+            {"k": "dt_warn", "name": "Double top: warning", "desc": "Falling back from a second top toward the neckline: tighten stops, don't buy."},
+            {"k": "dt_break", "name": "Double top: breakdown", "desc": "Closed below the neckline: the top is confirmed. Exit or avoid."}]
+    except Exception as e:
+        print("[dbl] skipped:", type(e).__name__, e, flush=True)
+
+    # ---------------------------------------------------------------- high tight flag (rare, powerful)
+    # A pole of +80% or more in 8-40 sessions, then a short, shallow flag (3-25 sessions, no deeper than 25%)
+    # on drying volume, sitting near the top of the pole.
+    try:
+        htf = []
+        for s_ in syms:
+            r = M.loc[s_]
+            if r["turn"] < 5:
+                continue
+            hs, ls, cl, vs = h[s_].values[-90:], l[s_].values[-90:], c[s_].values[-90:], v[s_].values[-90:]
+            m = len(cl)
+            if m < 50 or np.isnan(cl[-1]) or np.isnan(cl[-2]):
+                continue
+            best = None
+            for fl in range(3, 26):                                  # flag length in sessions (before today)
+                pk = m - 2 - fl                                       # the pole top: highest high just before the flag
+                if pk < 10:
+                    break
+                top = np.nanmax(hs[pk - 2:pk + 1])
+                if np.nanmax(hs[pk + 1:m - 1]) > top:                # flag must stay under the pole top
+                    continue
+                lo = np.nanmin(ls[max(0, pk - 40):pk - 7])            # pole start: lowest low 8-40 sessions before the top
+                pole = (top / lo - 1) * 100
+                depth = (top / np.nanmin(ls[pk + 1:m]) - 1) * 100
+                if pole >= 80 and depth <= 25:
+                    vpole = np.nanmean(vs[pk - 8:pk + 1]); vflag = np.nanmean(vs[pk + 1:m - 1])
+                    best = (fl, top, pole, depth, vflag / vpole if vpole else 1.0)
+                    break
+            if not best:
+                continue
+            fl, top, pole, depth, vr = best
+            if vr > 0.8:                                              # flag must be quieter than the pole
+                continue
+            va = np.nanmean(vs[-51:-1])
+            vm = vs[-1] / va if va else np.nan
+            if cl[-1] > top and cl[-2] <= top and vm >= 1.5 and (cl[-1] / top - 1) * 100 <= 6:
+                st, txt = "go", f"Broke out of the flag above ₹{top:,.2f} today on {vm:.1f}× volume"
+            elif cl[-1] <= top and (top / cl[-1] - 1) * 100 <= 10:
+                st, txt = "flag", f"{(top / cl[-1] - 1) * 100:.1f}% under the flag top ₹{top:,.2f}"
+            else:
+                continue
+            score = min(pole, 200) / 200 * 30 + (25 - depth) / 25 * 25 + (0.8 - vr) / 0.8 * 15 + (r["rs"] or 0) / 100 * 20 + (10 if st == "go" else 0)
+            stop = np.nanmin(ls[-(fl + 1):]) * 0.99 if st == "flag" else max(np.nanmin(ls[-3:]), top * 0.93) * 0.99
+            plan = {"entry": tick((hs[-1] if st == "go" else top) * 1.002), "stop": tick(stop)}
+            if plan["entry"] <= plan["stop"]:
+                continue
+            plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+            rr = row(s_, f"Pole +{pole:.0f}%, then a {fl}-session flag only {depth:.0f}% deep on {vr:.1f}× the pole's volume; {txt}", ["High tight flag"], plan)
+            rr["st"] = st
+            htf.append((score, rr))
+        htf.sort(key=lambda z: -z[0])
+        add("htf", "High tight flag", "Setups & patterns", "⚑",
+            "Rare and powerful: the stock ran +80% or more in 8-40 sessions (the pole), then rested 3-25 sessions in a flag no deeper than 25%, "
+            "on volume well below the pole's. Buy as it clears the flag top on volume. Best 10 in each stage after the checks.", [z[1] for z in htf])
+        next(x_ for x_ in scans if x_["id"] == "htf")["stages"] = [
+            {"k": "flag", "name": "In the flag", "desc": "Within 10% under the flag top: on the watchlist."},
+            {"k": "go", "name": "Flag breakout", "desc": "Closed above the flag top today on 1.5×+ volume."}]
+    except Exception as e:
+        print("[htf] skipped:", type(e).__name__, e, flush=True)
+
     # Dow structure for every stock (used by the quality check and the stock page)
     dow_map = {}
     for s_ in syms:
@@ -1158,7 +1304,8 @@ def build(x):
     by_id = {sc["id"]: sc for sc in scans}
     cnt = []
     for s_, ids in member.items():
-        use = [i for i in ids if i in by_id and not by_id[i].get("merged") and i not in NOT_SETUP]
+        use = [i for i in ids if i in by_id and not by_id[i].get("merged") and i not in NOT_SETUP
+               and not str(next((r for r in by_id[i]["rows"] if r["s"] == s_), {}).get("st", "")).startswith("dt_")]   # a double top is a warning, not a setup
         if len(use) < 3:
             continue
         rows_ = [next(r for r in by_id[i]["rows"] if r["s"] == s_) for i in use]
