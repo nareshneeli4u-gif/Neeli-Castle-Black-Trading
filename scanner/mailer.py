@@ -91,7 +91,7 @@ def build(D, url=""):
                 + f"<p style='margin:14px 0 4px;font-weight:700'>Early, cooking (best {len(pe_)})</p>" + (table(phead, "".join(prow(x) for x in pe_)) if pe_ else "<p>None today.</p>"))
 
     # positional (weekly) and investment (monthly)
-    PTN = {"wbreak": "Weekly breakout", "wtight": "Tight weekly base", "w3t": "3 weeks tight", "w10": "Pullback to 10-week line"}
+    PTN = {"wbreak": "Weekly breakout", "wtight": "Tight weekly base", "w3t": "3 weeks tight", "w10": "Pullback to 10-week line", "wib": "Weekly inside bar"}
     ITN = {"mbreak": "Multi-year breakout", "mbase": "Long base near the high", "mcomp": "Steady compounder", "m10": "Resting on 10-month line"}
     pos = D.get("positional", [])[:15]
     pos_html = table(f"<th style='{th}'>Stock</th><th style='{th}'>Weekly setup</th><th style='{thr}'>Buy above</th><th style='{thr}'>Stop</th><th style='{thr}'>Risk</th><th style='{thr}'>RS</th>",

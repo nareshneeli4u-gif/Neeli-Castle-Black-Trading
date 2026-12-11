@@ -2,6 +2,7 @@ const PT = {
   wbreak: ["Weekly breakout", "The week closed above its 26-week high on strong weekly volume. Buy above this week's high; stop under the last 3 weeks' low or the 10-week line."],
   wtight: ["Tight weekly base", "Within 8% of the 26-week high, the last 3 weeks in a narrow range on quieter volume: a weekly coil before a possible breakout."],
   w3t: ["3 weeks tight", "Three weekly closes within 1.5% of each other near the high. Big holders are not selling. Buy above the tight area's high."],
+  wib: ["Weekly inside bar", "The whole week stayed inside the previous week's high and low: a pause on the weekly chart, which matters more than a daily one. Buy above the inside week's high; stop under its low. Strongest when it forms near the high after a big up week."],
   w10: ["Pullback to 10-week line", "A strong stock (up 25%+ in 6 months) came back to its rising 10-week line and held it. A classic add or entry point in a weekly uptrend."],
 };
 const LS = D.positional || [];

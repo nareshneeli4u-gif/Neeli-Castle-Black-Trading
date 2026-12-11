@@ -101,15 +101,26 @@ def analyze_long(P, syms, M, names, top_secs):
                 tags.append("w3t"); notes.append("3 weeks tight: the last three weekly closes within 1.5% of each other near the high")
             if "wbreak" not in tags and l_[-1] <= m10 * 1.02 and m10 * 0.995 <= cl <= m10 * 1.05 and c_[-1] / c_[-27] - 1 >= 0.25:
                 tags.append("w10"); notes.append(f"Pulled back to the rising 10-week line (₹{m10:,.2f}) and held it")
+            # weekly inside bar (DarvaX idea: a higher time frame coil). Uses finished weeks only:
+            # if this week is not over yet, the inside week is last week and this week must still be inside the mother week.
+            k = -1 if done >= 5 else -2
+            ib = None
+            if not np.isnan(h_[k - 1]) and h_[k] <= h_[k - 1] and l_[k] >= l_[k - 1] and cl >= hi52[s].iloc[-1] * 0.85:
+                if k == -1 or (h_[-1] <= h_[k - 1] and l_[-1] >= l_[k - 1]):
+                    ib = (h_[k], l_[k], h_[k - 1], l_[k - 1])
+                    tags.append("wib"); notes.append(f"Weekly inside bar: the week stayed inside the previous week's range (₹{l_[k - 1]:,.2f}–₹{h_[k - 1]:,.2f}). Trigger above ₹{h_[k]:,.2f}")
             if not tags:
                 continue
             entry = (h_[-1] if "wbreak" in tags or "w10" in tags else max(piv, h_[-1])) * 1.002
-            stop = min(np.nanmin(l_[-3:]), m10) * 0.985
+            if tags == ["wib"]:
+                entry = ib[0] * 1.002                  # buy above the inside week's high
+            stop_ib = ib[1] * 0.985 if tags == ["wib"] else None
+            stop = stop_ib or min(np.nanmin(l_[-3:]), m10) * 0.985     # inside bar alone: stop under the inside week's low
             if stop >= entry:
                 stop = np.nanmin(l_[-3:]) * 0.985
             risk = (entry - stop) / entry * 100
             score = (rs / 99 * 30 + (12 if sector[s] in top_secs else 0) + max(0, min(18, (15 - rng3) / 12 * 18))
-                     + max(0, min(15, (20 - max(below, 0)) / 20 * 15)) + r2 * 15 + (10 if "wbreak" in tags else 5 if "wtight" in tags or "w3t" in tags else 0))
+                     + max(0, min(15, (20 - max(below, 0)) / 20 * 15)) + r2 * 15 + (10 if "wbreak" in tags else 5 if "wtight" in tags or "w3t" in tags or "wib" in tags else 0))
             rows.append({"sym": s, "name": names.get(s, ""), "sector": sector[s], "top": sector[s] in top_secs, "rs": int(rs),
                          "close": r1(cl, 2), "tags": tags, "notes": notes, "score": int(round(min(100, score))),
                          "w26": r1((cl / c_[-27] - 1) * 100), "w52hi": r1((cl / hi52[s].iloc[-1] - 1) * 100), "below": r1(below),
