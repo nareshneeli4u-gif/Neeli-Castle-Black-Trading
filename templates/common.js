@@ -444,3 +444,79 @@ function drawSize() {
   };
   B.querySelectorAll("input,select").forEach(x => x.addEventListener("input", calc)); calc();
 }
+
+// ================= rotating trading quotes (a new one every 90 seconds) =================
+const QUOTES = [
+  ["The stock market is a device for transferring money from the impatient to the patient.", "Warren Buffett"],
+  ["Rule No. 1: Never lose money. Rule No. 2: Never forget rule No. 1.", "Warren Buffett"],
+  ["Be fearful when others are greedy, and greedy when others are fearful.", "Warren Buffett"],
+  ["Risk comes from not knowing what you're doing.", "Warren Buffett"],
+  ["Price is what you pay. Value is what you get.", "Warren Buffett"],
+  ["Never invest in a business you cannot understand.", "Warren Buffett"],
+  ["The four most dangerous words in investing are: 'This time it's different.'", "Sir John Templeton"],
+  ["Bull markets are born on pessimism, grow on skepticism, mature on optimism and die on euphoria.", "Sir John Templeton"],
+  ["The investor's chief problem, and even his worst enemy, is likely to be himself.", "Benjamin Graham"],
+  ["In the short run, the market is a voting machine, but in the long run it is a weighing machine.", "Benjamin Graham"],
+  ["The market can stay irrational longer than you can stay solvent.", "Attributed to John Maynard Keynes"],
+  ["It never was my thinking that made the big money for me. It always was my sitting.", "Jesse Livermore"],
+  ["The market is never wrong; opinions often are.", "Jesse Livermore"],
+  ["The desire for constant action irrespective of underlying conditions is responsible for many losses in Wall Street.", "Jesse Livermore"],
+  ["There is nothing new in Wall Street. Whatever happens in the stock market today has happened before and will happen again.", "Jesse Livermore"],
+  ["Losers average losers.", "Paul Tudor Jones"],
+  ["Don't focus on making money; focus on protecting what you have.", "Paul Tudor Jones"],
+  ["The elements of good trading are: cutting losses, cutting losses, and cutting losses.", "Ed Seykota"],
+  ["Win or lose, everybody gets what they want out of the market.", "Ed Seykota"],
+  ["Know what you own, and know why you own it.", "Peter Lynch"],
+  ["Far more money has been lost by investors preparing for corrections than has been lost in the corrections themselves.", "Peter Lynch"],
+  ["Letting losses run is the most serious mistake made by most investors.", "William O'Neil"],
+  ["What seems too high and risky to the majority generally goes higher, and what seems low and cheap generally goes lower.", "William O'Neil"],
+  ["It's not whether you're right or wrong, but how much you make when you're right and how much you lose when you're wrong.", "George Soros"],
+  ["The key to trading success is emotional discipline. If intelligence were the key, a lot more people would be making money trading.", "Victor Sperandeo"],
+  ["The goal of a successful trader is to make the best trades. Money is secondary.", "Alexander Elder"],
+  ["Do more of what works and less of what doesn't.", "Steve Clark"],
+  ["There are no good or bad stocks. There are only rising and falling stocks.", "Nicolas Darvas"],
+  ["Don't try to buy at the bottom and sell at the top. It can't be done, except by liars.", "Bernard Baruch"],
+  ["Stocks are bought on expectations, not facts.", "Gerald M. Loeb"],
+  ["The time of maximum pessimism is the best time to buy.", "Sir John Templeton"],
+  ["In investing, what is comfortable is rarely profitable.", "Robert Arnott"],
+  ["Investing should be more like watching paint dry or watching grass grow. If you want excitement, take $800 and go to Las Vegas.", "Paul Samuelson"],
+  ["Every once in a while, the market does something so stupid it takes your breath away.", "Jim Cramer"],
+  ["Respect the market. Have an open mind. Know what to stake. Know when to take a loss. Be responsible.", "Rakesh Jhunjhunwala"],
+  ["The stock doesn't know you own it.", "Adam Smith (George Goodman)"],
+  ["Volume precedes price.", "Joseph Granville"],
+  ["Plan your trade, and trade your plan.", "Unknown"],
+  ["Cut your losses short and let your profits run.", "Unknown (old market saying)"],
+  ["The trend is your friend, until the end when it bends.", "Unknown"],
+  ["When in doubt, stay out.", "Unknown"],
+  ["Trade what you see, not what you think.", "Unknown"],
+  ["Time in the market beats timing the market.", "Unknown"],
+  ["Amateurs think about how much they can make. Professionals think about how much they could lose.", "Unknown"],
+  ["Bulls make money, bears make money, pigs get slaughtered.", "Unknown (old market saying)"],
+  ["Your first loss is your best loss.", "Unknown (old market saying)"],
+];
+(function quoteBar() {
+  const head = document.querySelector("header.mast");
+  if (!head) return;
+  const box = document.createElement("div");
+  box.className = "qbar"; box.setAttribute("role", "note"); box.setAttribute("aria-live", "polite");
+  head.after(box);
+  let i = Math.floor(Math.random() * QUOTES.length), timer = null;
+  const off = () => store("msd-quotes") === "off";
+  function show() {
+    if (off()) { box.innerHTML = `<button type="button" class="qon" id="qon">❝ Show trading quotes</button>`; return; }
+    const [t, a] = QUOTES[i % QUOTES.length];
+    box.innerHTML = `<span class="qm" aria-hidden="true">❝</span><blockquote class="qt"><p>${esc(t)}</p><cite>— ${esc(a)}</cite></blockquote>
+      <span class="qbtns"><button type="button" class="qb" data-q="prev" aria-label="Previous quote">‹</button><button type="button" class="qb" data-q="next" aria-label="Next quote">›</button><button type="button" class="qb" data-q="off" aria-label="Hide quotes" title="Hide quotes">✕</button></span>`;
+    box.classList.remove("qin"); void box.offsetWidth; box.classList.add("qin");
+  }
+  function restart() { clearInterval(timer); if (!off()) timer = setInterval(() => { if (!document.hidden) { i++; show(); } }, 90000); }
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "qon") { store("msd-quotes", "on"); show(); restart(); return; }
+    const q = b.dataset.q;
+    if (q === "next") i++; else if (q === "prev") i = (i - 1 + QUOTES.length) % QUOTES.length;
+    else if (q === "off") { store("msd-quotes", "off"); clearInterval(timer); }
+    show(); if (q !== "off") restart();
+  });
+  show(); restart();
+})();
