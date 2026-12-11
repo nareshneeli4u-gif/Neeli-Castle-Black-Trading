@@ -1162,33 +1162,37 @@ def build(x):
             vm = vs[-1] / va if pd.notna(va) and va > 0 else np.nan
             e200v = e200x[s_].iloc[-1]
             # ---- double bottom: the two most recent swing lows
-            if len(sl) >= 2:
-                a, b = sl[-2], sl[-1]
+            # try pairs among the last 4 swing lows (newest first), so small wiggles after the 2nd bottom don't hide the W
+            pairs = [(sl[x], sl[y]) for y in range(len(sl) - 1, max(len(sl) - 4, 0) - 1, -1) for x in range(y - 1, max(y - 4, -1), -1)]
+            for a, b in pairs:
                 L1, L2 = ls[a], ls[b]
-                if 10 <= b - a <= 80 and -2.5 <= (L2 / L1 - 1) * 100 <= 3 and b <= m - 3:
-                    N = np.nanmax(hs[a:b + 1])                       # neckline = the peak between the two lows
-                    pre = np.nanmax(hs[max(0, a - 60):a]) if a > 5 else np.nan
-                    rise = (N / L1 - 1) * 100
-                    fall = (pre / L1 - 1) * 100 if pd.notna(pre) else 0
-                    held = np.nanmin(ls[b:]) >= min(L1, L2) * 0.995 # never broke the lows after the second bottom
-                    va1 = np.nanmean(vs[max(0, a - 2):a + 3]); va2 = np.nanmean(vs[max(0, b - 2):b + 3])
-                    dry = va2 < va1
-                    if 8 <= rise <= 35 and fall >= 10 and held and (pd.isna(e200v) or cl[-1] > e200v * 0.97):
-                        st = None
-                        if cl[-1] > N and cl[-2] <= N and cl[-1] > cl[-2] and (cl[-1] / N - 1) * 100 <= 5 and vm >= 1.5:
-                            st, txt = "db_go", f"Closed above the neckline ₹{N:,.2f} on {vm:.1f}× volume"
-                        elif cl[-1] <= N and 0 <= (N / cl[-1] - 1) * 100 <= 5 and cl[-1] > L2 * 1.03:
-                            st, txt = "db_ready", f"{(N / cl[-1] - 1) * 100:.1f}% under the neckline ₹{N:,.2f}"
-                        if st:
-                            score = (r["rs"] or 0) / 100 * 30 + (15 if dry else 0) + max(0, 3 - abs(L2 / L1 - 1) * 100) / 3 * 15 + \
-                                (20 if st == "db_go" else 10) + (10 if L2 < L1 else 0) + min(b - a, 50) / 50 * 10
-                            plan = {"entry": tick((hs[-1] if st == "db_go" else N) * 1.002), "stop": tick(max(L2 * 0.985, (N if st == "db_go" else L2) * (0.94 if st == "db_go" else 0.985)))}
-                            if plan["entry"] > plan["stop"]:
-                                plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
-                                rr = row(s_, f"Double bottom: lows ₹{L1:,.2f} and ₹{L2:,.2f} ({b - a} sessions apart{', second low on lighter volume' if dry else ''}"
-                                             f"{', small shakeout below the first' if L2 < L1 else ''}), after a {fall:.0f}% fall; {txt}", ["Double bottom"], plan)
-                                rr["st"] = st
-                                db.append((score, rr))
+                if not (np.nanmin(ls[a:b + 1]) >= min(L1, L2) * 0.995):   # nothing lower between the two bottoms
+                    continue
+                if 7 <= b - a <= 80 and -2.5 <= (L2 / L1 - 1) * 100 <= 3 and b <= m - 3:
+                        N = np.nanmax(hs[a:b + 1])                       # neckline = the peak between the two lows
+                        pre = np.nanmax(hs[max(0, a - 60):a]) if a > 5 else np.nan
+                        rise = (N / L1 - 1) * 100
+                        fall = (pre / L1 - 1) * 100 if pd.notna(pre) else 0
+                        held = np.nanmin(ls[b:]) >= min(L1, L2) * 0.995 # never broke the lows after the second bottom
+                        va1 = np.nanmean(vs[max(0, a - 2):a + 3]); va2 = np.nanmean(vs[max(0, b - 2):b + 3])
+                        dry = va2 < va1
+                        if 5 <= rise <= 35 and fall >= 10 and held and (pd.isna(e200v) or cl[-1] > e200v * 0.97):
+                            st = None
+                            if cl[-1] > N and cl[-2] <= N and cl[-1] > cl[-2] and (cl[-1] / N - 1) * 100 <= 5 and vm >= 1.5:
+                                st, txt = "db_go", f"Closed above the neckline ₹{N:,.2f} on {vm:.1f}× volume"
+                            elif cl[-1] <= N and 0 <= (N / cl[-1] - 1) * 100 <= 5 and cl[-1] > L2 * 1.03:
+                                st, txt = "db_ready", f"{(N / cl[-1] - 1) * 100:.1f}% under the neckline ₹{N:,.2f}"
+                            if st:
+                                score = (r["rs"] or 0) / 100 * 30 + (15 if dry else 0) + max(0, 3 - abs(L2 / L1 - 1) * 100) / 3 * 15 + \
+                                    (20 if st == "db_go" else 10) + (10 if L2 < L1 else 0) + min(b - a, 50) / 50 * 10
+                                plan = {"entry": tick((hs[-1] if st == "db_go" else N) * 1.002), "stop": tick(max(L2 * 0.985, N * 0.97) if st == "db_go" else L2 * 0.985)}   # breakout: stop just under the neckline
+                                if plan["entry"] > plan["stop"]:
+                                    plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+                                    rr = row(s_, f"Double bottom: lows ₹{L1:,.2f} and ₹{L2:,.2f} ({b - a} sessions apart{', second low on lighter volume' if dry else ''}"
+                                                 f"{', small shakeout below the first' if L2 < L1 else ''}), after a {fall:.0f}% fall; {txt}", ["Double bottom"], plan)
+                                    rr["st"] = st
+                                    db.append((score, rr))
+                                break
             # ---- double top: the two most recent swing highs (a warning for holders)
             if len(sh) >= 2:
                 a, b = sh[-2], sh[-1]
@@ -1212,7 +1216,7 @@ def build(x):
                             dt.append(((r["rs"] or 0) + (50 if st == "dt_break" else 0), rr))
         db.sort(key=lambda z: -z[0]); dt.sort(key=lambda z: -z[0])
         add("dbl", "Double bottom & double top", "Setups & patterns", "W",
-            "Double bottom (W): two lows within ~3% of each other 10-80 sessions apart after a 10%+ fall, never broken since; buy near or above the "
+            "Double bottom (W): two lows within ~3% of each other 7-80 sessions apart after a 10%+ fall, with a 5%+ bounce between them, never broken since; buy near or above the "
             "neckline (the peak between them), best with the second low on lighter volume. Double top (M): two highs within 3% after a 15%+ run; "
             "a warning list for stocks you hold. Bottoms pass the usual risk checks; tops are shown as caution, not buys.",
             [z[1] for z in db] + [z[1] for z in dt[:20]])
