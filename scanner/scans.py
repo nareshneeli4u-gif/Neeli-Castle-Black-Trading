@@ -27,8 +27,26 @@ def _num(x, d=2):
 CHECKS = [
     ("stage2", "Stage 2 uptrend"), ("rs", "RS 80 or more"), ("focus", "In a focus industry or theme"),
     ("ext", "Not extended"), ("high", "Within 15% of 52-week high"), ("tight", "Tight last 10 days"),
-    ("sellers", "No heavy selling"), ("chase", "Not a chase"), ("liq", "Liquid (₹10 Cr+/day)"), ("smooth", "Smooth trend"),
+    ("sellers", "No heavy selling"), ("chase", "Not a chase"), ("liq", "Liquid (₹10 Cr+/day)"), ("smooth", "Smooth trend"), ("dow", "Higher highs & higher lows"),
 ]
+
+
+def _dow(hs, ls, cl, k=3, look=120):
+    """Dow structure from the last two swing highs and swing lows (k bars each side)."""
+    hs, ls = hs[-look:], ls[-look:]
+    m = len(hs)
+    sh = [i for i in range(k, m - k) if not np.isnan(hs[i]) and hs[i] == np.nanmax(hs[i - k:i + k + 1])]
+    sl = [i for i in range(k, m - k) if not np.isnan(ls[i]) and ls[i] == np.nanmin(ls[i - k:i + k + 1])]
+    if len(sh) < 2 or len(sl) < 2:
+        return "na", "Not enough swings yet"
+    h1, h2, l1, l2 = hs[sh[-2]], hs[sh[-1]], ls[sl[-2]], ls[sl[-1]]
+    if cl[-1] < l2:
+        return "broken", f"Closed below the last swing low ₹{l2:,.2f}: structure broken"
+    if l2 < l1:
+        return "broken", "Lower low: structure broken"
+    if h2 > h1:
+        return "up", "Higher highs & higher lows"
+    return "mixed", "Lower high, lows still rising"
 
 
 IPO_TAG = {"ipo_break": "New listing high", "ipo_base": "Tight near listing high", "ipo_first": "First base"}
@@ -39,7 +57,7 @@ IPO_TAG = {"ipo_break": "New listing high", "ipo_base": "Tight near listing high
 CAP_CORE, CAP_MORE, KEEP_FAIL = 10, 10, 25
 STUDY_ONLY = {"aplus", "top10", "patti3"}
 # looser limits where the setup itself is a big candle or a weekly/monthly chart; IPOs have too little history for RS and trend
-LIMITS = {"darvas_bo": {"ext": 10}, "fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
+LIMITS = {"multiyear": {"ext": 10, "risk": 10}, "darvas_bo": {"ext": 10}, "fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
           "weekly": {"risk": 12, "ext": 12}, "monthly": {"risk": 15, "ext": 15}, "twt": {"risk": 10},
           "ipo": {"young": True, "ext": 12}, "core_ipo": {"young": True, "ext": 12}}            # curated already / kept raw to compare with Screeningmantis
 CORE = [  # id, name, icon, one line, source scans, stage rule
@@ -68,7 +86,8 @@ STAGES = {
 }
 
 
-def _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy):
+def _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy, dow_map=None):
+    dow_map = dow_map or {}
     by = {sc["id"]: sc for sc in scans}
     lv = {d["name"]: d for d in AP["levels"].get("industry", [])}
     n_ind = max(1, len(lv))
@@ -110,12 +129,16 @@ def _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy):
             ("sell", "No heavy selling" if heavy <= 1 else f"{heavy} heavy sell days", heavy <= 1, False),
             ("high", f"{fh:.0f}% from high", fh >= -15, False),
         ]
+        dw = dow_map.get(s)
+        if dw and dw[0] != "na":
+            C.append(("dow", "Higher highs & lows" if dw[0] == "up" else "Structure broken" if dw[0] == "broken" else "Lower high", dw[0] == "up", False))
         score = (min(rs, 99) * 0.30                                   # strength vs market
                  + (20 if hot else 0 if grank is None else 20 * (1 - (grank - 1) / n_ind))   # group strength
                  + max(0, 15 - max(risk - 3, 0) * 2.5)                # tight, cheap stop
                  + max(0, 15 + fh)                                     # near highs (0..15)
                  + (10 if r["stage2"] else 5 if trend else 0)
-                 + (10 if heavy == 0 else 5 if heavy == 1 else 0))
+                 + (10 if heavy == 0 else 5 if heavy == 1 else 0)
+                 + (5 if (dow_map.get(s) or ("",))[0] == "up" else 0))
         fails = [cid for cid, _, ok, must in C if not ok and must]
         warns = [cid for cid, _, ok, must in C if not ok and not must]
         score = round(score - 6 * len(warns))
@@ -1003,11 +1026,110 @@ def build(x):
     except Exception as e:
         print("[darvas_bo] skipped:", type(e).__name__, e, flush=True)
 
-    scans = _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy)
+    # ---------------------------------------------------------------- multi-year breakout
+    # Closing above the highest price of the last 2-4 years after a base of 6+ months, on volume.
+    try:
+        PF = x.get("P_full") or {}
+        FC, FH, FL, FV = PF.get("close"), PF.get("high"), PF.get("low"), PF.get("vol")
+        myb = []
+        if FC is not None and FH is not None:
+            for s_ in syms:
+                if s_ not in FC.columns:
+                    continue
+                r = M.loc[s_]
+                if r["turn"] < 5:
+                    continue
+                cl, hs, ls = FC[s_].values, FH[s_].values, FL[s_].values
+                vs = FV[s_].values if FV is not None and s_ in FV.columns else None
+                ok = ~np.isnan(cl)
+                if ok.sum() < 500:                              # needs 2+ years of history
+                    continue
+                n = len(cl)
+                done = False
+                for k in range(0, 3):                           # breakout today or in the last 2 sessions, still holding
+                    i = n - 1 - k
+                    old = hs[:i - 3]
+                    if np.isnan(old).all():
+                        break
+                    j = int(np.nanargmax(old))
+                    top = old[j]
+                    base = i - j
+                    if base < 126:                              # the old high must be 6+ months old
+                        continue
+                    if not (cl[i] > top and cl[i - 1] <= top and cl[-1] > top and (cl[-1] / top - 1) * 100 <= 8):
+                        continue
+                    if np.nanmax(hs[j + 1:i]) > top:            # nothing above it during the base
+                        continue
+                    va = np.nanmean(vs[i - 50:i]) if vs is not None else np.nan
+                    vm = vs[i] / va if vs is not None and va and va > 0 else np.nan
+                    if not (vm >= 1.5):
+                        continue
+                    yrs = base / 250
+                    depth = (top / np.nanmin(ls[j:i]) - 1) * 100
+                    score = min(yrs, 4) / 4 * 30 + min(vm, 4) / 4 * 30 + (r["rs"] or 0) / 100 * 25 + (15 if k == 0 else 8)
+                    plan = {"entry": tick(max(hs[-1], hs[i]) * 1.002), "stop": tick(max(top * 0.94, np.nanmin(ls[-3:]) * 0.99))}
+                    if plan["entry"] <= plan["stop"]:
+                        break
+                    plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+                    when = "today" if k == 0 else f"{k} session{'s' if k > 1 else ''} ago"
+                    myb.append((score, row(s_, f"Broke its {yrs:.1f}-year high ₹{top:,.2f} {when} on {vm:.1f}× volume, after a base of {base} sessions "
+                                               f"({depth:.0f}% deep); now {(cl[-1] / top - 1) * 100:+.1f}% above it", ["Multi-year breakout"], plan)))
+                    done = True
+                    break
+        myb.sort(key=lambda z: -z[0])
+        add("multiyear", "Multi-year breakout", "Setups & patterns", "⛰",
+            "Closing above the highest price of the last 2-4 years, set at least 6 months ago with nothing higher since, on 1.5×+ volume "
+            "(today or in the last 2 sessions, still holding, no more than 8% above). Long accumulation ending: positional trades. Best 10 after the checks.",
+            [z[1] for z in myb])
+    except Exception as e:
+        print("[multiyear] skipped:", type(e).__name__, e, flush=True)
+
+    # Dow structure for every stock (used by the quality check and the stock page)
+    dow_map = {}
+    for s_ in syms:
+        try:
+            dow_map[s_] = _dow(h[s_].values, l[s_].values, c[s_].values)
+        except Exception:
+            pass
+
+    scans = _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy, dow_map)
     member = {}
     for sc in scans:
         for r in sc["rows"]:
             member.setdefault(r["s"], []).append(sc["id"])
+
+    # ---------------------------------------------------------------- most confirmed: in the most setup / pattern scans
+    # Counts only real setups (not plain strength lists, not the raw study lists) and each family once.
+    NOT_SETUP = {"stage2", "new_stage2", "near_high", "momentum", "leaders", "beat", "delivery", "volspike", "patti3", "patti3_hot", "top10"}
+    by_id = {sc["id"]: sc for sc in scans}
+    cnt = []
+    for s_, ids in member.items():
+        use = [i for i in ids if i in by_id and not by_id[i].get("merged") and i not in NOT_SETUP]
+        if len(use) < 3:
+            continue
+        rows_ = [next(r for r in by_id[i]["rows"] if r["s"] == s_) for i in use]
+        qs = [r.get("q") for r in rows_ if r.get("q") is not None]
+        best = max(rows_, key=lambda r: r.get("q") or 0)
+        names_ = []
+        for i, r in zip(use, rows_):
+            st = r.get("st")
+            stn = next((g["name"] for g in by_id[i].get("stages") or [] if g["k"] == st), None) if st else None
+            names_.append(by_id[i]["name"] + (f" · {stn}" if stn else ""))
+        cnt.append((len(use), (sum(qs) / len(qs)) if qs else 0, s_, names_, best))
+    cnt.sort(key=lambda z: (-z[0], -z[1]))
+    most_rows = []
+    for k_, q_, s_, names_, best in cnt[:10]:
+        rr = dict(best, s=s_, note=f"In {k_} setup scans: " + "; ".join(names_), tags=[f"{k_} scans"] + (["A+"] if "aplus" in member[s_] else []),
+                  q=round(q_))
+        rr.pop("st", None)
+        most_rows.append(rr)
+    scans.insert(1 if scans and scans[0]["id"] == "aplus" else 0, {
+        "id": "most", "name": "Most confirmed", "cat": "Core", "icon": "◎", "core": True, "rows": most_rows, "rest": [],
+        "found": len(cnt), "passed": len(cnt),
+        "desc": "Stocks that show up in the most setup and pattern scans today (3 or more, each family counted once, plain strength lists not counted). "
+                "Every one has already passed the quality checks. More lists agreeing = stronger confirmation."})
+    for rr in most_rows:
+        member[rr["s"]].insert(0, "most")
 
     # ---------------------------------------------------------------- profiles
     lv_rows = {lv: {d["name"]: d for d in AP["levels"].get(lv, [])} for lv in ("sector", "industry", "theme")}
@@ -1046,6 +1168,7 @@ def build(x):
             "chase": (r["chg"] <= 7 and r["r21"] <= 40, f"today {r['chg']:+.1f}%, month {r['r21']:+.0f}%"),
             "liq": (r["turn"] >= 10 if pd.notna(r["turn"]) else False, f"₹{r['turn']:.0f} Cr/day" if pd.notna(r["turn"]) else "–"),
             "smooth": (r["r2"] >= 0.6 if pd.notna(r["r2"]) else False, f"straightness {r['r2']:.2f}" if pd.notna(r["r2"]) else "–"),
+            "dow": ((dow_map.get(s) or ("na",))[0] == "up", (dow_map.get(s) or ("na", "–"))[1]),
         }
         ind_row = lv_rows["industry"].get(grp) or lv_rows["sector"].get(r["sector"])
         peers = [p for p in sorted(grp_members.get(grp, []), key=lambda p: -(M.at[p, "rs"] if pd.notna(M.at[p, "rs"]) else -1)) if p != s][:6]

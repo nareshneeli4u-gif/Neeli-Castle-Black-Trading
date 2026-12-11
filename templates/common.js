@@ -17,10 +17,11 @@ $("pills").innerHTML = `<span class="spill">${(D.n || 0).toLocaleString("en-IN")
   (D.counts ? `<span class="spill w">${D.counts.stage2} in Stage 2</span>` : "");
 const page = document.documentElement.dataset.page;
 const markNav = () => {
-  document.querySelectorAll("[data-p]").forEach(a => { if (a.dataset.p === page) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const cur = page === "scans" && location.hash.startsWith("#most") ? "most" : page;
+  document.querySelectorAll("[data-p]").forEach(a => { if (a.dataset.p === cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (document.querySelector("#morel [aria-current=page]")) $("morel").open = true;
 };
-markNav();
+markNav(); window.addEventListener("hashchange", markNav);
 
 // theme
 const root = document.documentElement, tb = $("theme");

@@ -580,7 +580,7 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
         SC = SCN.build({"c": c, "o": o, "h": h, "l": l, "v": v, "e10": e10, "e21": e21, "e50": e50, "s50": s50, "s150": s150,
                         "v50": v50, "hi52": hi52, "lo52": lo52, "M": M, "syms": syms, "names": names, "dates": dates, "T": T, "AP": AP,
                         "rs_prev": rank99(rs_rating(c, max(T - 5, 0))), "top10": top10, "swing": out_sw, "patterns": pats,
-                        "cooking": cook, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"],
+                        "cooking": cook, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "P_full": P_full,
                         "s200": s200, "market_gate": _nifty500_gate(idx),
                         "deliv": P["deliv"].reindex(index=c.index, columns=syms) if "deliv" in P else None})
     except Exception:

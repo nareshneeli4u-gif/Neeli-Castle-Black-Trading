@@ -1,6 +1,6 @@
 const SC = D.scans || [], MINI = D.mini || {}, MK = D.mkt || {};
 const CORE = SC.filter(s => s.core), MORE = SC.filter(s => !s.core && !s.merged), SRC = SC.filter(s => !s.core && s.merged);
-const CK = {trend: "Uptrend", rs: "RS 70+", group: "Healthy group", risk: "Stop within 8%", ext: "Not stretched", sell: "No heavy selling", high: "Near the high"};
+const CK = {trend: "Uptrend", rs: "RS 70+", group: "Healthy group", risk: "Stop within 8%", ext: "Not stretched", sell: "No heavy selling", high: "Near the high", dow: "Higher highs & lows"};
 
 // ---------- hub
 const MODE = {full: ["Full size", "up"], half: ["Half size", "warn"], cash: ["Stay in cash", "dn"]}[MK.mode] || ["", ""];
@@ -8,7 +8,7 @@ $("mktsay").innerHTML = MK.mode
   ? `<span class="mpill ${MODE[1]}">${MODE[0]}</span> Market is <b>${esc(MK.read || "")}</b>, ${MK.p50 ?? "–"}% of stocks above their 50-day average. ${MK.mode === "cash" ? "These lists are for study only today." : MK.mode === "half" ? "Take only the cleanest names, at half size." : "Good conditions to act on the best names."}`
   : "";
 $("howck").innerHTML = `<span class="hk">Every stock is checked:</span>` + ["trend", "rs", "group", "risk", "ext"].map(k => `<span class="ckc ok">✓ ${CK[k]}</span>`).join("") +
-  `<span class="ckc warn">! ${CK.sell}</span><span class="ckc warn">! ${CK.high}</span>`;
+  `<span class="ckc warn">! ${CK.sell}</span><span class="ckc warn">! ${CK.high}</span><span class="ckc warn">! ${CK.dow}</span>`;
 const top3 = s => s.rows.slice().sort((a, b) => (b.q ?? 0) - (a.q ?? 0)).slice(0, 3).map(r => `<span class="sym">${esc(r.s)}</span>`).join("");
 const stageCount = (s, k) => s.rows.filter(r => r.st === k).length;
 function card(s) {
@@ -61,6 +61,7 @@ const chips = ck => (ck || []).map(([k, lab, st]) => `<span class="ckc ${st === 
 function drawFunnel(s) {
   const shown = s.rows.length;
   if (s.found == null) { $("funnel").innerHTML = ""; return; }
+  if (s.id === "most") { $("funnel").innerHTML = `<div><b>${s.found}</b><span>stocks in 3+ setup scans</span></div><i>›</i><div class="best"><b>${shown}</b><span>most confirmed, shown below</span></div>`; return; }
   $("funnel").innerHTML = `<div><b>${s.found}</b><span>found by the scan</span></div><i>›</i><div><b>${s.passed}</b><span>passed every must-have check</span></div><i>›</i><div class="best"><b>${shown}</b><span>best, shown below</span></div>`;
 }
 let drawList = function () {

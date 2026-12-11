@@ -2,7 +2,7 @@ let PROF = null, BARS = null, SCNAMES = {}, sym = "", tf = "d6";
 const QN2 = {leading: "Leading", improving: "Improving", weakening: "Weakening", lagging: "Lagging"};
 const CHK = {stage2: "Stage 2 uptrend", rs: "RS 80 or more", focus: "In a hot industry or theme", ext: "Not extended (≤10% over 21 EMA)",
   high: "Within 15% of 52-week high", tight: "Tight last 10 days (≤12%)", sellers: "No heavy selling", chase: "Not a chase",
-  liq: "Liquid (₹10 Cr+/day)", smooth: "Smooth trend"};
+  liq: "Liquid (₹10 Cr+/day)", smooth: "Smooth trend", dow: "Higher highs & higher lows (Dow)"};
 
 async function loadAll() {
   const get = async u => { const r = await fetch(u, {cache: "no-cache"}); if (!r.ok) throw new Error(u); return r.json(); };
