@@ -102,6 +102,9 @@ def _clean(x):
     return x
 
 
+TITLES = {"aplus": "Today's A+ Setups", "scans": "Scans", "stock": "Stock details", "market": "Market & sectors", "journal": "Trade journal",
+          "positional": "Positional setups (weekly)", "invest": "Investment setups (monthly)", "ipos": "New IPOs", "funda": "Fundamentals & news",
+          "backtest": "Backtest"}
 # old pages now covered by the Scans page: a tiny page that sends old links/bookmarks to the right place
 REDIRECTS = {"top10.html": "scans.html#most", "swing.html": "scans.html", "cooking.html": "scans.html#cook_coc",
              "patterns.html": "scans.html#guide", "backtest.html": "index.html"}
@@ -124,7 +127,7 @@ def write_all(D, out):
         body = open(os.path.join(TPL, page + ".html"), encoding="utf-8").read()
         js = open(os.path.join(TPL, page + ".js"), encoding="utf-8").read()
         data = json.dumps(_clean(_data_for(page, D)), separators=(",", ":"), ensure_ascii=False, allow_nan=False, default=_num).replace("</", "<\\/")
-        html = (shell.replace("{{PAGE}}", page).replace("{{BODY}}", body).replace("{{DATA}}", data)
+        html = (shell.replace("{{PAGE}}", page).replace("{{TITLE}}", TITLES.get(page, "Castle Black Trading")).replace("{{BODY}}", body).replace("{{DATA}}", data)
                 .replace("{{COMMON_JS}}", common_js).replace("{{PAGE_JS}}", js))
         with open(os.path.join(out, fname), "w", encoding="utf-8") as f:
             f.write(html)
@@ -147,7 +150,7 @@ def write_page(fname, page, data, out):
     body = open(os.path.join(TPL, page + ".html"), encoding="utf-8").read()
     js = open(os.path.join(TPL, page + ".js"), encoding="utf-8").read()
     blob = json.dumps(_clean(data), separators=(",", ":"), ensure_ascii=False, default=_num).replace("</", "<\\/")
-    html = (shell.replace("{{PAGE}}", page).replace("{{BODY}}", body).replace("{{DATA}}", blob)
+    html = (shell.replace("{{PAGE}}", page).replace("{{TITLE}}", TITLES.get(page, "Castle Black Trading")).replace("{{BODY}}", body).replace("{{DATA}}", blob)
             .replace("{{COMMON_JS}}", common_js).replace("{{PAGE_JS}}", js))
     with open(os.path.join(out, fname), "w", encoding="utf-8") as f:
         f.write(html)
