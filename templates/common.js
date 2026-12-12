@@ -157,7 +157,7 @@ async function loadIndex() {
   try { const r = await fetch("data/index.json", {cache: "no-cache"}); SIDX = await r.json(); } catch (e) { SIDX = {stocks: [], scans: []}; }
   return SIDX;
 }
-const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
+const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Screener", "screener.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
   ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"],
   ["New IPOs", "ipos.html"], ["Fundamentals & news", "fundamentals.html"], ["Journal", "journal.html"]];
 // fundamental news for the search box (data/news.json, loaded on first search)

@@ -1,0 +1,183 @@
+// Screener: stack filter chips over all scanned stocks, see the answer as a grid of charts (or a table)
+let P = {}, IX = {}, SCN = [], NW = {}, BR = null, ALL = [];
+const ON = new Set(); const ORDERED = [];          // chips in the order they were switched on (for the funnel)
+let VIEW = "charts", TF = "d", SHOW = 30;
+
+const ema = p => p.ema || {};
+const CHIPS = [
+  ["Trend", [
+    ["st2", "Stage 2", "In a rising trend (Stage 2)", p => p.stage2],
+    ["ema", "EMAs aligned", "Price above 10 > 21 > 50 > 200-day lines", p => { const e = ema(p); return e.e10 > 0 && e.e10 < e.e21 && e.e21 < e.e50 && e.e50 < e.e200; }],
+    ["sqz", "EMAs squeezing", "10, 21 and 50-day lines within 3% of each other, price above them", p => { const e = ema(p); const a = [e.e10, e.e21, e.e50]; return a.every(x => x != null && x > -1) && Math.max(...a) - Math.min(...a) <= 3; }],
+    ["a200", "Above 200 EMA", "Price above the 200-day line", p => ema(p).e200 > 0],
+    ["nx", "Not stretched", "No more than 7% above the 21-day line", p => ema(p).e21 != null && ema(p).e21 <= 7],
+  ]],
+  ["Strength", [
+    ["rs70", "RS 70+", "Stronger than 70% of stocks", p => (p.rs ?? 0) >= 70],
+    ["rs80", "RS 80+", "Stronger than 80% of stocks", p => (p.rs ?? 0) >= 80],
+    ["rsup", "RS rising", "RS went up this week", p => (p.rsd ?? 0) > 0],
+    ["hi10", "Near 52-week high", "Within 10% of the 52-week high", p => (p.from_high ?? -99) >= -10],
+    ["hot", "Hot group", "Its industry is among the leaders", p => p.grp && p.grp.hot],
+  ]],
+  ["Tightness & volume", [
+    ["tight", "Tight 10 days", "Last 10 days moved 8% or less", p => p.rng10 != null && p.rng10 <= 8],
+    ["dry", "Volume drying up", "Recent volume 0.7× normal or less", p => p.vdry != null && p.vdry <= 0.7],
+    ["vol", "Volume today 1.5×+", "Today's volume at least 1.5× normal", p => (p.vtoday ?? 0) >= 1.5],
+    ["dlv", "Delivery above normal", "More shares taken home than usual", p => p.deliv != null && p.deliv_avg != null && p.deliv > p.deliv_avg],
+    ["liq", "₹5 Cr+ a day", "Trades at least ₹5 Cr a day", p => (p.turn ?? 0) >= 5],
+  ]],
+  ["News", [
+    ["gnews", "Good news this week", "Positive company news in the Fundamentals tab", (p, s) => (NW[s] || {}).pos > 0],
+    ["nobad", "No bad news", "No negative company news this week", (p, s) => !((NW[s] || {}).neg > 0)],
+  ]],
+];
+const PRESETS = [
+  ["Staircase: tight after a run", ["st2", "rs70", "hi10", "tight", "dry", "liq"], "Big move up → rest → tightness. The coiled spring."],
+  ["Leaders near highs", ["st2", "rs80", "hi10", "ema", "liq"], "The strongest stocks, closest to new highs."],
+  ["Breaking out on volume", ["st2", "rs70", "vol", "hi10", "liq", "sc:breakout"], "Today's breakouts with real volume."],
+  ["Good news + strong chart", ["gnews", "nobad", "st2", "rs70", "liq"], "A business change, and the chart agrees."],
+  ["EMAs squeezing in Stage 2", ["st2", "sqz", "rs70", "liq"], "10/21/50 lines bunched together: a move is coming."],
+];
+const CHIPF = {}; CHIPS.forEach(([, xs]) => xs.forEach(([k, lab, tip, f]) => CHIPF[k] = {lab, tip, f}));
+function scanChip(id) { const x = SCN.find(s => s.id === id); return x ? {lab: x.name, tip: "In the " + x.name + " scan today", f: (p, s) => (IX[s] && IX[s][9] || []).includes(id)} : null; }
+const chipOf = k => k.startsWith("sc:") ? scanChip(k.slice(3)) : CHIPF[k];
+
+function passes(s, keys) {
+  const p = P[s]; if (!p) return false;
+  if ($("fsec").value && p.sector !== $("fsec").value) return false;
+  if ($("fgrp").value && p.group !== $("fgrp").value) return false;
+  if ($("fsize").value && p.size !== $("fsize").value) return false;
+  return keys.every(k => { const c = chipOf(k); return !c || c.f(p, s); });
+}
+
+function drawChips() {
+  const groups = CHIPS.map(([g, xs]) => [g, xs.map(([k]) => k)]);
+  const setups = SCN.filter(x => !x.m && x.id !== "most" && x.n > 0 && x.cat !== "Strength").map(x => "sc:" + x.id);
+  groups.push(["In today's scans", setups]);
+  $("chipgroups").innerHTML = groups.map(([g, ks]) => `<div class="sg-row"><span class="sg-l">${esc(g)}</span><div class="sg-c">${ks.map(k => {
+    const c = chipOf(k); if (!c) return ""; const n = ALL.filter(s => passes(s, [...ON].filter(x => x !== k).concat(k))).length;
+    return `<button type="button" class="chipf${ON.has(k) ? " on" : ""}${!ON.has(k) && !n ? " zero" : ""}" data-k="${esc(k)}" aria-pressed="${ON.has(k)}" title="${esc(c.tip)}">${ON.has(k) ? "✓ " : ""}${esc(c.lab)} <small>${n}</small></button>`; }).join("")}</div></div>`).join("");
+  $("presets").innerHTML = PRESETS.map(([n, ks, d], i) => `<button type="button" class="chipf pre" data-pre="${i}" title="${esc(d)}">${esc(n)}</button>`).join("");
+  const sv = savedList();
+  $("savedrow").hidden = !sv.length;
+  $("saved").innerHTML = sv.map((x, i) => `<span class="svd"><button type="button" class="chipf pre" data-sv="${i}">${esc(x.n)}</button><button type="button" class="svx" data-del="${i}" aria-label="Delete ${esc(x.n)}">✕</button></span>`).join("");
+}
+
+function results() {
+  const keys = [...ON];
+  let R = ALL.filter(s => passes(s, keys));
+  const so = $("ssort").value, k = {rs: s => -(P[s].rs ?? -1), fh: s => -(P[s].from_high ?? -999), r21: s => -(P[s].r21 ?? -999), chg: s => -(P[s].chg ?? -999),
+    vt: s => -(P[s].vtoday ?? 0), nsc: s => -((IX[s] && IX[s][9] || []).length * 100 + (P[s].rs ?? 0))}[so];
+  R.sort((a, b) => k(a) - k(b));
+  return R;
+}
+function drawFunnel(n) {
+  const steps = [["All stocks", ALL.length]];
+  const pre = ["fsec", "fgrp", "fsize"].filter(id => $(id).value);
+  let cur = [];
+  const base = s => (!$("fsec").value || P[s].sector === $("fsec").value) && (!$("fgrp").value || P[s].group === $("fgrp").value) && (!$("fsize").value || P[s].size === $("fsize").value);
+  if (pre.length) steps.push([pre.map(id => $(id).value).join(" · "), ALL.filter(base).length]);
+  ORDERED.filter(k => ON.has(k)).forEach(k => { cur.push(k); const c = chipOf(k); steps.push([c ? c.lab : k, ALL.filter(s => passes(s, cur)).length]); });
+  $("sfun").innerHTML = steps.map(([l, v], i) => `<div class="${i === steps.length - 1 ? "best" : ""}"><b>${v}</b><span>${esc(l)}</span></div>`).join("<i>›</i>");
+}
+
+function weekly(sym) {
+  if (CSRC.w[sym] || !BR || !BR.s[sym]) return;
+  const [o, h, l, c, v] = BR.s[sym], d = BR.d, W = {o: [], h: [], l: [], c: [], v: []};
+  let wk = null;
+  d.forEach((ds, i) => {
+    if (c[i] == null) return;
+    const t = new Date(ds.replace(/(\d+) (\w+) (\d+)/, "$1 $2 20$3")); const key = Math.floor((t.getTime() / 864e5 + 3) / 7);
+    if (key !== wk) { wk = key; W.o.push(o[i]); W.h.push(h[i]); W.l.push(l[i]); W.c.push(c[i]); W.v.push(v[i] || 0); }
+    else { const j = W.c.length - 1; W.h[j] = Math.max(W.h[j], h[i]); W.l[j] = Math.min(W.l[j], l[i]); W.c[j] = c[i]; W.v[j] += v[i] || 0; }
+  });
+  CSRC.w[sym] = {...W, e10: emaS(W.c, 10), e21: emaS(W.c, 21), e50: emaS(W.c, 50), pv: null, dl: [d[0], d[d.length - 1]]};
+}
+function emaS(arr, n, seed) { const k = 2 / (n + 1); let e = seed ?? null; return arr.map(x => { if (x == null) return e; e = e == null ? x : x * k + e * (1 - k); return e; }); }
+function daily(sym) {
+  if (CH[sym] || !BR || !BR.s[sym]) return;
+  const [o, h, l, c, v, s21, s50] = BR.s[sym], d = BR.d;
+  CH[sym] = {o, h, l, c, v, e10: emaS(c, 10), e21: emaS(c, 21, s21), e50: emaS(c, 50, s50), pv: null, dl: [d[0], d[d.length - 1]]};
+}
+
+function drawOut() {
+  const R = results();
+  $("scount").textContent = R.length; $("rcount").textContent = R.length;
+  drawFunnel(R.length);
+  const show = R.slice(0, SHOW);
+  if (!R.length) { $("out").innerHTML = '<p class="empty">No stock passes all these filters. Switch one off: the small number on each chip shows how many would pass with it.</p>'; $("smore").hidden = true; return; }
+  if (VIEW === "table") {
+    $("out").innerHTML = `<div class="scroll"><table class="mini"><thead><tr><th>#</th><th>Stock</th><th>Industry</th><th class="r">Price</th><th class="r">Today</th><th class="r">1 month</th><th class="r">RS</th><th>Stage</th><th class="r">From high</th><th class="r">Vol today</th><th class="r">Scans</th></tr></thead><tbody>${show.map((s, i) => { const p = P[s], sc = (IX[s] && IX[s][9] || []).length;
+      return `<tr><td class="mut">${i + 1}</td><td><a href="${stockUrl(s)}"><b>${esc(s)}</b></a></td><td class="mut sm">${esc(p.group || "")}</td><td class="r">₹${n2(p.close)}</td><td class="r ${cls(p.chg)}">${pct(p.chg)}</td><td class="r ${cls(p.r21)}">${pct(p.r21)}</td><td class="r">${rsb(p.rs)}</td><td>${p.stage2 ? '<span class="tag k-ready">Stage 2</span>' : esc((p.stage || "").replace(/ \(.*\)/, ""))}</td><td class="r ${cls(p.from_high)}">${pct(p.from_high)}</td><td class="r">${p.vtoday != null ? p.vtoday.toFixed(1) + "×" : "–"}</td><td class="r">${sc || ""}</td></tr>`; }).join("")}</tbody></table></div>`;
+  } else {
+    show.forEach(s => TF === "w" ? weekly(s) : daily(s));
+    $("out").innerHTML = `<div class="cgrid">${show.map(s => { const p = P[s], pl = p.plan || p.ap, sc = (IX[s] && IX[s][9] || []).length;
+      return `<article class="cg">
+        <div class="cgh"><a href="${stockUrl(s)}"><b>${esc(s)}</b></a><span class="cgp">₹${n2(p.close)} <span class="${cls(p.chg)}">${pct(p.chg)}</span></span>${watchBtn(s)}</div>
+        <div class="cgt">${rsb(p.rs)}${p.stage2 ? '<span class="tag k-ready">Stage 2</span>' : ""}<span class="tag">${pct(p.from_high)} from high</span>${sc ? `<span class="tag">In ${sc} scan${sc > 1 ? "s" : ""}</span>` : ""}${(NW[s] || {}).neg ? '<span class="tag nbad">Bad news</span>' : (NW[s] || {}).pos ? '<span class="tag ngood">Good news</span>' : ""}</div>
+        <div class="fig cgf" data-sym="${esc(s)}" data-src="${TF}" data-nopv="1"${pl && pl.entry && TF === "d" ? ` data-entry="${pl.entry}" data-stop="${pl.stop}"` : ""}></div>
+        <div class="cgf2"><span class="mut sm">${esc(p.group || "")}</span><a class="sm" href="${tvUrl(s)}" target="_blank" rel="noopener">TradingView ↗</a></div>
+      </article>`; }).join("")}</div>`;
+    watchCharts($("out"));
+  }
+  $("smore").hidden = R.length <= SHOW;
+  $("smore").textContent = `Show more (${R.length - SHOW} left)`;
+}
+function redraw() { drawChips(); drawOut(); saveState(); const n = ON.size + ["fsec", "fgrp", "fsize"].filter(id => $(id).value).length; $("fon").textContent = n ? `(${n} on)` : ""; }
+
+// state in the address bar, so a screen can be bookmarked or shared
+function saveState() {
+  const q = new URLSearchParams(); if (ON.size) q.set("f", ORDERED.filter(k => ON.has(k)).join(","));
+  ["fsec", "fgrp", "fsize"].forEach(id => { if ($(id).value) q.set(id, $(id).value); });
+  if (VIEW !== "charts") q.set("v", VIEW); if (TF !== "d") q.set("tf", TF);
+  history.replaceState(null, "", q.toString() ? "#" + q.toString() : location.pathname);
+}
+function loadState() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  (q.get("f") || "").split(",").filter(Boolean).forEach(k => { ON.add(k); ORDERED.push(k); });
+  ["fsec", "fgrp", "fsize"].forEach(id => { if (q.get(id)) $(id).value = q.get(id); });
+  VIEW = q.get("v") || "charts"; TF = q.get("tf") || "d";
+}
+const savedList = () => { try { return JSON.parse(store("msd-screens") || "[]"); } catch (e) { return []; } };
+function applyKeys(keys, sel) { ON.clear(); ORDERED.length = 0; keys.forEach(k => { ON.add(k); ORDERED.push(k); }); ["fsec", "fgrp", "fsize"].forEach(id => $(id).value = (sel || {})[id] || ""); SHOW = 30; redraw(); }
+
+async function sBoot() {
+  $("out").innerHTML = '<p class="empty">Loading all stocks…</p>';
+  try {
+    const g = u => fetch(u, {cache: "no-cache"}).then(r => r.json());
+    const [p, i, b] = await Promise.all([g("data/stocks.json"), loadIndex(), g("data/bars.json")]);
+    P = p; BR = b; (i.stocks || []).forEach(r => IX[r[0]] = r); SCN = i.scans || [];
+    try { const n = await g("data/news.json"); Object.entries(n.tally || {}).forEach(([s, t]) => NW[s] = t); } catch (e) {}
+  } catch (e) { $("out").innerHTML = '<p class="empty">Could not load the data. Try again in a minute.</p>'; return; }
+  ALL = Object.keys(P);
+  const opts = (id, vals) => $(id).insertAdjacentHTML("beforeend", [...new Set(vals)].filter(Boolean).sort().map(v => `<option>${esc(v)}</option>`).join(""));
+  opts("fsec", ALL.map(s => P[s].sector)); opts("fgrp", ALL.map(s => P[s].group));
+  if (matchMedia("(max-width:760px)").matches) $("fmore").open = false;   // on the phone, the charts come first
+  loadState();
+  if (!ON.size && !location.hash) applyKeys(["st2", "rs70", "liq"]);
+  document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === VIEW)));
+  document.querySelectorAll("[data-tf]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tf === TF)));
+  $("tfg").hidden = VIEW !== "charts";
+  redraw();
+}
+$("chipgroups").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
+  if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } else { ON.add(k); ORDERED.push(k); } SHOW = 30; redraw(); });
+$("presets").addEventListener("click", e => { const b = e.target.closest("[data-pre]"); if (b) applyKeys(PRESETS[+b.dataset.pre][1]); });
+$("saved").addEventListener("click", e => {
+  const d = e.target.closest("[data-del]"), b = e.target.closest("[data-sv]"), L = savedList();
+  if (d) { L.splice(+d.dataset.del, 1); store("msd-screens", JSON.stringify(L)); drawChips(); return; }
+  if (b) { const x = L[+b.dataset.sv]; applyKeys(x.k, x.sel); }
+});
+$("ssave").addEventListener("click", () => {
+  if (!ON.size && !$("fsec").value && !$("fgrp").value && !$("fsize").value) { toast("Switch on a filter first"); return; }
+  const n = prompt("Name this screen (for example: Pharma breakouts)"); if (!n) return;
+  const L = savedList(); L.push({n: n.slice(0, 40), k: ORDERED.filter(k => ON.has(k)), sel: {fsec: $("fsec").value, fgrp: $("fgrp").value, fsize: $("fsize").value}});
+  store("msd-screens", JSON.stringify(L)); drawChips(); toast("Saved on this device");
+});
+$("sreset").addEventListener("click", () => applyKeys([]));
+["fsec", "fgrp", "fsize"].forEach(id => $(id).addEventListener("change", () => { SHOW = 30; redraw(); }));
+$("ssort").addEventListener("change", drawOut);
+$("smore").addEventListener("click", () => { SHOW += 30; drawOut(); });
+document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { VIEW = b.dataset.v; document.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); $("tfg").hidden = VIEW !== "charts"; drawOut(); saveState(); }));
+document.querySelectorAll("[data-tf]").forEach(b => b.addEventListener("click", () => { TF = b.dataset.tf; document.querySelectorAll("[data-tf]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawOut(); saveState(); }));
+sBoot();

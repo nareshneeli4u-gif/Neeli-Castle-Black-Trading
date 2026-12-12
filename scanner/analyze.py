@@ -596,6 +596,12 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
     AP.pop("group_of", None)
     AP.pop("themes_of", None)
 
+    try:                                            # company size for the Screener page (NSE index lists)
+        bk, _ = FL.buckets(syms, size_map or {}, turn20.reindex(syms))
+        for s_, p_ in (SC.get("profiles") or {}).items():
+            p_["size"] = bk.get(s_, "Micro")
+    except Exception as e:
+        print("[size] skipped:", type(e).__name__, e, flush=True)
     try:
         flows = FL.money_by_size(c, val, syms, size_map or {}, turn20.reindex(syms))
     except Exception as e:
