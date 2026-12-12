@@ -600,6 +600,9 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
         bk, _ = FL.buckets(syms, size_map or {}, turn20.reindex(syms))
         for s_, p_ in (SC.get("profiles") or {}).items():
             p_["size"] = bk.get(s_, "Micro")
+        for lst in (LONG.get("positional") or [], LONG.get("invest") or []):   # weekly / monthly lists: size sub-sections
+            for d_ in lst:
+                d_["size"] = bk.get(d_.get("sym"), "Micro")
     except Exception as e:
         print("[size] skipped:", type(e).__name__, e, flush=True)
     try:
