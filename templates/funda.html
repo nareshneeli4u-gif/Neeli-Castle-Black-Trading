@@ -23,8 +23,14 @@
 <section class="sec" id="fmoves" style="--acc:var(--l);--ic:'◈'">
   <div class="sh"><h2>Big investor moves <span class="cnt" id="mvn"></span></h2></div>
   <p class="desc">What well-known long-term investors bought or sold, from stake filings and news, kept for a year. Their buying is a research lead, not a reason to buy: they hold for years, size positions carefully and accept that a quarter of their picks lose money. Check the chart and your own rules before acting.</p>
+  <div class="filters" id="mvg"></div>
+  <div class="filters"><div class="rng" role="group" aria-label="Buy or sell" id="mva"><button type="button" data-a="" aria-pressed="true">All</button><button type="button" data-a="Bought" aria-pressed="false">Bought</button><button type="button" data-a="Sold" aria-pressed="false">Sold</button></div>
+    <label class="fck"><input type="checkbox" id="mvstrong"> Only stocks in Stage 2 or in a scan</label>
+    <input type="search" id="mvq" placeholder="Search an investor or stock…" aria-label="Search investor moves"></div>
   <div id="moves"></div>
-  <p class="fine" id="mvwho"></p>
+  <button type="button" class="pill" id="mvmore" hidden>Show more</button>
+  <details class="fsrc"><summary>Who is tracked</summary><div id="mvwho"></div></details>
+  <p class="fine">Sources: NSE's official daily bulk and block deal files (every trade over 0.5% of a company, or ₹10 Cr+ in the block window, with the buyer's or seller's name), exchange filings and business news. Same-day buy-and-sell traders are left out.</p>
 </section>
 
 <section class="sec" id="fwatch" style="--acc:var(--y);--ic:'★'">

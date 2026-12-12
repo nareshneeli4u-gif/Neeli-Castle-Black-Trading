@@ -387,26 +387,36 @@ def sector_view(text):
 
 
 # ------------------------------------------------------------------ big-investor moves
-DEFAULT_INVESTORS = ["3P Investment", "3P India Equity Fund", "Prashant Jain"]
-BUY_W = re.compile(r"\b(acquir\w*|buys?|bought|picks? up|increase[sd]?|raises? (its )?stake|ups (its )?stake|adds?|added|purchas\w*|hikes? stake|invests?|invested)\b", re.I)
-SELL_W = re.compile(r"\b(sells?|sold|offload\w*|reduce[sd]?|trims?|trimmed|cuts? (its )?stake|pares?|exits?|exited|dilutes?|dispos\w*)\b", re.I)
+DEFAULT_INVESTORS = [{"name": "3P Investment (Prashant Jain)", "grp": "Famous investor", "al": ["3P Investment", "3P India Equity Fund", "Prashant Jain"]}]
+BUY_W = re.compile(r"\b(acquir\w*|buys?|bought|picks? up|increase[sd]?|raises? (its )?stake|ups (its )?stake|adds?|added|purchas\w*|hikes? stake|invests?|invested|subscribes?|bets? on)\b", re.I)
+SELL_W = re.compile(r"\b(sells?|sold|offload\w*|reduce[sd]?|trims?|trimmed|cuts? (its )?stake|pares?|exits?|exited|dilutes?|dispos\w*|OFS|offer for sale)\b", re.I)
+DEAL_W = re.compile(r"\b(bulk deals?|block deals?|stake sale|picks? up .{0,20}stake|buys? .{0,25}stake|sells? .{0,25}stake|raises? stake|cuts? stake|offloads?)\b", re.I)
 
 
 def load_investors(cfg_dir):
-    """config/investors.txt (optional): one investor or fund house per line, '#' comments."""
+    """config/investors.txt: 'Display name | Group | alias; alias' per line."""
     p = os.path.join(cfg_dir, "investors.txt")
+    out = []
     try:
-        names = [l.strip() for l in open(p, encoding="utf-8") if l.strip() and not l.strip().startswith("#")]
-        return names or DEFAULT_INVESTORS
+        for l in open(p, encoding="utf-8"):
+            l = l.strip()
+            if not l or l.startswith("#"):
+                continue
+            parts = [x.strip() for x in l.split("|")]
+            al = [a.strip() for a in (parts[2] if len(parts) > 2 else parts[0]).split(";") if a.strip()]
+            out.append({"name": parts[0], "grp": parts[1] if len(parts) > 1 else "Famous investor", "al": al})
     except Exception:
-        return DEFAULT_INVESTORS
+        pass
+    for d in out or DEFAULT_INVESTORS:              # whole words only ("LIC" must not match "public")
+        d["rx"] = re.compile(r"(?<![A-Za-z0-9])(" + "|".join(re.escape(a) for a in d["al"]) + r")(?![A-Za-z0-9])",
+                             0 if any(len(a) <= 4 and a.isupper() for a in d["al"]) else re.I)
+    return out or DEFAULT_INVESTORS
 
 
 def investor_of(text, investors):
-    t = (text or "").lower()
-    for n in investors:
-        if n.lower() in t:
-            return n
+    for d in investors:
+        if d["rx"].search(text or ""):
+            return d
     return None
 
 
@@ -419,6 +429,54 @@ def move_action(text):
     if b and sl:
         return "Bought / added" if b.start() < sl.start() else "Sold / reduced"
     return "Mentioned"
+
+
+INST = re.compile(r"\b(MUTUAL FUND|\bMF\b|FUND|INSURANCE|ASSURANCE|PENSION|INVESTMENT AUTHORITY|SOVEREIGN|CAPITAL|PARTNERS|SECURITIES|ASSET|INVESTMENTS?|TRUST|LIMITED|LTD|PTE|LLC|LP|PLC|MAURITIUS|SICAV|OPPORTUNIT)", re.I)
+PROP = re.compile(r"\b(HRTI|GRAVITON|JUNOMONETA|QE SECURITIES|NK SECURITIES|MICROCURVES|IRAGE|SILVERLEAF|ALPHAGREP|TOWER RESEARCH|JANE STREET|ELIXIR|SHARE INDIA|SMC GLOBAL|PACE STOCK|BRIGHT GLOBAL|KREDENT|DIVIT)\b", re.I)
+
+
+def fetch_deals(sess, investors, log=print):
+    """NSE's official daily bulk and block deal files: every large trade with the client's name."""
+    out = []
+    for kind, url in (("Bulk deal", "https://nsearchives.nseindia.com/content/equities/bulk.csv"),
+                      ("Block deal", "https://nsearchives.nseindia.com/content/equities/block.csv")):
+        try:
+            r = sess.get(url, headers=UA, timeout=30)
+            r.raise_for_status()
+            df = pd.read_csv(io.BytesIO(r.content))
+        except Exception as ex:
+            log(f"[news] {kind}s: failed ({type(ex).__name__}: {str(ex)[:100]})")
+            continue
+        df.columns = [re.sub(r"\s+", " ", str(c)).strip().lower() for c in df.columns]
+        col = lambda *ks: next((c for c in df.columns if any(k in c for k in ks)), None)
+        cd, cs, cn, cb, cq, cp = col("date"), col("symbol"), col("client"), col("buy"), col("quantity"), col("price")
+        if not all([cs, cn, cb, cq, cp]):
+            log(f"[news] {kind}s: unexpected columns {list(df.columns)[:8]}")
+            continue
+        df = df[[c for c in (cd, cs, cn, cb, cq, cp) if c]].dropna(subset=[cs, cn])
+        df["_q"] = pd.to_numeric(df[cq].astype(str).str.replace(",", ""), errors="coerce")
+        df["_p"] = pd.to_numeric(df[cp].astype(str).str.replace(",", ""), errors="coerce")
+        both = df.groupby([cs, cn])[cb].nunique()
+        for _, x in df.iterrows():
+            sym, cl, side = str(x[cs]).strip(), str(x[cn]).strip(), str(x[cb]).strip().upper()
+            if both.get((x[cs], x[cn]), 1) > 1 or PROP.search(cl):
+                continue                                    # bought and sold the same day: a day trader, not an investor
+            val = (x["_q"] or 0) * (x["_p"] or 0) / 1e7
+            inv = investor_of(cl, investors)
+            if not inv and (val < 5 or not INST.search(cl)):
+                continue                                    # small trades by individuals we do not track
+            try:
+                w = datetime.strptime(str(x[cd]).strip(), "%d-%b-%Y").strftime("%Y-%m-%d 17:00") if cd else datetime.now(IST).strftime("%Y-%m-%d 17:00")
+            except Exception:
+                w = datetime.now(IST).strftime("%Y-%m-%d 17:00")
+            act = "Bought / added" if side.startswith("B") else "Sold / reduced"
+            qty = x["_q"] or 0
+            qtxt = f"{qty / 1e5:,.1f} lakh" if qty >= 1e5 else f"{qty:,.0f}"
+            out.append({"inv": inv["name"] if inv else cl.title(), "grp": inv["grp"] if inv else ("Fund house" if re.search(r"MUTUAL|\bMF\b", cl, re.I) else "Institution"),
+                        "act": act, "kind": kind, "val": round(val, 1), "syms": [sym], "w": w, "src": "NSE " + kind.lower() + "s",
+                        "u": "https://www.nseindia.com/report-detail/display-bulk-and-block-deals",
+                        "t": f"{cl.title()} {'bought' if act.startswith('B') else 'sold'} {qtxt} shares of {sym} at ₹{(x['_p'] or 0):,.2f} (₹{val:,.1f} Cr) in a {kind.lower()}"})
+    return out
 
 
 # ------------------------------------------------------------------ the store
@@ -480,9 +538,12 @@ def collect(data_dir, cfg_dir, names, log=print):
     report = []
     investors = load_investors(cfg_dir)
     srcs = list(load_sources(cfg_dir))
-    for n in investors:                                # a news search per tracked investor (last 7 days)
-        q = requests.utils.quote(f'"{n}" stake OR acquires OR sells OR buys OR holding when:30d')
-        srcs.append((f"Investor watch: {n}", "rss", f"https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en", "company"))
+    famous = [d["al"][0] for d in investors if d["grp"] == "Famous investor"]
+    for i in range(0, len(famous), 6):                 # news searches for the famous names, six per search
+        q = requests.utils.quote("(" + " OR ".join(f'"{a}"' for a in famous[i:i + 6]) + ") (stake OR buys OR sells OR acquires OR holding) when:30d")
+        srcs.append((f"Investor watch {i // 6 + 1}", "rss", f"https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en", "company"))
+    q = requests.utils.quote('("bulk deal" OR "block deal" OR "picks up stake" OR "buys stake" OR "sells stake" OR "offloads stake") NSE when:7d')
+    srcs.append(("Investor watch: big deals", "rss", f"https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en", "company"))
     for name, kind, url, scope in srcs:
         t0 = time.time()
         try:
@@ -492,7 +553,7 @@ def collect(data_dir, cfg_dir, names, log=print):
                 k = _key(it)
                 if k in items:
                     continue
-                if name.startswith("Investor watch") and not investor_of(it["t"] + ". " + it.get("s", ""), investors):
+                if name.startswith("Investor watch") and not investor_of(it["t"] + ". " + it.get("s", ""), investors) and not DEAL_W.search(it["t"]):
                     continue                            # the news search is loose: keep only items that name the investor
                 text = it["t"] + ". " + it.get("s", "")
                 typ, d, meaning, check = classify(text + (" " + it.get("sub", "") if it.get("sub") else ""))
@@ -513,7 +574,7 @@ def collect(data_dir, cfg_dir, names, log=print):
             report.append({"src": name, "ok": False, "err": f"{type(ex).__name__}: {str(ex)[:120]}"})
             log(f"[news] {name}: failed ({type(ex).__name__}: {str(ex)[:120]})")
         time.sleep(0.3)
-    for k in [k for k, v in items.items() if v["src"].startswith("Investor watch") and not investor_of(v["t"] + ". " + v.get("s", ""), investors)]:
+    for k in [k for k, v in items.items() if v["src"].startswith("Investor watch") and not investor_of(v["t"] + ". " + v.get("s", ""), investors) and not DEAL_W.search(v["t"])]:
         items.pop(k)
     for v in items.values():                           # re-read old items with today's rules
         text = v["t"] + ". " + v.get("s", "")
@@ -525,10 +586,20 @@ def collect(data_dir, cfg_dir, names, log=print):
     for k, v in items.items():
         text = v["t"] + ". " + v.get("s", "")
         n = investor_of(text, investors)
-        if n and k not in moves:
-            moves[k] = {"inv": n, "act": move_action(text), "t": v["t"], "u": v.get("u", ""), "w": v["w"], "syms": v.get("syms", []), "src": v["src"]}
-        elif n and k in moves:
-            moves[k]["syms"] = v.get("syms", []) or moves[k]["syms"]
+        if n and (DEAL_W.search(text) or move_action(text) != "Mentioned"):
+            moves[k] = {"inv": n["name"], "grp": n["grp"], "act": move_action(text), "kind": "News", "t": v["t"], "u": v.get("u", ""),
+                        "w": v["w"], "syms": v.get("syms", []) or (moves.get(k) or {}).get("syms", []), "src": v["src"]}
+        elif not n and v["src"].startswith("Investor watch") and DEAL_W.search(text) and v.get("syms"):
+            moves[k] = {"inv": "Big deal (news)", "grp": "Deal news", "act": move_action(text), "kind": "News", "t": v["t"], "u": v.get("u", ""),
+                        "w": v["w"], "syms": v.get("syms", []), "src": v["src"]}
+    try:
+        deals = fetch_deals(sess, investors, log)
+        for dl in deals:
+            moves.setdefault(hashlib.md5((dl["t"] + dl["w"]).encode()).hexdigest()[:14], dl)
+        report.append({"src": "NSE bulk & block deals", "ok": True, "got": len(deals), "new": len(deals)})
+        log(f"[news] NSE bulk & block deals: {len(deals)} investor-sized trades")
+    except Exception as ex:
+        report.append({"src": "NSE bulk & block deals", "ok": False, "err": f"{type(ex).__name__}: {str(ex)[:120]}"})
     ycut = (datetime.now(IST) - timedelta(days=365)).strftime("%Y-%m-%d")
     store["moves"] = {k: v for k, v in moves.items() if v["w"][:10] >= ycut}
     cut = (datetime.now(IST) - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
@@ -578,7 +649,7 @@ def build(store, days=7, cap=1500):
                 t["neg"] += 1
             if r["ty"] and r["ty"] not in t["types"]:
                 t["types"].append(r["ty"])
-    mv = sorted(store.get("moves", {}).values(), key=lambda m: m["w"], reverse=True)[:150]
+    mv = sorted(store.get("moves", {}).values(), key=lambda m: m["w"], reverse=True)[:600]
     return {"fetched": store.get("fetched", ""), "items": rows, "tally": tally, "routine": routine,
             "report": store.get("report", []), "days": days, "moves": mv}
 
@@ -610,7 +681,7 @@ def sample(names):
                                       "d": d, "mean": m, "check": c, "syms": [s], "amt": amount_cr(title), "sec": [], "co": names[s]}
     for j, (s_, act) in enumerate(list(zip(syms[:3], ["acquires additional 1.5 lakh shares", "raises stake to 7.3%", "trims stake to 6.3%"]))):
         title = f"3P Investment Managers {act} in {names[s_] or s_}"
-        store.setdefault("moves", {})[f"mv{j}"] = {"inv": "3P Investment Managers", "act": move_action(title), "t": title, "u": "", "src": "Sample",
+        store.setdefault("moves", {})[f"mv{j}"] = {"inv": "3P Investment (Prashant Jain)", "grp": "Famous investor", "kind": "News", "act": move_action(title), "t": title, "u": "", "src": "Sample",
                                                     "w": (now - timedelta(days=j * 9)).strftime("%Y-%m-%d %H:%M"), "syms": [s_]}
     for j, title in enumerate(macro):
         typ, d, m, c = classify(title)

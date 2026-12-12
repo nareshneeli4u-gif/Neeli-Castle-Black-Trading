@@ -1,7 +1,66 @@
-# Big investors and fund houses whose buying and selling the Fundamentals tab tracks.
-# One name per line, written the way news headlines and exchange filings write it
-# (a shorter form like "3P Investment" also catches "3P Investment Managers").
-# Add or remove names any time; the next evening's update picks them up.
-3P Investment
-3P India Equity Fund
-Prashant Jain
+# Big investors whose buying and selling the Fundamentals tab tracks (news, exchange filings and NSE bulk/block deals).
+# Format:  Display name | Group | other ways the name is written (separated by ;)
+# Groups: Famous investor / Fund house / Foreign fund / Insurer & government
+# Add or remove lines any time; the next evening's update picks them up.
+3P Investment (Prashant Jain) | Famous investor | 3P Investment; 3P India Equity Fund; Prashant Jain
+Rekha Jhunjhunwala (Rare Enterprises) | Famous investor | Rekha Jhunjhunwala; Rare Enterprises; Rakesh Jhunjhunwala
+Radhakishan Damani | Famous investor | Radhakishan Damani; RK Damani; Bright Star Investments; Derive Investments
+Ashish Kacholia | Famous investor | Ashish Kacholia; Kacholia
+Vijay Kedia | Famous investor | Vijay Kedia; Kedia Securities
+Dolly Khanna | Famous investor | Dolly Khanna; Rajiv Khanna
+Mukul Agrawal | Famous investor | Mukul Agrawal; Mukul Mahavir Agrawal; Param Capital
+Sunil Singhania (Abakkus) | Famous investor | Sunil Singhania; Abakkus
+Porinju Veliyath | Famous investor | Porinju; Equity Intelligence India
+Ashish Dhawan | Famous investor | Ashish Dhawan
+Madhusudan Kela | Famous investor | Madhusudan Kela; Singularity Equity
+Nemish Shah (ENAM) | Famous investor | Nemish Shah; ENAM
+Anil Kumar Goel | Famous investor | Anil Kumar Goel
+Ramesh Damani | Famous investor | Ramesh Damani
+Akash Bhanshali | Famous investor | Akash Bhanshali; Akash Prakash Bhanshali
+Ashish Kacholia (Bengal Finance) | Famous investor | Bengal Finance and Investment
+Raamdeo Agrawal | Famous investor | Raamdeo Agrawal
+Shankar Sharma | Famous investor | Shankar Sharma; GQuant
+Manish Goel | Famous investor | Manish Goel
+Kenneth Andrade (Old Bridge) | Famous investor | Kenneth Andrade; Old Bridge
+Samir Arora (Helios) | Famous investor | Samir Arora; Helios Capital; Helios India
+Parag Parikh (PPFAS) | Fund house | PPFAS; Parag Parikh
+SBI Mutual Fund | Fund house | SBI Mutual Fund; SBI MF; SBI Funds Management
+HDFC Mutual Fund | Fund house | HDFC Mutual Fund; HDFC MF; HDFC Asset Management
+ICICI Prudential MF | Fund house | ICICI Prudential Mutual Fund; ICICI Prudential MF; ICICI Prudential Asset
+Nippon India MF | Fund house | Nippon India Mutual Fund; Nippon India MF; Nippon Life India
+Kotak Mutual Fund | Fund house | Kotak Mutual Fund; Kotak MF; Kotak Mahindra Asset
+Axis Mutual Fund | Fund house | Axis Mutual Fund; Axis MF
+Mirae Asset MF | Fund house | Mirae Asset Mutual Fund; Mirae Asset MF; Mirae Asset Investment
+Motilal Oswal MF | Fund house | Motilal Oswal Mutual Fund; Motilal Oswal MF; Motilal Oswal Asset
+Quant Mutual Fund | Fund house | Quant Mutual Fund; Quant MF; Quant Money Managers
+DSP Mutual Fund | Fund house | DSP Mutual Fund; DSP MF
+Aditya Birla Sun Life MF | Fund house | Aditya Birla Sun Life Mutual Fund; Aditya Birla Sun Life MF; ABSL MF
+UTI Mutual Fund | Fund house | UTI Mutual Fund; UTI MF
+Tata Mutual Fund | Fund house | Tata Mutual Fund; Tata MF
+Invesco Mutual Fund | Fund house | Invesco Mutual Fund; Invesco MF
+Bandhan Mutual Fund | Fund house | Bandhan Mutual Fund; Bandhan MF
+Franklin Templeton MF | Fund house | Franklin Templeton Mutual Fund; Franklin India
+White Oak Capital | Fund house | White Oak; WhiteOak
+Marcellus | Fund house | Marcellus
+GQG Partners | Foreign fund | GQG Partners; GQG
+Goldman Sachs | Foreign fund | Goldman Sachs
+Morgan Stanley | Foreign fund | Morgan Stanley
+BlackRock | Foreign fund | BlackRock
+Vanguard | Foreign fund | Vanguard
+Fidelity | Foreign fund | Fidelity
+Nomura | Foreign fund | Nomura
+Societe Generale | Foreign fund | Societe Generale; SocGen
+Citigroup | Foreign fund | Citigroup Global Markets
+BofA Securities | Foreign fund | BofA Securities; Merrill Lynch
+Government of Singapore (GIC) | Foreign fund | Government of Singapore; GIC Pte
+Norges Bank | Foreign fund | Norges Bank
+Abu Dhabi Investment Authority | Foreign fund | Abu Dhabi Investment Authority; ADIA
+Copthall Mauritius | Foreign fund | Copthall Mauritius
+Jupiter India Fund | Foreign fund | Jupiter India; Jupiter Fund
+Plutus Wealth | Foreign fund | Plutus Wealth Management
+LIC | Insurer & government | Life Insurance Corporation; LIC of India; LIC
+SBI Life | Insurer & government | SBI Life Insurance
+HDFC Life | Insurer & government | HDFC Life Insurance
+ICICI Prudential Life | Insurer & government | ICICI Prudential Life Insurance
+General Insurance Corporation | Insurer & government | General Insurance Corporation; GIC Re
+President of India / Govt OFS | Insurer & government | President of India; Government of India stake; Centre to sell

@@ -43,16 +43,32 @@ function drawRec() {
       <td>${techChips(r.s) || (r.p.rs != null ? rsb(r.p.rs) : "")}</td></tr>`; }).join("")}</tbody></table>`
     : '<p class="empty">No marked-down stock with improving news this week. Try "All marked-down names".</p>';
 }
+const MVF = {g: "", a: "", n: 40};
+const MVG = [["", "All"], ["Famous investor", "Famous investors"], ["Fund house", "Mutual funds"], ["Foreign fund", "Foreign funds"], ["Insurer & government", "Insurers & govt"], ["Institution", "Other institutions"], ["Deal news", "Deal news"]];
 function drawMoves() {
-  const M = N.moves || [];
+  const all = N.moves || [], q = ($("mvq").value || "").trim().toLowerCase(), strong = $("mvstrong").checked;
+  const M = all.filter(m => (!MVF.g || m.grp === MVF.g) && (!MVF.a || m.act.startsWith(MVF.a))
+    && (!q || (m.inv + " " + (m.syms || []).join(" ") + " " + m.t).toLowerCase().includes(q))
+    && (!strong || (m.syms || []).some(s => byS[s] && (byS[s][3] || (byS[s][9] || []).length))));
   $("mvn").textContent = M.length;
-  $("moves").innerHTML = M.length ? `<table class="mini fpt"><thead><tr><th>Date</th><th>Who</th><th>Action</th><th>Stock</th><th>Headline</th></tr></thead><tbody>${M.slice(0, 60).map(m =>
-    `<tr><td class="mut sm" style="white-space:nowrap">${when(m.w)}</td><td>${esc(m.inv)}</td><td><span class="fl ${m.act.startsWith("Bought") ? "pos" : m.act.startsWith("Sold") ? "neg" : "neu"}">${esc(m.act)}</span></td>
+  $("mvg").innerHTML = MVG.map(([k, t]) => { const n = k ? all.filter(m => m.grp === k).length : all.length;
+    return n || !k ? `<button class="pill sm" type="button" data-g="${esc(k)}" aria-pressed="${MVF.g === k}">${t} <small>${n}</small></button>` : ""; }).join("");
+  $("moves").innerHTML = M.length ? `<div class="scroll"><table class="mini fpt"><thead><tr><th>Date</th><th>Who</th><th>Action</th><th>Stock</th><th class="r">Value</th><th>What happened</th></tr></thead><tbody>${M.slice(0, MVF.n).map(m =>
+    `<tr><td class="mut sm" style="white-space:nowrap">${when(m.w)}</td><td><b>${esc(m.inv)}</b><div class="mut sm">${esc(m.grp || "")}</div></td>
+     <td><span class="fl ${m.act.startsWith("Bought") ? "pos" : m.act.startsWith("Sold") ? "neg" : "neu"}">${esc(m.act)}</span><div class="mut sm">${esc(m.kind || "")}</div></td>
      <td>${(m.syms || []).length ? m.syms.map(s => `<span class="fsg">${symLink(s)}${techChips(s)}</span>`).join(" ") : '<span class="mut">–</span>'}</td>
-     <td>${m.u ? `<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>` : esc(m.t)}</td></tr>`).join("")}</tbody></table>`
-    : '<p class="empty">No stake moves found yet. The list fills up as filings and news come in each evening, and keeps a year of history.</p>';
-  $("mvwho").textContent = "Tracked: " + (N.investors || []).join(", ") + ". To track more investors, tell me their names.";
+     <td class="r">${m.val != null ? "₹" + m.val.toLocaleString("en-IN") + " Cr" : ""}</td>
+     <td>${m.u ? `<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>` : esc(m.t)}</td></tr>`).join("")}</tbody></table></div>`
+    : '<p class="empty">No moves match. The list fills up each evening from NSE deal files, filings and news, and keeps a year of history.</p>';
+  $("mvmore").hidden = M.length <= MVF.n;
+  const G = {}; (N.investors || []).forEach(([n, g]) => (G[g] = G[g] || []).push(n));
+  $("mvwho").innerHTML = Object.entries(G).map(([g, ns]) => `<p><b>${esc(g)}:</b> ${esc(ns.join(", "))}</p>`).join("") + '<p class="fine">To add or remove names, just tell me.</p>';
 }
+$("mvg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; MVF.g = b.dataset.g; MVF.n = 40; drawMoves(); });
+$("mva").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; MVF.a = b.dataset.a; $("mva").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); MVF.n = 40; drawMoves(); });
+$("mvq").addEventListener("input", () => { MVF.n = 40; drawMoves(); });
+$("mvstrong").addEventListener("change", () => { MVF.n = 40; drawMoves(); });
+$("mvmore").addEventListener("click", () => { MVF.n += 40; drawMoves(); });
 function drawPicks() {
   const rows = Object.entries(N.tally).filter(([s, t]) => t.pos > 0 && t.neg === 0).map(([s, t]) => {
     const r = byS[s] || [];
