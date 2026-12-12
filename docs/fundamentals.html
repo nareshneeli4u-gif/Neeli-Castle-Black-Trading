@@ -644,6 +644,7 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
 .fi{border:1px solid var(--rule);border-left:4px solid var(--rule2);border-radius:14px;background:var(--card);padding:10px 14px;margin:10px 0}
 .fi.pos{border-left-color:#2f9e5b}.fi.neg{border-left-color:#d64535}.fi.sec{border-left-color:#4a72d1}.fi.rev{border-left-color:#d4a21c}
 .fih{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fty{font-size:13.5px}.famt{font:700 12.5px var(--mono);color:var(--ink2);margin:0 4px}
+.fdu{font:600 11.5px var(--sans);padding:1px 8px;border-radius:999px;border:1px solid var(--rule2);color:var(--ink2)}
 .fmeta{margin-left:auto;font-size:12.5px;color:var(--mut)}
 .fht{font-size:16px;margin:6px 0 4px;line-height:1.35}.fht a{color:var(--ink);text-decoration:none}.fht a:hover{text-decoration:underline}
 .fsyms{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0}.fsg{display:inline-flex;gap:5px;align-items:center}.fsym{font-weight:700}
@@ -791,7 +792,7 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
     <div class="pills" id="pills"></div>
   </div>
 </header>
-<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#fpicks">Good news + strong chart</a><a href="#fwatch">My watchlist news</a><a href="#ffeed">All news</a><a href="#fsect">Sector impact</a><a href="#fhow">How we read news</a><a href="scans.html">Scans →</a></nav>
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#fpicks">Good news + strong chart</a><a href="#frec">Recovery watch</a><a href="#fmoves">Big investor moves</a><a href="#fwatch">My watchlist news</a><a href="#ffeed">All news</a><a href="#fsect">Sector impact</a><a href="#fhow">How we read news</a><a href="scans.html">Scans →</a></nav>
 
 <section class="sec" id="fpicks" style="--acc:var(--up);--ic:'↑'">
   <div class="sh"><h2>Good news + strong chart <span class="cnt" id="pickn"></span></h2></div>
@@ -801,6 +802,23 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
     <button class="pill sm" type="button" data-k="all" aria-pressed="false">All with good news</button>
   </div>
   <div class="fpk" id="picks"></div>
+</section>
+
+<section class="sec" id="frec" style="--acc:var(--g);--ic:'↻'">
+  <div class="sh"><h2>Recovery watch <span class="cnt" id="recn"></span></h2></div>
+  <p class="desc">The value lens: good businesses the market has marked down, where the <b>news is improving</b> (better results, raised guidance, new orders or capacity) while the share price is still well below its high. The price fall may be a temporary problem, not a permanent one. These are ideas to research, not buy signals: wait for the chart to confirm (back above the 21-day line, RS rising, then a base).</p>
+  <div class="filters" id="recf">
+    <button class="pill sm" type="button" data-r="turn" aria-pressed="true">Price turning up</button>
+    <button class="pill sm" type="button" data-r="all" aria-pressed="false">All marked-down names with good news</button>
+  </div>
+  <div id="rec"></div>
+</section>
+
+<section class="sec" id="fmoves" style="--acc:var(--l);--ic:'◈'">
+  <div class="sh"><h2>Big investor moves <span class="cnt" id="mvn"></span></h2></div>
+  <p class="desc">What well-known long-term investors bought or sold, from stake filings and news, kept for a year. Their buying is a research lead, not a reason to buy: they hold for years, size positions carefully and accept that a quarter of their picks lose money. Check the chart and your own rules before acting.</p>
+  <div id="moves"></div>
+  <p class="fine" id="mvwho"></p>
 </section>
 
 <section class="sec" id="fwatch" style="--acc:var(--y);--ic:'★'">
@@ -837,6 +855,10 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
       <li><b>Size it against the company.</b> A ₹500 Cr order is huge for a ₹2,000 Cr company and nothing for a ₹2 lakh Cr one. Where the headline gives an amount, we show it so you can compare it with yearly sales.</li>
       <li><b>Ask what was already known.</b> Was it in the guidance? Did the stock already run up before the news? If yes, much of it may be in the price.</li>
       <li><b>Read past the headline.</b> Profit jumps from one-off gains, "adjusted" margins and orders spread over many years look better than they are. Each item tells you what to check.</li>
+      <li><b>Temporary or permanent?</b> A fire, a strike, costly raw materials or a weak quarter usually pass; a lost licence, a governance problem or a shrinking market do not. Each item shows how long its effect is likely to last.</li>
+      <li><b>Think two years ahead.</b> The market prices next year's profits. A stock that looks costly today can be cheap on profits two years out if growth is real, and a cheap-looking stock at peak profits can be expensive.</li>
+      <li><b>Value each sector its own way.</b> Banks on book value and bad loans, capital goods on order book, metals and cement on mid-cycle profits, consumer and pharma on growth and returns. One P/E rule for all sectors misses good ideas.</li>
+      <li><b>Few big winners make the money.</b> Long-term investors are wrong on about a quarter of their picks; a handful of large winners pays for all the losers. That only works if losses stay small, which is why your stop and position size rules matter.</li>
       <li><b>Let the chart decide when.</b> Good news on a stock in Stage 2 with high RS is the best combination. Good news on a falling stock often needs time.</li>
     </ol>
     <p class="fine">Labels come from simple word rules, so they can be wrong: always open the source before acting. For study only, not buy or sell advice.</p>
@@ -870,7 +892,7 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"built":"2026-12-12T17:35","note":"","counts":{"stage2":224,"leaders":204},"top_secs":["Healthcare","Textiles","Automobile and Auto Components","Services","Consumer Services","Realty","Media Entertainment & Publication"],"read":"mixed","swing_counts":{"ready":52,"breakout":4,"pullback":25},"asof_txt":"11 Dec 2026","built_txt":"12 Dec 2026, 05:35 PM","n":1150,"asof":"2026-12-11","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]]}</script>
+<script id="data" type="application/json">{"swing_counts":{"ready":52,"breakout":4,"pullback":25},"note":"","built_txt":"12 Dec 2026, 06:37 PM","n":1150,"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof":"2026-12-11","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"built":"2026-12-12T18:37","counts":{"stage2":224,"leaders":204},"asof_txt":"11 Dec 2026","top_secs":["Healthcare","Textiles","Automobile and Auto Components","Services","Consumer Services","Realty","Media Entertainment & Publication"],"read":"mixed"}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -1461,7 +1483,8 @@ const QUOTES = [
 // Fundamentals & news: data/news.json (collected each evening) joined with data/index.json (RS, Stage 2, scans)
 const LAB = {pos: "Positive", neg: "Negative", sec: "Sector news", neu: "Neutral", rev: "Read yourself"};
 const SCOPE = {company: "Company", market: "Market", macro: "RBI · SEBI · Govt", global: "World"};
-let N = null, I = null, byS = {}, scanName = {}, shownN = 60;
+let N = null, I = null, byS = {}, scanName = {}, shownN = 60, PR = {};
+const REC_TYPES = new Set(["Strong results", "Guidance raised", "Beyond guidance", "Order win", "Capacity expansion", "Big investment plan", "Promoter buying", "Demerger / value unlock", "Drug / product approval", "Rating upgrade"]);
 const F = {lab: "all", pick: "strong"};
 
 function techChips(s) {
@@ -1477,7 +1500,7 @@ const amt = a => a == null ? "" : `<span class="famt">₹${a >= 100 ? Math.round
 function fItem(x, wide) {
   const secs = (x.sec || []).map(v => `<p class="fsx">${v.up.length ? `<span class="up">Helps: ${esc(v.up.join(", "))}</span>` : ""}${v.up.length && v.down.length ? " · " : ""}${v.down.length ? `<span class="dn">Hurts: ${esc(v.down.join(", "))}</span>` : ""} <span class="mut">(${esc(v.why)})</span></p>`).join("");
   return `<article class="fi ${x.l}">
-    <div class="fih"><span class="fl ${x.l}">${LAB[x.l]}</span>${x.ty ? `<b class="fty">${esc(x.ty)}</b>` : ""}${amt(x.a)}<span class="fmeta">${esc(x.src)} · ${when(x.w)}</span></div>
+    <div class="fih"><span class="fl ${x.l}">${LAB[x.l]}</span>${x.ty ? `<b class="fty">${esc(x.ty)}</b>` : ""}${amt(x.a)}${x.du ? `<span class="fdu" title="How long the effect is likely to last">${esc(x.du)}</span>` : ""}<span class="fmeta">${esc(x.src)} · ${when(x.w)}</span></div>
     <h3 class="fht">${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}</h3>
     ${x.y.length ? `<div class="fsyms">${x.y.map(s => `<span class="fsg">${symLink(s)}${techChips(s)}</span>`).join("")}</div>` : x.co ? `<div class="fsyms mut">${esc(x.co)}</div>` : ""}
     ${x.m && x.l !== "rev" || x.ty ? `<p class="fmean">${esc(x.m)}${x.c && x.c !== "Nothing to do." ? ` <span class="fchk">Check: ${esc(x.c)}</span>` : ""}</p>` : ""}
@@ -1485,6 +1508,33 @@ function fItem(x, wide) {
   </article>`;
 }
 
+// value lens: price marked down, business news improving
+function drawRec() {
+  const turnOnly = ($("recf").querySelector("[aria-pressed=true]") || {}).dataset?.r !== "all";
+  const rows = Object.entries(N.tally).filter(([s, t]) => t.neg === 0 && t.types.some(x => REC_TYPES.has(x)) && PR[s] && (PR[s].from_high ?? 0) <= -20).map(([s, t]) => {
+    const p = PR[s], e = p.ema || {}, turning = (e.e21 ?? -1) > 0 || (p.rsd ?? 0) > 0;
+    return {s, t, p, turning, score: (turning ? 50 : 0) + (p.rs ?? 0) / 2 + t.pos * 5};
+  }).filter(r => !turnOnly || r.turning).sort((a, b) => b.score - a.score).slice(0, 30);
+  $("recn").textContent = rows.length;
+  $("rec").innerHTML = rows.length ? `<table class="mini fpt"><thead><tr><th>Stock</th><th>Improving news</th><th>Price</th><th>Chart</th></tr></thead><tbody>${rows.map(r => {
+    const news = N.items.filter(x => x.l === "pos" && x.y.includes(r.s) && REC_TYPES.has(x.ty)).slice(0, 2), e = r.p.ema || {};
+    const sig = [(e.e21 ?? -1) > 0 ? "back above the 21-day line" : "still under the 21-day line", (r.p.rsd ?? 0) > 0 ? "RS rising" : "RS not rising yet", (e.e200 ?? -1) > 0 ? "above 200-day line" : "under 200-day line"];
+    return `<tr><td class="sym">${symLink(r.s)}<div class="mut sm">${esc(r.p.group || "")}</div></td>
+      <td>${news.map(x => `<div><b class="fty">${esc(x.ty)}</b>${amt(x.a)} ${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}</div>`).join("")}</td>
+      <td><b class="dn">${pct(r.p.from_high)}</b> <span class="mut sm">from high</span><div class="mut sm">${sig.join(" · ")}</div></td>
+      <td>${techChips(r.s) || (r.p.rs != null ? rsb(r.p.rs) : "")}</td></tr>`; }).join("")}</tbody></table>`
+    : '<p class="empty">No marked-down stock with improving news this week. Try "All marked-down names".</p>';
+}
+function drawMoves() {
+  const M = N.moves || [];
+  $("mvn").textContent = M.length;
+  $("moves").innerHTML = M.length ? `<table class="mini fpt"><thead><tr><th>Date</th><th>Who</th><th>Action</th><th>Stock</th><th>Headline</th></tr></thead><tbody>${M.slice(0, 60).map(m =>
+    `<tr><td class="mut sm" style="white-space:nowrap">${when(m.w)}</td><td>${esc(m.inv)}</td><td><span class="fl ${m.act.startsWith("Bought") ? "pos" : m.act.startsWith("Sold") ? "neg" : "neu"}">${esc(m.act)}</span></td>
+     <td>${(m.syms || []).length ? m.syms.map(s => `<span class="fsg">${symLink(s)}${techChips(s)}</span>`).join(" ") : '<span class="mut">–</span>'}</td>
+     <td>${m.u ? `<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>` : esc(m.t)}</td></tr>`).join("")}</tbody></table>`
+    : '<p class="empty">No stake moves found yet. The list fills up as filings and news come in each evening, and keeps a year of history.</p>';
+  $("mvwho").textContent = "Tracked: " + (N.investors || []).join(", ") + ". To track more investors, tell me their names.";
+}
 function drawPicks() {
   const rows = Object.entries(N.tally).filter(([s, t]) => t.pos > 0 && t.neg === 0).map(([s, t]) => {
     const r = byS[s] || [];
@@ -1548,6 +1598,7 @@ async function fBoot() {
   try {
     const [a, b] = await Promise.all([fetch("data/news.json", {cache: "no-cache"}), fetch("data/index.json", {cache: "no-cache"})]);
     N = await a.json(); I = await b.json();
+    try { PR = await (await fetch("data/stocks.json", {cache: "no-cache"})).json(); } catch (e) { PR = {}; }
   } catch (e) {
     $("feed").innerHTML = '<p class="empty">News has not been collected yet. It appears after the next evening update.</p>'; return;
   }
@@ -1555,8 +1606,9 @@ async function fBoot() {
   (I.scans || []).forEach(x => { if (!x.m && x.id !== "most") scanName[x.id] = x.name; });
   const hq = decodeURIComponent((location.hash.match(/q=([^&]+)/) || [])[1] || "");
   if (hq) { $("qf").value = hq; $("stockf").checked = true; setTimeout(() => $("ffeed").scrollIntoView(), 50); }
-  drawLabs(); drawPicks(); fnWatch(); drawFeed(); drawSect(); drawSrc();
+  drawLabs(); drawRec(); drawMoves(); drawPicks(); fnWatch(); drawFeed(); drawSect(); drawSrc();
 }
+$("recf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("recf").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawRec(); });
 $("labf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.lab = b.dataset.l; shownN = 60; drawLabs(); drawFeed(); });
 $("pickf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.pick = b.dataset.k; $("pickf").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawPicks(); });
 ["scopef", "dayf", "stockf"].forEach(id => $(id).addEventListener("change", () => { shownN = 60; drawFeed(); }));
