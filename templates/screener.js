@@ -4,6 +4,21 @@ const ON = new Set(); const ORDERED = [];          // chips in the order they we
 let VIEW = "charts", TF = "d", SHOW = 30;
 
 const ema = p => p.ema || {};
+// classic pivot points: daily from yesterday's high/low/close, weekly from last week's
+const PVC = {};
+function pivOf(sym) {
+  if (sym in PVC) return PVC[sym];
+  if (!BR || !BR.s[sym]) return PVC[sym] = null;
+  const [, h, l, c] = BR.s[sym], n = c.length, d = BR.d;
+  if (n < 12 || c[n - 1] == null || c[n - 2] == null || c[n - 3] == null) return PVC[sym] = null;
+  const pp = (h[n - 2] + l[n - 2] + c[n - 2]) / 3, ppY = (h[n - 3] + l[n - 3] + c[n - 3]) / 3;
+  const wk = i => { const t = new Date(d[i].replace(/(\d+) (\w+) (\d+)/, "$1 $2 20$3")); return Math.floor((t.getTime() / 864e5 + 3) / 7); };
+  const cw = wk(n - 1); let j = n - 1; while (j > 0 && wk(j) === cw) j--;
+  const pw = wk(j); let H = -Infinity, L = Infinity, C = c[j];
+  for (let i = j; i >= 0 && wk(i) === pw; i--) { if (h[i] != null) { H = Math.max(H, h[i]); L = Math.min(L, l[i]); } }
+  const wpp = (H + L + C) / 3;
+  return PVC[sym] = {pp, cross: c[n - 2] <= ppY && c[n - 1] > pp, wpp, wabove: c[n - 1] > wpp};
+}
 // daily RSI 14 (Wilder) and its 14-day simple average, same as the "RSI 14 + MA" TradingView script
 const RSIC = {};
 function rsiOf(sym) {
@@ -41,6 +56,14 @@ const CHIPS = [
     ["dlv", "Delivery above normal", "More shares taken home than usual", p => p.deliv != null && p.deliv_avg != null && p.deliv > p.deliv_avg],
     ["liq", "₹5 Cr+ a day", "Trades at least ₹5 Cr a day", p => (p.turn ?? 0) >= 5],
   ]],
+  ["Pivot & segment", [
+    ["xpiv", "Crossed daily pivot", "Closed above today's pivot point after closing below it yesterday", (p, s) => { const x = pivOf(s); return !!x && x.cross; }],
+    ["wpiv", "Above weekly pivot", "Closed above this week's pivot point (from last week's high, low and close)", (p, s) => { const x = pivOf(s); return !!x && x.wabove; }],
+    ["ipo", "Recent IPO", "Listed on NSE in the last 12 months", p => p.ipo != null],
+    ["fno", "F&O stocks", "Has futures and options (large, liquid names)", p => p.fno === true],
+    ["nofno", "Not in F&O", "No futures and options", p => p.fno === false],
+    ["nobe", "Exclude BE series", "Leave out trade-to-trade (BE) stocks, where every trade must be delivered", p => p.ser !== "BE"],
+  ]],
   ["News", [
     ["gnews", "Good news this week", "Positive company news in the Fundamentals tab", (p, s) => (NW[s] || {}).pos > 0],
     ["nobad", "No bad news", "No negative company news this week", (p, s) => !((NW[s] || {}).neg > 0)],
@@ -49,7 +72,8 @@ const CHIPS = [
 const PRESETS = [
   ["Staircase: tight after a run", ["st2", "rs70", "hi10", "tight", "dry", "liq"], "Big move up → rest → tightness. The coiled spring."],
   ["Leaders near highs", ["st2", "rs80", "hi10", "ema", "liq"], "The strongest stocks, closest to new highs."],
-  ["Breaking out on volume", ["st2", "rs70", "vol", "hi10", "liq", "sc:breakout"], "Today's breakouts with real volume."],
+  ["Breaking out on volume", ["st2", "rs70", "vol", "liq", "sc:breakout"], "Today's breakouts with real volume."],
+  ["IPOs acting strong", ["ipo", "rs70", "hi10", "liq"], "Listed in the last year, strong and near the high since listing."],
   ["Good news + strong chart", ["gnews", "nobad", "st2", "rs70", "liq"], "A business change, and the chart agrees."],
   ["EMAs squeezing in Stage 2", ["st2", "sqz", "rs70", "liq"], "10/21/50 lines bunched together: a move is coming."],
 ];
@@ -67,7 +91,7 @@ function passes(s, keys) {
 
 function drawChips() {
   const groups = CHIPS.map(([g, xs]) => [g, xs.map(([k]) => k)]);
-  const setups = SCN.filter(x => !x.m && x.id !== "most" && x.n > 0 && x.cat !== "Strength").map(x => "sc:" + x.id);
+  const setups = SCN.filter(x => x.id !== "most").map(x => "sc:" + x.id);   // every scan, including the ones folded into the core lists
   groups.push(["In today's scans", setups]);
   $("chipgroups").innerHTML = groups.map(([g, ks]) => `<div class="sg-row"><span class="sg-l">${esc(g)}</span><div class="sg-c">${ks.map(k => {
     const c = chipOf(k); if (!c) return ""; const n = ALL.filter(s => passes(s, [...ON].filter(x => x !== k).concat(k))).length;

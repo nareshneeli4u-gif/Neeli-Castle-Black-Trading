@@ -56,6 +56,19 @@ def main():
         pass
     D = analyze.analyze(bhav, idx, uni, industry.load(data_dir), industry.load_themes(data_dir), fetch.load_size(data_dir))
     D["note"] = note
+    try:                                        # extra facts for the Screener: F&O, series (EQ / BE), recent IPO
+        prof = (D.get("sc") or {}).get("profiles") or {}
+        fno = fetch.load_fno(data_dir)
+        last = bhav[bhav["date"] == bhav["date"].max()]
+        ser = dict(zip(last["symbol"], last["series"]))
+        ipo = {x["sym"]: x.get("days") for x in (D.get("ipos") or []) if isinstance(x, dict) and x.get("sym")}
+        for s_, p_ in prof.items():
+            p_["fno"] = s_ in fno if fno else None
+            p_["ser"] = ser.get(s_)
+            p_["ipo"] = ipo.get(s_)
+        print(f"[screener] F&O list {len(fno)} stocks, {len(ipo)} recent IPOs", flush=True)
+    except Exception as e:
+        print("[screener] extras skipped:", type(e).__name__, e, flush=True)
     try:                                        # chart ids for the Zerodha and Dhan links
         import shutil
         bp = os.path.join(data_dir, "broker_ids.json")

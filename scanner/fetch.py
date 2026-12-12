@@ -221,6 +221,14 @@ def _old(path, days=7):
     return not os.path.exists(path) or time.time() - os.path.getmtime(path) > days * 86400
 
 
+def load_fno(data_dir):
+    p = os.path.join(data_dir, "fno.csv")
+    try:
+        return set(pd.read_csv(p)["symbol"].astype(str).str.strip())
+    except Exception:
+        return set()
+
+
 def update_extras(net, data_dir):
     """Once a week: company size lists (Nifty 100 / Midcap 150 / Smallcap 250 / Microcap 250)
     and the chart ids Zerodha Kite and Dhan need for their chart links."""
@@ -241,6 +249,21 @@ def update_extras(net, data_dir):
             out.append(f"size lists {len(rows)}")
         else:
             out.append("size lists not available")
+    fpath = os.path.join(data_dir, "fno.csv")         # stocks with futures & options (for the Screener's F&O filter)
+    if _old(fpath):
+        raw = net.get(f"{BASE}/content/fo/fo_mktlots.csv")
+        try:
+            df = pd.read_csv(io.BytesIO(raw)) if raw else None
+            if df is not None:
+                df.columns = [str(c).strip().upper() for c in df.columns]
+                col = "SYMBOL" if "SYMBOL" in df.columns else df.columns[1]
+                syms = [str(x).strip() for x in df[col] if str(x).strip() and str(x).strip().upper() not in ("SYMBOL", "NAN")]
+                syms = [x for x in syms if not x.upper().startswith(("NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "NIFTYNXT"))]
+                if len(syms) > 100:
+                    pd.DataFrame({"symbol": sorted(set(syms))}).to_csv(fpath, index=False)
+                    out.append(f"F&O list {len(set(syms))}")
+        except Exception as e:
+            log("could not read F&O list", e)
     bpath = os.path.join(data_dir, "broker_ids.json")
     if _old(bpath):
         ids = {}
