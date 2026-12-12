@@ -141,6 +141,27 @@ function loadState() {
 const savedList = () => { try { return JSON.parse(store("msd-screens") || "[]"); } catch (e) { return []; } };
 function applyKeys(keys, sel) { ON.clear(); ORDERED.length = 0; keys.forEach(k => { ON.add(k); ORDERED.push(k); }); ["fsec", "fgrp", "fsize"].forEach(id => $(id).value = (sel || {})[id] || ""); SHOW = 30; redraw(); }
 
+// sector and industry lists: numbered by today's rank, or A-Z
+let ORD = (() => { try { return store("msd-ord") || "rank"; } catch (e) { return "rank"; } })();
+function fillLists() {
+  const cnt = k => { const m = {}; ALL.forEach(s => { const v = P[s][k]; if (v) m[v] = (m[v] || 0) + 1; }); return m; };
+  const SR = {}; (D.secrank || []).forEach(([n, r, w]) => SR[n] = {r, w});
+  // industry ranks only (some small groups fall back to a sector-level rank, which would not compare)
+  const GR = {}, ofMax = Math.max(0, ...ALL.map(s => (P[s].grp || {}).of || 0));
+  ALL.forEach(s => { const g = P[s].grp; if (g && g.name && g.rank && g.of === ofMax) GR[g.name] = {r: g.rank, of: g.of}; });
+  const mv = x => x && x.w && x.r ? (x.w > x.r ? ` ▲${x.w - x.r}` : x.w < x.r ? ` ▼${x.r - x.w}` : "") : "";
+  const build = (id, counts, R, allLab) => {
+    const keep = $(id).value;
+    const names = Object.keys(counts).sort((a, b) => ORD === "az" ? a.localeCompare(b) : ((R[a] || {}).r ?? 999) - ((R[b] || {}).r ?? 999) || a.localeCompare(b));
+    $(id).innerHTML = `<option value="">${allLab}</option>` + names.map(n => { const x = R[n];
+      const lab = ORD === "az" ? `${n}${x ? `  · #${x.r}` : ""}` : `${x ? `#${x.r}  ` : "–  "}${n}`;
+      return `<option value="${esc(n)}">${esc(lab)} (${counts[n]})${mv(x)}</option>`; }).join("");
+    $(id).value = keep;
+  };
+  build("fsec", cnt("sector"), SR, "All sectors");
+  build("fgrp", cnt("group"), GR, "All industries");
+  document.querySelectorAll("[data-ord]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ord === ORD)));
+}
 async function sBoot() {
   $("out").innerHTML = '<p class="empty">Loading all stocks…</p>';
   try {
@@ -150,8 +171,7 @@ async function sBoot() {
     try { const n = await g("data/news.json"); Object.entries(n.tally || {}).forEach(([s, t]) => NW[s] = t); } catch (e) {}
   } catch (e) { $("out").innerHTML = '<p class="empty">Could not load the data. Try again in a minute.</p>'; return; }
   ALL = Object.keys(P);
-  const opts = (id, vals) => $(id).insertAdjacentHTML("beforeend", [...new Set(vals)].filter(Boolean).sort().map(v => `<option>${esc(v)}</option>`).join(""));
-  opts("fsec", ALL.map(s => P[s].sector)); opts("fgrp", ALL.map(s => P[s].group));
+  fillLists();
   if (matchMedia("(max-width:760px)").matches) $("fmore").open = false;   // on the phone, the charts come first
   loadState();
   if (!ON.size && !location.hash) applyKeys(["st2", "rs70", "liq"]);
@@ -180,4 +200,5 @@ $("ssort").addEventListener("change", drawOut);
 $("smore").addEventListener("click", () => { SHOW += 30; drawOut(); });
 document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { VIEW = b.dataset.v; document.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); $("tfg").hidden = VIEW !== "charts"; drawOut(); saveState(); }));
 document.querySelectorAll("[data-tf]").forEach(b => b.addEventListener("click", () => { TF = b.dataset.tf; document.querySelectorAll("[data-tf]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawOut(); saveState(); }));
+document.querySelectorAll("[data-ord]").forEach(b => b.addEventListener("click", () => { ORD = b.dataset.ord; store("msd-ord", ORD); fillLists(); }));
 sBoot();

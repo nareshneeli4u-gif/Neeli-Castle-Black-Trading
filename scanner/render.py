@@ -10,7 +10,10 @@ PAGES = {"index.html": "aplus", "scans.html": "scans", "stock.html": "stock", "m
 def _data_for(page, D):
     keep = {"asof", "asof_txt", "n", "note", "built", "built_txt", "read", "reads", "top_secs", "counts", "swing_counts", "verdict"}
     if page in ("journal", "funda", "screener"):
-        return {k: D[k] for k in keep}
+        out = {k: D[k] for k in keep}
+        if page == "screener":                      # today's sector ranking, for the sector list
+            out["secrank"] = [[x.get("name"), x.get("rank"), x.get("was")] for x in (D.get("sectors") or [])]
+        return out
     if page == "stock":
         d = {k: D[k] for k in keep}
         d["mode"] = D["ap"]["cycle"].get("mode", "half")
