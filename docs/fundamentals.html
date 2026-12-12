@@ -3,11 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Naresh Neeli · Castle Black Trading</title>
-<meta name="theme-color" content="#f5f5f7">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Fundamentals & news · Castle Black Trading</title>
+<meta name="theme-color" content="#f8f9fa">
 <script>try{var t=localStorage.getItem("msd-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 /*
@@ -458,7 +455,7 @@ h2 .cnt:empty{display:none}
 .kpi{border:0;border-radius:16px;background:var(--paper);padding:12px 14px}
 .kpi b{font:700 clamp(24px,3.4vw,32px)/1.1 var(--disp);letter-spacing:-.03em}
 .kpi.stg.s2{background:#e3f6ea}.kpi.stg.s4{background:#fde7e4}.kpi.stg.s3{background:#fdf3dc}.kpi.stg.s1{background:#e8edfd}
-.flow .st{border:0;border-radius:14px;background:var(--paper)}.flow .st.last{background:var(--ac);color:#fff}.flow .st.last b,.flow .st.last small{color:#fff;opacity:.9}
+.flow .st{border:0;border-radius:14px;background:var(--paper)}.flow .st.last{background:var(--ac);color:var(--acf)}.flow .st.last b,.flow .st.last small{color:var(--acf);opacity:.85}
 .scard{border:1px solid var(--rule);border-radius:18px;background:var(--card);box-shadow:var(--sh2)}
 .scard:hover{transform:translateY(-2px);box-shadow:var(--sh);border-color:var(--rule2)}
 .scard .sic{border:0;background:var(--paper2);border-radius:10px}
@@ -467,7 +464,7 @@ h2 .cnt:empty{display:none}
 .score{border:0;border-radius:14px;box-shadow:none;background:var(--acs);color:var(--ac);font:700 21px/1 var(--disp)}
 .score small{color:var(--ac);opacity:.8}
 .rk{border:0;box-shadow:none;border-radius:11px;background:var(--paper2);font:700 18px/1 var(--disp);color:var(--ink)}
-.secs>li:first-child .rk{background:var(--ac);color:#fff}
+.secs>li:first-child .rk{background:var(--ac);color:var(--acf)}
 .plan{border:0;border-radius:14px;background:#eaf6ef}[data-theme=dark] .plan{background:#13261c}
 .plan div{border-color:rgba(0,0,0,.06)}
 .vd div{border:0;border-radius:14px;background:var(--paper)}.vd div.on{box-shadow:none;border:0}
@@ -477,16 +474,16 @@ h2 .cnt:empty{display:none}
 /* controls: capsules and iOS segmented controls */
 .pill,.tab,.tog,.wbtn{border:0;border-radius:999px;background:rgba(120,120,128,.12);box-shadow:none;color:var(--ink);font:600 14px var(--sans);letter-spacing:-.01em}
 .pill:hover,.tab:hover,.tog:hover,.wbtn:hover{background:rgba(120,120,128,.2);color:var(--ink)}
-.pill[aria-pressed=true],.tab[aria-current=page],.wbtn[aria-pressed=true]{background:var(--ac);color:#fff}
+.pill[aria-pressed=true],.tab[aria-current=page],.wbtn[aria-pressed=true]{background:var(--ac);color:var(--acf)}
 .pill.sm{min-height:32px;font-size:13px}
-.tog.srch{background:var(--ac);color:#fff}.tog.srch:hover{background:var(--ac);filter:brightness(1.08)}
+.tog.srch{background:var(--ac);color:var(--acf)}.tog.srch:hover{background:var(--ac);filter:brightness(1.08)}
 .tab:active,.pill:active{transform:scale(.97)}
 .rng{border:0;border-radius:10px;background:rgba(120,120,128,.12);padding:2px}
 .rng button{border-radius:8px;font:600 13.5px var(--sans);color:var(--ink)}
 .rng button.on,.rng button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)}
 [data-theme=dark] .rng button.on{background:#636366}
 .hide{border:0;background:rgba(120,120,128,.12);font:600 12px var(--sans);text-transform:none;letter-spacing:0;color:var(--mut);border-radius:999px}
-.sec.hid{background:var(--card);opacity:.8}.sec.hid .hide{background:var(--ac);color:#fff}
+.sec.hid{background:var(--card);opacity:.8}.sec.hid .hide{background:var(--ac);color:var(--acf)}
 .spill{border:0;box-shadow:none;background:rgba(120,120,128,.12);color:var(--ink);font:600 12.5px var(--sans);text-transform:none;letter-spacing:0}
 .spill:not(.w){background:var(--acs);color:var(--ac)}
 .stamp{border:0;box-shadow:none;background:rgba(120,120,128,.12);border-radius:999px;font:500 12.5px var(--sans)}
@@ -521,19 +518,19 @@ tbody tr:hover td{background:rgba(120,120,128,.06)}
 .side-h{font:600 11.5px var(--sans);letter-spacing:.06em;color:var(--mut)}
 .sl,.morel summary{font:600 15px var(--sans);min-height:40px;border:0;border-radius:10px;letter-spacing:-.01em}
 .sl:hover,.morel summary:hover{background:rgba(120,120,128,.12)}
-.sl[aria-current=page]{background:var(--ac);color:#fff;border:0;box-shadow:0 2px 8px rgba(0,113,227,.3)}
+.sl[aria-current=page]{background:var(--ac);color:var(--acf);border:0;box-shadow:0 2px 8px rgba(0,113,227,.3)}
 .morel a[aria-current=page]{background:var(--acs);color:var(--ac)}
 .sub a,.sub button{font:500 14.5px var(--sans);border-left:0;border-radius:8px;padding:6px 12px;color:var(--ink2)}
 .sub a:hover,.sub button:hover{background:rgba(120,120,128,.12)}
 .sub a.on{background:rgba(120,120,128,.14);color:var(--ink);font-weight:600}
-.wc{border:0;background:var(--ac);color:#fff}
-.unhide{border:0;border-radius:12px;box-shadow:none;background:rgba(120,120,128,.12);font:600 14px var(--sans)}.unhide:hover{background:var(--ac);color:#fff}
+.wc{border:0;background:var(--ac);color:var(--acf)}
+.unhide{border:0;border-radius:12px;box-shadow:none;background:rgba(120,120,128,.12);font:600 14px var(--sans)}.unhide:hover{background:var(--ac);color:var(--acf)}
 .themeb{background:rgba(120,120,128,.12)}
 /* panels */
 .sbox,.tbox{border:0;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
 .tbox{border-radius:20px 0 0 20px}
 .thead h3{font:700 22px var(--disp);letter-spacing:-.025em;text-transform:none;font-stretch:normal}
-.tout div{border:0;border-radius:14px;background:var(--paper)}.tout .big{background:var(--ac);color:#fff}.tout .big span{color:#fff}
+.tout div{border:0;border-radius:14px;background:var(--paper)}.tout .big{background:var(--ac);color:var(--acf)}.tout .big span{color:var(--acf)}
 .sov,.tpanel{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .toast{border-radius:999px;background:rgba(29,29,31,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 /* phone */
@@ -630,7 +627,7 @@ tbody tr:hover td{background:rgba(120,120,128,.06)}
 .nbl .nck{flex-basis:100%;font-size:12.5px}
 .sbc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sres a.sbchip,.sbchip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;background:var(--card);border:1px solid var(--rule2);font:600 13px var(--sans);color:var(--ink);text-decoration:none;min-height:0}
-.sres a.sbchip.core,.sbchip.core{border-color:var(--ac);color:var(--ac)}.sres a.sbchip.go,.sbchip.go{background:var(--ac);color:#fff;border-color:var(--ac)}
+.sres a.sbchip.core,.sbchip.core{border-color:var(--ac);color:var(--ac)}.sres a.sbchip.go,.sbchip.go{background:var(--ac);color:var(--acf);border-color:var(--ac)}
 .inscan{font-style:normal;color:var(--up);font-weight:700}
 /* finder + strongest stocks */
 .fres{display:grid;gap:8px}
@@ -664,12 +661,71 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
 .qb:hover{background:rgba(120,120,128,.22)}.qon{border:0;background:none;color:var(--mut);font:600 13.5px var(--sans);cursor:pointer;padding:0}
 .qbar:has(.qon){padding:6px 16px;box-shadow:none;background:none;border-style:dashed}
 @media (max-width:640px){.qt p{font-size:14.5px}.qm{font-size:24px}}
+/* ===== Castle Black v2: charcoal brand, hairline borders, tabular numbers ===== */
+:root{--paper:#f8f9fa;--paper2:#f2f4f7;--card:#fff;--ink:#101828;--ink2:#475467;--mut:#667085;--rule:#e4e7ec;--rule2:#d0d5dd;
+--ac:#111315;--acs:rgba(17,19,21,.07);--acf:#fff;--link:#1f4fd1;--live:#0e7c5b;
+--sh:0 1px 2px rgba(16,24,40,.04);--sh2:0 1px 2px rgba(16,24,40,.04);
+--mono:ui-monospace,"SF Mono","Cascadia Mono","Segoe UI Mono",Menlo,Consolas,monospace}
+[data-theme=dark]{--paper:#0b0c0e;--paper2:#1d2025;--card:#15171a;--ink:#f2f4f7;--ink2:#c3c8d1;--mut:#98a2b3;--rule:#262a30;--rule2:#343a42;
+--ac:#f2f4f7;--acs:rgba(242,244,247,.1);--acf:#111315;--link:#8ab4ff;--live:#3ccf91;--sh:none;--sh2:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#0b0c0e;--paper2:#1d2025;--card:#15171a;--ink:#f2f4f7;--ink2:#c3c8d1;--mut:#98a2b3;--rule:#262a30;--rule2:#343a42;
+--ac:#f2f4f7;--acs:rgba(242,244,247,.1);--acf:#111315;--link:#8ab4ff;--live:#3ccf91;--sh:none;--sh2:none}}
+body{font-variant-numeric:tabular-nums}
+.desc a,.fine a,.lessons a,.fhow a,p a:not(.pill):not(.sbchip){color:var(--link);text-underline-offset:2px}
+/* header */
+.eyebrow{color:var(--live);font:600 11.5px var(--sans);letter-spacing:.06em}.eyebrow i{background:var(--live)}
+h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
+.byline{margin:6px 0 0;font:500 16px var(--sans);color:var(--ink2);letter-spacing:-.01em}
+.spill{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--rule)!important;font:600 12.5px var(--sans)}
+.spill:not(.w){background:var(--paper2)!important}
+.stamp{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--rule);color:var(--ink2)}
+.stamp svg,.tog.srch svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.tog.srch,.tog.srch:hover{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--mut);border:1px solid var(--rule2);filter:none;font:500 14px var(--sans);min-width:230px;justify-content:flex-start}
+.tog.srch:hover{border-color:var(--ink2);color:var(--ink)}
+.tog.srch kbd{margin-left:auto;font:600 11.5px var(--mono);border:1px solid var(--rule2);border-radius:6px;padding:1px 6px;color:var(--mut);background:var(--paper)}
+/* surfaces: hairlines instead of shadows */
+.sec{border:1px solid var(--rule);box-shadow:var(--sh);border-radius:18px}
+.card,.scard,.srow{border:1px solid var(--rule);box-shadow:none}
+.scard:hover,.srow:hover{box-shadow:0 4px 14px rgba(16,24,40,.06);border-color:var(--rule2);transform:none}
+.kpi,.flow .st,.fig,.vd div,.tout div,.bigq{background:var(--paper2)}
+.side,.bnav{background:color-mix(in srgb,var(--card) 88%,transparent)}
+.sl[aria-current=page]{box-shadow:none}
+.sl svg{opacity:.8}.sl[aria-current=page] svg{opacity:1}
+/* kickers */
+.side-h,th,.kick,.flow .st b{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.flow .st.last b{color:var(--acf);opacity:.75}
+/* the funnel reads left to right */
+.flow{gap:14px}
+.flow .st:not(:last-child)::after{content:"›";position:absolute;right:-13px;top:50%;transform:translateY(-50%);z-index:1;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+ background:var(--card);border:1px solid var(--rule);color:var(--mut);font:600 13px/1 var(--sans)}
+@media (max-width:760px){.flow .st:not(:last-child)::after{display:none}.flow{gap:8px}}
+/* trade size: the active choice stands out, the others step back */
+.vd div{border:1px dashed var(--rule2);color:var(--mut);opacity:.8}
+.vd div.on{opacity:1;border-style:solid}
+.vd div.on.half{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.vd div.on.full{background:#ecfdf5;color:#065f46;border-color:#a7f3d0}
+.vd div.on.cash{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+[data-theme=dark] .vd div.on.half{background:#3a2a05;color:#fcd34d;border-color:#8a6510}
+[data-theme=dark] .vd div.on.full{background:#06291d;color:#6ee7b7;border-color:#0e7c5b}
+[data-theme=dark] .vd div.on.cash{background:#3a1010;color:#fca5a5;border-color:#8b2a2a}
+/* quote strip */
+.qbar{background:var(--paper2);border:1px solid var(--rule);border-left:3px solid var(--ac);box-shadow:none;border-radius:12px;padding:10px 14px}
+.qm{font-size:24px;color:var(--ac)}.qt p{font-size:15px}
+.qb{width:26px;height:26px;font-size:13px;background:transparent;border:1px solid var(--rule2);color:var(--mut)}.qb:hover{color:var(--ink);background:var(--card)}
+/* logo */
+.brand .logo{background:#111315;color:#fff;border-radius:11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 1px 2px rgba(16,24,40,.2)}
+.brand .logo svg{display:block}
+[data-theme=dark] .brand .logo{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+/* phone */
+.bnav a[aria-current=page]{color:var(--ink)}.bnav a[aria-current=page] span.ic{background:var(--ac);color:var(--acf)}
+@media (max-width:760px){.tog.srch{min-width:0}.tog.srch .st{display:none}.tog.srch kbd{display:none}
+ .top{background:color-mix(in srgb,var(--paper) 85%,transparent)}h1{font-size:28px}.byline{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <aside class="side" id="side" aria-label="Menu">
-  <div class="side-top"><a class="brand" href="index.html"><i class="logo" aria-hidden="true">CB</i><span class="bn">Naresh Neeli<small>Castle Black Trading</small></span></a><button type="button" class="side-x" id="sidex" aria-label="Close menu">✕</button></div>
+  <div class="side-top"><a class="brand" href="index.html"><i class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40"><path d="M11 9h4v3h3V9h4v3h3V9h4v6H11z" fill="currentColor" opacity=".9"/><text x="20" y="30" text-anchor="middle" font-size="12.5" font-weight="800" letter-spacing="-.5" fill="currentColor" font-family="-apple-system,Segoe UI,system-ui,sans-serif">CB</text></svg></i><span class="bn">Naresh Neeli<small>Castle Black Trading</small></span></a><button type="button" class="side-x" id="sidex" aria-label="Close menu">✕</button></div>
   <p class="side-h">Pages</p>
   <a class="sl" href="index.html" data-p="aplus"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 3 14.8 9 21 9.6 16.3 13.8 17.7 20 12 16.8 6.3 20 7.7 13.8 3 9.6 9.2 9"/></svg>Today's A+</a>
   <a class="sl" href="market.html" data-p="market"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Market &amp; sectors</a>
@@ -695,11 +751,12 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
 <div class="scrim" id="scrim" hidden></div>
 <div class="page">
 <div class="top"><button type="button" class="tog menub" id="menubtn" aria-label="Open menu" aria-controls="side">☰ Menu</button><span id="note"></span>
-  <span class="topr"><span class="stamp"><span>Data of</span><b id="asof"></b></span><button type="button" class="tog srch" id="srchbtn" aria-label="Search stocks and scans">⌕ Search</button></span></div>
+  <span class="topr"><span class="stamp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Data of</span><b id="asof"></b></span><button type="button" class="tog srch" id="srchbtn" aria-label="Search stocks and scans"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span class="st">Search stocks, scans…</span><kbd>/</kbd></button></span></div>
 <header class="mast">
   <div>
     <p class="eyebrow"><i></i>NSE · updates Mon–Fri evening</p>
-    <h1>Naresh Neeli <span class="cty">Castle Black Trading</span></h1>
+    <h1>Fundamentals & news</h1>
+    <p class="byline">Naresh Neeli · Castle Black Trading</p>
     <div class="pills" id="pills"></div>
   </div>
 </header>
@@ -782,7 +839,7 @@ table.mini{font-size:14px}table.mini td.sym a{font-weight:700;text-decoration:no
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"read":"mixed","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof_txt":"11 Dec 2026","note":"","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"n":1150,"counts":{"stage2":224,"leaders":204},"asof":"2026-12-11","built":"2026-12-12T08:49","swing_counts":{"ready":52,"breakout":4,"pullback":25},"built_txt":"12 Dec 2026, 08:49 AM","top_secs":["Healthcare","Textiles","Automobile and Auto Components","Services","Consumer Services","Realty","Media Entertainment & Publication"]}</script>
+<script id="data" type="application/json">{"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"note":"","counts":{"stage2":224,"leaders":204},"asof":"2026-12-11","top_secs":["Healthcare","Textiles","Automobile and Auto Components","Services","Consumer Services","Realty","Media Entertainment & Publication"],"built_txt":"12 Dec 2026, 10:57 AM","swing_counts":{"ready":52,"breakout":4,"pullback":25},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"asof_txt":"11 Dec 2026","n":1150,"built":"2026-12-12T10:57","read":"mixed"}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
