@@ -20,7 +20,7 @@ VERDICT = {"cash": ("Cash", "#f6c9c1", "Weak market. Most breakouts fail now. St
            "full": ("Full size", "#b9e6c9", "Strong market. Normal size on the best setups, let winners run.")}
 KIND = {"breakout": "Breakout", "ready": "Near pivot", "pullback": "Pullback"}
 TAGS = {"tight": "Base tightening", "coc": "Change of character", "rslead": "RS line leading", "ppv": "Pocket pivots",
-        "dry": "Dry-up on support", "nr7": "Coiling", "ipo_break": "New high since listing", "ipo_base": "Tight near listing high",
+        "dry": "Dry-up on support", "nr7": "Coiling", "ipo_break": "New high since listing", "ipo_try": "Breakout attempt", "ipo_base": "Tight near listing high",
         "ipo_first": "Building first base", "ipo_above": "Above listing price"}
 e = lambda t: html.escape(str(t if t is not None else ""))
 

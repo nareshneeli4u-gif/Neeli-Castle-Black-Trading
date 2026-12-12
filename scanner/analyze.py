@@ -418,13 +418,18 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
         vavg = vv.iloc[3:-1].mean() if days > 8 else vv.iloc[:-1].mean()
         vt = vv.iloc[-1] / vavg if vavg and vavg > 0 else None
         rng = (hh.iloc[-10:].max() - ll.iloc[-10:].min()) / cl * 100
+        # the base before today: a wide breakout-attempt day must not knock a tight base off the list
+        rng_prev = (hh.iloc[-11:-1].max() - ll.iloc[-11:-1].min()) / cc.iloc[-2] * 100 if days >= 12 else rng
         depth = (1 - lo_since / hh.max()) * 100
         below_hi = (1 - cl / hi_since) * 100
         tags = []
         if cl > hi_since and vt and vt >= S.BREAKOUT_VOL_X and days >= 8:
             tags.append(("ipo_break", f"Closed at a new high since listing on {vt:.1f}x its usual volume"))
-        elif 0 <= below_hi <= 8 and rng <= 12 and days >= 15:
-            tags.append(("ipo_base", f"Only {below_hi:.1f}% under its high since listing, last 10 days moved {rng:.1f}%"))
+        elif hh.iloc[-1] > hi_since and cl <= hi_since and vt and vt >= 1.5 and days >= 15 and min(rng, rng_prev) <= 12:
+            tags.append(("ipo_try", f"Pushed above its high since listing (₹{hi_since:,.2f}) today on {vt:.1f}x volume but closed {below_hi:.1f}% under it. "
+                                    f"Watch for a close above ₹{hi_since:,.2f}"))
+        elif 0 <= below_hi <= 8 and min(rng, rng_prev) <= 12 and days >= 15:
+            tags.append(("ipo_base", f"Only {below_hi:.1f}% under its high since listing, the base before today moved {rng_prev:.1f}%"))
         if days >= 25 and 12 <= depth <= 45 and cl > e21x and below_hi > 8:
             tags.append(("ipo_first", f"Building its first base: fell {depth:.0f}% after listing, now back above its 21-day EMA"))
         if cl > list_px * 1.0 and not tags and cl > e21x:
@@ -443,7 +448,7 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
             "tags": [t[0] for t in tags], "notes": [t[1] for t in tags], "score": int(round(min(100, sc))), "turn": r1(M.at[x, "turn"], 0),
             "pivot": r1(hi_since, 2),
         })
-    ipos.sort(key=lambda d: (0 if d["tags"] and d["tags"][0] in ("ipo_break", "ipo_base") else 1, -d["score"]))
+    ipos.sort(key=lambda d: (0 if d["tags"] and d["tags"][0] in ("ipo_break", "ipo_try", "ipo_base") else 1, -d["score"]))
 
     # ---------- chart patterns (falling channel, retest, rectangle, launch and coil)
     nb = S.CHART_BARS

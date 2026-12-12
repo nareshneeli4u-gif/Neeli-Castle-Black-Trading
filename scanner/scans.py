@@ -53,7 +53,7 @@ def _dow(hs, ls, cl, k=3, look=120):
     return "mixed", "Lower high, lows still rising"
 
 
-IPO_TAG = {"ipo_break": "New listing high", "ipo_base": "Tight near listing high", "ipo_first": "First base"}
+IPO_TAG = {"ipo_break": "New listing high", "ipo_try": "Breakout attempt", "ipo_base": "Tight near listing high", "ipo_first": "First base"}
 
 # ======================================================================== quality check
 # Every scan is studied a second time with the same checks, and only stocks that pass the
@@ -810,7 +810,7 @@ def build(x):
         rows = [row(d["sym"], d["notes"][d["tags"].index(t)], [name]) for d in x["cooking"] if t in d["tags"]]
         add("cook_" + t, name, "Setups & patterns", CI[t], "Early signs that something is cooking.", rows)
     add("ipo", "IPO bases", "Setups & patterns", "✦", "Recent listings basing near or breaking out of their post-listing high.",
-        [row(d["sym"], (d["notes"] or [""])[0], ["IPO"] + [IPO_TAG[t] for t in (d.get("tags") or []) if t in IPO_TAG][:1]) for d in x["ipos"] if set(d.get("tags") or []) & {"ipo_break", "ipo_base", "ipo_first"}])
+        [row(d["sym"], (d["notes"] or [""])[0], ["IPO"] + [IPO_TAG[t] for t in (d.get("tags") or []) if t in IPO_TAG][:1]) for d in x["ipos"] if set(d.get("tags") or []) & {"ipo_break", "ipo_try", "ipo_base", "ipo_first"}])
     add("weekly", "Weekly setups (positional)", "Setups & patterns", "W", "Weekly-candle breakouts, tight weeks and 10-week pullbacks.",
         [row(d["sym"], (d["notes"] or [""])[0], ["Weekly"], d.get("plan")) for d in x["positional"]])
     add("monthly", "Monthly setups (investment)", "Setups & patterns", "M", "Monthly-candle breakouts and long bases for investing.",

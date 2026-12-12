@@ -1,4 +1,4 @@
-const IT = {ipo_break: "New high since listing", ipo_base: "Tight near listing high", ipo_first: "Building first base", ipo_above: "Above listing price"};
+const IT = {ipo_break: "New high since listing", ipo_try: "Breakout attempt (closed below)", ipo_base: "Tight near listing high", ipo_first: "Building first base", ipo_above: "Above listing price"};
 const IP = D.ipos || [];
 const setupsOnly = IP.filter(d => d.tags.length);
 const F = {tag: "all"};

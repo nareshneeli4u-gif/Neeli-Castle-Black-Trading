@@ -111,7 +111,7 @@ $("sbs").innerHTML = LD.map(sx => `<div class="sb"><h3><span class="rk">${sx.ran
 $("copystrong").addEventListener("click", () => copyText(LD.flatMap(sx => sx.stocks.map(t => "NSE:" + t.sym)).join(","), "Symbols copied. Paste into a TradingView watchlist."));
 
 // ---------- recent IPOs acting strong
-const IPT = {ipo_break: "New high since listing", ipo_base: "Tight near listing high", ipo_first: "Building first base", ipo_above: "Above listing price"};
+const IPT = {ipo_break: "New high since listing", ipo_try: "Breakout attempt (closed below)", ipo_base: "Tight near listing high", ipo_first: "Building first base", ipo_above: "Above listing price"};
 const IPS = (D.ipos || []).filter(d => d.since > 0).slice(0, 15);
 $("ipon").textContent = IPS.length;
 if (IPS.length) table($("ipot"), [
