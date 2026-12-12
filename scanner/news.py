@@ -481,7 +481,7 @@ def collect(data_dir, cfg_dir, names, log=print):
     investors = load_investors(cfg_dir)
     srcs = list(load_sources(cfg_dir))
     for n in investors:                                # a news search per tracked investor (last 7 days)
-        q = requests.utils.quote(f'"{n}" stake OR acquires OR sells OR buys OR holding when:7d')
+        q = requests.utils.quote(f'"{n}" stake OR acquires OR sells OR buys OR holding when:30d')
         srcs.append((f"Investor watch: {n}", "rss", f"https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en", "company"))
     for name, kind, url, scope in srcs:
         t0 = time.time()
@@ -492,6 +492,8 @@ def collect(data_dir, cfg_dir, names, log=print):
                 k = _key(it)
                 if k in items:
                     continue
+                if name.startswith("Investor watch") and not investor_of(it["t"] + ". " + it.get("s", ""), investors):
+                    continue                            # the news search is loose: keep only items that name the investor
                 text = it["t"] + ". " + it.get("s", "")
                 typ, d, meaning, check = classify(text + (" " + it.get("sub", "") if it.get("sub") else ""))
                 syms, bse = [], False
@@ -511,6 +513,8 @@ def collect(data_dir, cfg_dir, names, log=print):
             report.append({"src": name, "ok": False, "err": f"{type(ex).__name__}: {str(ex)[:120]}"})
             log(f"[news] {name}: failed ({type(ex).__name__}: {str(ex)[:120]})")
         time.sleep(0.3)
+    for k in [k for k, v in items.items() if v["src"].startswith("Investor watch") and not investor_of(v["t"] + ". " + v.get("s", ""), investors)]:
+        items.pop(k)
     for v in items.values():                           # re-read old items with today's rules
         text = v["t"] + ". " + v.get("s", "")
         typ, d, meaning, check = classify(text)
