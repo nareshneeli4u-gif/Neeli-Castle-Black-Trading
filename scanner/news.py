@@ -388,8 +388,8 @@ def sector_view(text):
 
 # ------------------------------------------------------------------ big-investor moves
 DEFAULT_INVESTORS = [{"name": "3P Investment (Prashant Jain)", "grp": "Famous investor", "al": ["3P Investment", "3P India Equity Fund", "Prashant Jain"]}]
-BUY_W = re.compile(r"\b(acquir\w*|buys?|bought|picks? up|increase[sd]?|raises? (its )?stake|ups (its )?stake|adds?|added|purchas\w*|hikes? stake|invests?|invested|subscribes?|bets? on)\b", re.I)
-SELL_W = re.compile(r"\b(sells?|sold|offload\w*|reduce[sd]?|trims?|trimmed|cuts? (its )?stake|pares?|exits?|exited|dilutes?|dispos\w*|OFS|offer for sale)\b", re.I)
+BUY_W = re.compile(r"\b(acquir\w*|buys?|buying|bought|laps? up|snaps? up|picks? up|increase[sd]?|raises? (its )?stake|ups (its )?stake|adds?|added|purchas\w*|hikes? stake|invests?|invested|subscribes?|bets? on)\b", re.I)
+SELL_W = re.compile(r"\b(sells?|selling|sold|halves|offload\w*|reduce[sd]?|trims?|trimmed|cuts? (its )?stake|pares?|exits?|exited|dilutes?|dispos\w*|OFS|offer for sale)\b", re.I)
 DEAL_W = re.compile(r"\b(bulk deals?|block deals?|stake sale|picks? up .{0,20}stake|buys? .{0,25}stake|sells? .{0,25}stake|raises? stake|cuts? stake|offloads?)\b", re.I)
 
 
@@ -649,7 +649,15 @@ def build(store, days=7, cap=1500):
                 t["neg"] += 1
             if r["ty"] and r["ty"] not in t["types"]:
                 t["types"].append(r["ty"])
-    mv = sorted(store.get("moves", {}).values(), key=lambda m: m["w"], reverse=True)[:600]
+    mv, seen = [], set()
+    for m in sorted(store.get("moves", {}).values(), key=lambda m: (m["w"][:10], m.get("kind") != "News", len(m["t"])), reverse=True):
+        if m.get("kind") == "News":                      # many papers report the same deal: show it once a day
+            key = (m["inv"], tuple(sorted(m.get("syms") or [])) or m["t"][:40], m["w"][:10])
+            if key in seen:
+                continue
+            seen.add(key)
+        mv.append(m)
+    mv = mv[:600]
     return {"fetched": store.get("fetched", ""), "items": rows, "tally": tally, "routine": routine,
             "report": store.get("report", []), "days": days, "moves": mv}
 
