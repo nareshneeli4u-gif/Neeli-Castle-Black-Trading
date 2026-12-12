@@ -87,6 +87,7 @@ def main():
             store = news.collect(data_dir, os.path.join(ROOT, "config"), names)
         os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
         fj = news.build(store)
+        fj["investors"] = news.load_investors(os.path.join(ROOT, "config"))
         with open(os.path.join(a.out, "data", "news.json"), "w", encoding="utf-8") as f:
             json.dump(fj, f, ensure_ascii=False, separators=(",", ":"))
         print(f"[news] {len(fj['items'])} items shown, {fj['routine']} routine filings hidden", flush=True)

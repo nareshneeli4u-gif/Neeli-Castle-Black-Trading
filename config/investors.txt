@@ -1,0 +1,7 @@
+# Big investors and fund houses whose buying and selling the Fundamentals tab tracks.
+# One name per line, written the way news headlines and exchange filings write it
+# (a shorter form like "3P Investment" also catches "3P Investment Managers").
+# Add or remove names any time; the next evening's update picks them up.
+3P Investment
+3P India Equity Fund
+Prashant Jain

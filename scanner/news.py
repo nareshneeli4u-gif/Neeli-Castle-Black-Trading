@@ -355,6 +355,18 @@ def amount_cr(text):
 ONE_OFF = re.compile(r"\b(exceptional (gain|item|income)|one[- ]?(off|time) (gain|income|item)|other income|tax (write[- ]?back|credit|reversal)|deferred tax|sale of (land|investment|stake))\b", re.I)
 
 
+# how long a piece of news is likely to matter (value lens: is the problem temporary or permanent?)
+DURATION = {
+    "Order win": "Lasting", "Capacity expansion": "Lasting", "Demerger / value unlock": "Lasting", "Guidance raised": "Lasting",
+    "Beyond guidance": "Lasting", "Big investment plan": "Lasting", "Drug / product approval": "Lasting", "Status upgrade": "Lasting",
+    "Index inclusion": "Short-lived", "Buyback": "Short-lived", "Rating upgrade": "Lasting", "Rating downgrade": "Lasting",
+    "Auditor / key person exit": "Lasting", "Guidance cut": "Lasting", "USFDA problem": "Lasting until cleared",
+    "Plant disruption": "Temporary", "Weak results": "Check: one quarter or a trend?", "Strong results": "Check: one quarter or a trend?",
+    "Results with one-off gain": "Temporary", "Regulator / tax action": "Check: one-time or ongoing?", "Promoter buying": "Lasting",
+    "Promoter selling / pledge": "Lasting", "Pledge released": "Lasting", "Fund raise by quality investors": "Lasting",
+}
+
+
 def classify(text):
     """First matching company rule wins (they are ordered: catalysts and red flags before routine).
     A profit jump that leans on one-off income is sent to Review instead of Positive."""
@@ -372,6 +384,41 @@ def sector_view(text):
         if rx.search(text or ""):
             out.append({"up": up, "down": down, "why": meaning})
     return out
+
+
+# ------------------------------------------------------------------ big-investor moves
+DEFAULT_INVESTORS = ["3P Investment", "3P India Equity Fund", "Prashant Jain"]
+BUY_W = re.compile(r"\b(acquir\w*|buys?|bought|picks? up|increase[sd]?|raises? (its )?stake|ups (its )?stake|adds?|added|purchas\w*|hikes? stake|invests?|invested)\b", re.I)
+SELL_W = re.compile(r"\b(sells?|sold|offload\w*|reduce[sd]?|trims?|trimmed|cuts? (its )?stake|pares?|exits?|exited|dilutes?|dispos\w*)\b", re.I)
+
+
+def load_investors(cfg_dir):
+    """config/investors.txt (optional): one investor or fund house per line, '#' comments."""
+    p = os.path.join(cfg_dir, "investors.txt")
+    try:
+        names = [l.strip() for l in open(p, encoding="utf-8") if l.strip() and not l.strip().startswith("#")]
+        return names or DEFAULT_INVESTORS
+    except Exception:
+        return DEFAULT_INVESTORS
+
+
+def investor_of(text, investors):
+    t = (text or "").lower()
+    for n in investors:
+        if n.lower() in t:
+            return n
+    return None
+
+
+def move_action(text):
+    b, sl = BUY_W.search(text or ""), SELL_W.search(text or "")
+    if b and not sl:
+        return "Bought / added"
+    if sl and not b:
+        return "Sold / reduced"
+    if b and sl:
+        return "Bought / added" if b.start() < sl.start() else "Sold / reduced"
+    return "Mentioned"
 
 
 # ------------------------------------------------------------------ the store
@@ -431,7 +478,12 @@ def collect(data_dir, cfg_dir, names, log=print):
     match = build_matcher(names)
     codes = bse_codes(data_dir, sess)
     report = []
-    for name, kind, url, scope in load_sources(cfg_dir):
+    investors = load_investors(cfg_dir)
+    srcs = list(load_sources(cfg_dir))
+    for n in investors:                                # a news search per tracked investor (last 7 days)
+        q = requests.utils.quote(f'"{n}" stake OR acquires OR sells OR buys OR holding when:7d')
+        srcs.append((f"Investor watch: {n}", "rss", f"https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en", "company"))
+    for name, kind, url, scope in srcs:
         t0 = time.time()
         try:
             got = fetch_bse(name, url, scope, sess) if kind == "bse" else fetch_rss(name, url, scope, sess)
@@ -465,6 +517,16 @@ def collect(data_dir, cfg_dir, names, log=print):
         v.update({"type": typ, "d": d, "mean": meaning, "check": check, "sec": sector_view(text)})
         if not v.get("bse"):
             v["syms"] = match(v.get("co", "") + " " + v["t"]) or match(text)
+    moves = store.setdefault("moves", {})            # kept for a year: what big investors bought or sold
+    for k, v in items.items():
+        text = v["t"] + ". " + v.get("s", "")
+        n = investor_of(text, investors)
+        if n and k not in moves:
+            moves[k] = {"inv": n, "act": move_action(text), "t": v["t"], "u": v.get("u", ""), "w": v["w"], "syms": v.get("syms", []), "src": v["src"]}
+        elif n and k in moves:
+            moves[k]["syms"] = v.get("syms", []) or moves[k]["syms"]
+    ycut = (datetime.now(IST) - timedelta(days=365)).strftime("%Y-%m-%d")
+    store["moves"] = {k: v for k, v in moves.items() if v["w"][:10] >= ycut}
     cut = (datetime.now(IST) - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
     store["items"] = {k: v for k, v in items.items() if v["w"][:10] >= cut}
     store["report"] = report
@@ -497,7 +559,8 @@ def build(store, days=7, cap=1500):
             lab = "sec"                                  # macro news that moves sectors
         rows.append({"t": v["t"], "s": v.get("s", "")[:220], "u": v.get("u", ""), "src": v["src"], "w": v["w"], "l": lab,
                      "ty": v.get("type") or "", "m": v.get("mean", ""), "c": v.get("check", ""), "y": v.get("syms", []),
-                     "a": v.get("amt"), "sec": v.get("sec", []), "co": v.get("co", ""), "sc": v.get("scope", "")})
+                     "a": v.get("amt"), "sec": v.get("sec", []), "co": v.get("co", ""), "sc": v.get("scope", ""),
+                     "du": DURATION.get(v.get("type") or "", "Cyclical" if v.get("sec") and v.get("d") is None else "")})
     rows.sort(key=lambda r: r["w"], reverse=True)
     rows = rows[:cap]
     tally = {}
@@ -511,8 +574,9 @@ def build(store, days=7, cap=1500):
                 t["neg"] += 1
             if r["ty"] and r["ty"] not in t["types"]:
                 t["types"].append(r["ty"])
+    mv = sorted(store.get("moves", {}).values(), key=lambda m: m["w"], reverse=True)[:150]
     return {"fetched": store.get("fetched", ""), "items": rows, "tally": tally, "routine": routine,
-            "report": store.get("report", []), "days": days}
+            "report": store.get("report", []), "days": days, "moves": mv}
 
 
 def sample(names):
@@ -540,6 +604,10 @@ def sample(names):
         store["items"]["s%d" % i] = {"t": title, "s": "", "u": "https://www.bseindia.com/corporates/ann.html", "src": "Sample",
                                       "scope": scope, "w": (now - timedelta(hours=i * 3)).strftime("%Y-%m-%d %H:%M"), "type": typ,
                                       "d": d, "mean": m, "check": c, "syms": [s], "amt": amount_cr(title), "sec": [], "co": names[s]}
+    for j, (s_, act) in enumerate(list(zip(syms[:3], ["acquires additional 1.5 lakh shares", "raises stake to 7.3%", "trims stake to 6.3%"]))):
+        title = f"3P Investment Managers {act} in {names[s_] or s_}"
+        store.setdefault("moves", {})[f"mv{j}"] = {"inv": "3P Investment Managers", "act": move_action(title), "t": title, "u": "", "src": "Sample",
+                                                    "w": (now - timedelta(days=j * 9)).strftime("%Y-%m-%d %H:%M"), "syms": [s_]}
     for j, title in enumerate(macro):
         typ, d, m, c = classify(title)
         store["items"]["m%d" % j] = {"t": title, "s": "", "u": "", "src": "Sample", "scope": "macro",

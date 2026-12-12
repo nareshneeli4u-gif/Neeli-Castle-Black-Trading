@@ -1,7 +1,8 @@
 // Fundamentals & news: data/news.json (collected each evening) joined with data/index.json (RS, Stage 2, scans)
 const LAB = {pos: "Positive", neg: "Negative", sec: "Sector news", neu: "Neutral", rev: "Read yourself"};
 const SCOPE = {company: "Company", market: "Market", macro: "RBI · SEBI · Govt", global: "World"};
-let N = null, I = null, byS = {}, scanName = {}, shownN = 60;
+let N = null, I = null, byS = {}, scanName = {}, shownN = 60, PR = {};
+const REC_TYPES = new Set(["Strong results", "Guidance raised", "Beyond guidance", "Order win", "Capacity expansion", "Big investment plan", "Promoter buying", "Demerger / value unlock", "Drug / product approval", "Rating upgrade"]);
 const F = {lab: "all", pick: "strong"};
 
 function techChips(s) {
@@ -17,7 +18,7 @@ const amt = a => a == null ? "" : `<span class="famt">₹${a >= 100 ? Math.round
 function fItem(x, wide) {
   const secs = (x.sec || []).map(v => `<p class="fsx">${v.up.length ? `<span class="up">Helps: ${esc(v.up.join(", "))}</span>` : ""}${v.up.length && v.down.length ? " · " : ""}${v.down.length ? `<span class="dn">Hurts: ${esc(v.down.join(", "))}</span>` : ""} <span class="mut">(${esc(v.why)})</span></p>`).join("");
   return `<article class="fi ${x.l}">
-    <div class="fih"><span class="fl ${x.l}">${LAB[x.l]}</span>${x.ty ? `<b class="fty">${esc(x.ty)}</b>` : ""}${amt(x.a)}<span class="fmeta">${esc(x.src)} · ${when(x.w)}</span></div>
+    <div class="fih"><span class="fl ${x.l}">${LAB[x.l]}</span>${x.ty ? `<b class="fty">${esc(x.ty)}</b>` : ""}${amt(x.a)}${x.du ? `<span class="fdu" title="How long the effect is likely to last">${esc(x.du)}</span>` : ""}<span class="fmeta">${esc(x.src)} · ${when(x.w)}</span></div>
     <h3 class="fht">${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}</h3>
     ${x.y.length ? `<div class="fsyms">${x.y.map(s => `<span class="fsg">${symLink(s)}${techChips(s)}</span>`).join("")}</div>` : x.co ? `<div class="fsyms mut">${esc(x.co)}</div>` : ""}
     ${x.m && x.l !== "rev" || x.ty ? `<p class="fmean">${esc(x.m)}${x.c && x.c !== "Nothing to do." ? ` <span class="fchk">Check: ${esc(x.c)}</span>` : ""}</p>` : ""}
@@ -25,6 +26,33 @@ function fItem(x, wide) {
   </article>`;
 }
 
+// value lens: price marked down, business news improving
+function drawRec() {
+  const turnOnly = ($("recf").querySelector("[aria-pressed=true]") || {}).dataset?.r !== "all";
+  const rows = Object.entries(N.tally).filter(([s, t]) => t.neg === 0 && t.types.some(x => REC_TYPES.has(x)) && PR[s] && (PR[s].from_high ?? 0) <= -20).map(([s, t]) => {
+    const p = PR[s], e = p.ema || {}, turning = (e.e21 ?? -1) > 0 || (p.rsd ?? 0) > 0;
+    return {s, t, p, turning, score: (turning ? 50 : 0) + (p.rs ?? 0) / 2 + t.pos * 5};
+  }).filter(r => !turnOnly || r.turning).sort((a, b) => b.score - a.score).slice(0, 30);
+  $("recn").textContent = rows.length;
+  $("rec").innerHTML = rows.length ? `<table class="mini fpt"><thead><tr><th>Stock</th><th>Improving news</th><th>Price</th><th>Chart</th></tr></thead><tbody>${rows.map(r => {
+    const news = N.items.filter(x => x.l === "pos" && x.y.includes(r.s) && REC_TYPES.has(x.ty)).slice(0, 2), e = r.p.ema || {};
+    const sig = [(e.e21 ?? -1) > 0 ? "back above the 21-day line" : "still under the 21-day line", (r.p.rsd ?? 0) > 0 ? "RS rising" : "RS not rising yet", (e.e200 ?? -1) > 0 ? "above 200-day line" : "under 200-day line"];
+    return `<tr><td class="sym">${symLink(r.s)}<div class="mut sm">${esc(r.p.group || "")}</div></td>
+      <td>${news.map(x => `<div><b class="fty">${esc(x.ty)}</b>${amt(x.a)} ${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>` : esc(x.t)}</div>`).join("")}</td>
+      <td><b class="dn">${pct(r.p.from_high)}</b> <span class="mut sm">from high</span><div class="mut sm">${sig.join(" · ")}</div></td>
+      <td>${techChips(r.s) || (r.p.rs != null ? rsb(r.p.rs) : "")}</td></tr>`; }).join("")}</tbody></table>`
+    : '<p class="empty">No marked-down stock with improving news this week. Try "All marked-down names".</p>';
+}
+function drawMoves() {
+  const M = N.moves || [];
+  $("mvn").textContent = M.length;
+  $("moves").innerHTML = M.length ? `<table class="mini fpt"><thead><tr><th>Date</th><th>Who</th><th>Action</th><th>Stock</th><th>Headline</th></tr></thead><tbody>${M.slice(0, 60).map(m =>
+    `<tr><td class="mut sm" style="white-space:nowrap">${when(m.w)}</td><td>${esc(m.inv)}</td><td><span class="fl ${m.act.startsWith("Bought") ? "pos" : m.act.startsWith("Sold") ? "neg" : "neu"}">${esc(m.act)}</span></td>
+     <td>${(m.syms || []).length ? m.syms.map(s => `<span class="fsg">${symLink(s)}${techChips(s)}</span>`).join(" ") : '<span class="mut">–</span>'}</td>
+     <td>${m.u ? `<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>` : esc(m.t)}</td></tr>`).join("")}</tbody></table>`
+    : '<p class="empty">No stake moves found yet. The list fills up as filings and news come in each evening, and keeps a year of history.</p>';
+  $("mvwho").textContent = "Tracked: " + (N.investors || []).join(", ") + ". To track more investors, tell me their names.";
+}
 function drawPicks() {
   const rows = Object.entries(N.tally).filter(([s, t]) => t.pos > 0 && t.neg === 0).map(([s, t]) => {
     const r = byS[s] || [];
@@ -88,6 +116,7 @@ async function fBoot() {
   try {
     const [a, b] = await Promise.all([fetch("data/news.json", {cache: "no-cache"}), fetch("data/index.json", {cache: "no-cache"})]);
     N = await a.json(); I = await b.json();
+    try { PR = await (await fetch("data/stocks.json", {cache: "no-cache"})).json(); } catch (e) { PR = {}; }
   } catch (e) {
     $("feed").innerHTML = '<p class="empty">News has not been collected yet. It appears after the next evening update.</p>'; return;
   }
@@ -95,8 +124,9 @@ async function fBoot() {
   (I.scans || []).forEach(x => { if (!x.m && x.id !== "most") scanName[x.id] = x.name; });
   const hq = decodeURIComponent((location.hash.match(/q=([^&]+)/) || [])[1] || "");
   if (hq) { $("qf").value = hq; $("stockf").checked = true; setTimeout(() => $("ffeed").scrollIntoView(), 50); }
-  drawLabs(); drawPicks(); fnWatch(); drawFeed(); drawSect(); drawSrc();
+  drawLabs(); drawRec(); drawMoves(); drawPicks(); fnWatch(); drawFeed(); drawSect(); drawSrc();
 }
+$("recf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("recf").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawRec(); });
 $("labf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.lab = b.dataset.l; shownN = 60; drawLabs(); drawFeed(); });
 $("pickf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.pick = b.dataset.k; $("pickf").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawPicks(); });
 ["scopef", "dayf", "stockf"].forEach(id => $(id).addEventListener("change", () => { shownN = 60; drawFeed(); }));
