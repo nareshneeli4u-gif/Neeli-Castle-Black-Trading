@@ -4,6 +4,19 @@ const ON = new Set(); const ORDERED = [];          // chips in the order they we
 let VIEW = "charts", TF = "d", SHOW = 30;
 
 const ema = p => p.ema || {};
+// daily RSI 14 (Wilder) and its 14-day simple average, same as the "RSI 14 + MA" TradingView script
+const RSIC = {};
+function rsiOf(sym) {
+  if (sym in RSIC) return RSIC[sym];
+  const c = BR && BR.s[sym] ? BR.s[sym][3].filter(x => x != null) : [];
+  if (c.length < 45) return RSIC[sym] = null;
+  let g = 0, l = 0; const r = [];
+  for (let i = 1; i <= 14; i++) { const d = c[i] - c[i - 1]; g += Math.max(d, 0); l += Math.max(-d, 0); }
+  g /= 14; l /= 14; r.push(l === 0 ? 100 : 100 - 100 / (1 + g / l));
+  for (let i = 15; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; r.push(l === 0 ? 100 : 100 - 100 / (1 + g / l)); }
+  const last = r.slice(-14), ma = last.reduce((a, b) => a + b, 0) / last.length;
+  return RSIC[sym] = {v: r[r.length - 1], ma};
+}
 const CHIPS = [
   ["Trend", [
     ["st2", "Stage 2", "In a rising trend (Stage 2)", p => p.stage2],
@@ -16,6 +29,8 @@ const CHIPS = [
     ["rs70", "RS 70+", "Stronger than 70% of stocks", p => (p.rs ?? 0) >= 70],
     ["rs80", "RS 80+", "Stronger than 80% of stocks", p => (p.rs ?? 0) >= 80],
     ["rsup", "RS rising", "RS went up this week", p => (p.rsd ?? 0) > 0],
+    ["rsima", "RSI > its MA", "Daily RSI 14 above its 14-day average: momentum turning up", (p, s) => { const x = rsiOf(s); return !!x && x.v > x.ma; }],
+    ["rsi60", "RSI 60+", "Daily RSI 14 at 60 or more: strong momentum", (p, s) => { const x = rsiOf(s); return !!x && x.v >= 60; }],
     ["hi10", "Near 52-week high", "Within 10% of the 52-week high", p => (p.from_high ?? -99) >= -10],
     ["hot", "Hot group", "Its industry is among the leaders", p => p.grp && p.grp.hot],
   ]],
@@ -67,7 +82,7 @@ function results() {
   const keys = [...ON];
   let R = ALL.filter(s => passes(s, keys));
   const so = $("ssort").value, k = {rs: s => -(P[s].rs ?? -1), fh: s => -(P[s].from_high ?? -999), r21: s => -(P[s].r21 ?? -999), chg: s => -(P[s].chg ?? -999),
-    vt: s => -(P[s].vtoday ?? 0), nsc: s => -((IX[s] && IX[s][9] || []).length * 100 + (P[s].rs ?? 0))}[so];
+    vt: s => -(P[s].vtoday ?? 0), rsi: s => -((rsiOf(s) || {}).v ?? -1), nsc: s => -((IX[s] && IX[s][9] || []).length * 100 + (P[s].rs ?? 0))}[so];
   R.sort((a, b) => k(a) - k(b));
   return R;
 }
@@ -107,14 +122,14 @@ function drawOut() {
   const show = R.slice(0, SHOW);
   if (!R.length) { $("out").innerHTML = '<p class="empty">No stock passes all these filters. Switch one off: the small number on each chip shows how many would pass with it.</p>'; $("smore").hidden = true; return; }
   if (VIEW === "table") {
-    $("out").innerHTML = `<div class="scroll"><table class="mini"><thead><tr><th>#</th><th>Stock</th><th>Industry</th><th class="r">Price</th><th class="r">Today</th><th class="r">1 month</th><th class="r">RS</th><th>Stage</th><th class="r">From high</th><th class="r">Vol today</th><th class="r">Scans</th></tr></thead><tbody>${show.map((s, i) => { const p = P[s], sc = (IX[s] && IX[s][9] || []).length;
-      return `<tr><td class="mut">${i + 1}</td><td><a href="${stockUrl(s)}"><b>${esc(s)}</b></a></td><td class="mut sm">${esc(p.group || "")}</td><td class="r">₹${n2(p.close)}</td><td class="r ${cls(p.chg)}">${pct(p.chg)}</td><td class="r ${cls(p.r21)}">${pct(p.r21)}</td><td class="r">${rsb(p.rs)}</td><td>${p.stage2 ? '<span class="tag k-ready">Stage 2</span>' : esc((p.stage || "").replace(/ \(.*\)/, ""))}</td><td class="r ${cls(p.from_high)}">${pct(p.from_high)}</td><td class="r">${p.vtoday != null ? p.vtoday.toFixed(1) + "×" : "–"}</td><td class="r">${sc || ""}</td></tr>`; }).join("")}</tbody></table></div>`;
+    $("out").innerHTML = `<div class="scroll"><table class="mini"><thead><tr><th>#</th><th>Stock</th><th>Industry</th><th class="r">Price</th><th class="r">Today</th><th class="r">1 month</th><th class="r">RS</th><th class="r">RSI · MA</th><th>Stage</th><th class="r">From high</th><th class="r">Vol today</th><th class="r">Scans</th></tr></thead><tbody>${show.map((s, i) => { const p = P[s], sc = (IX[s] && IX[s][9] || []).length;
+      return `<tr><td class="mut">${i + 1}</td><td><a href="${stockUrl(s)}"><b>${esc(s)}</b></a></td><td class="mut sm">${esc(p.group || "")}</td><td class="r">₹${n2(p.close)}</td><td class="r ${cls(p.chg)}">${pct(p.chg)}</td><td class="r ${cls(p.r21)}">${pct(p.r21)}</td><td class="r">${rsb(p.rs)}</td><td class="r">${(x => x ? `<span class="${x.v > x.ma ? "up" : "dn"}">${x.v.toFixed(0)} ${x.v > x.ma ? "▲" : "▼"}</span> <span class="mut">${x.ma.toFixed(0)}</span>` : "–")(rsiOf(s))}</td><td>${p.stage2 ? '<span class="tag k-ready">Stage 2</span>' : esc((p.stage || "").replace(/ \(.*\)/, ""))}</td><td class="r ${cls(p.from_high)}">${pct(p.from_high)}</td><td class="r">${p.vtoday != null ? p.vtoday.toFixed(1) + "×" : "–"}</td><td class="r">${sc || ""}</td></tr>`; }).join("")}</tbody></table></div>`;
   } else {
     show.forEach(s => TF === "w" ? weekly(s) : daily(s));
     $("out").innerHTML = `<div class="cgrid">${show.map(s => { const p = P[s], pl = p.plan || p.ap, sc = (IX[s] && IX[s][9] || []).length;
       return `<article class="cg">
         <div class="cgh"><a href="${stockUrl(s)}"><b>${esc(s)}</b></a><span class="cgp">₹${n2(p.close)} <span class="${cls(p.chg)}">${pct(p.chg)}</span></span>${watchBtn(s)}</div>
-        <div class="cgt">${rsb(p.rs)}${p.stage2 ? '<span class="tag k-ready">Stage 2</span>' : ""}<span class="tag">${pct(p.from_high)} from high</span>${sc ? `<span class="tag">In ${sc} scan${sc > 1 ? "s" : ""}</span>` : ""}${(NW[s] || {}).neg ? '<span class="tag nbad">Bad news</span>' : (NW[s] || {}).pos ? '<span class="tag ngood">Good news</span>' : ""}</div>
+        <div class="cgt">${rsb(p.rs)}${p.stage2 ? '<span class="tag k-ready">Stage 2</span>' : ""}<span class="tag">${pct(p.from_high)} from high</span>${(x => x ? `<span class="tag ${x.v > x.ma ? "ngood" : ""}" title="Daily RSI 14 and its 14-day average">RSI ${x.v.toFixed(0)} ${x.v > x.ma ? "▲" : "▼"} MA</span>` : "")(rsiOf(s))}${sc ? `<span class="tag">In ${sc} scan${sc > 1 ? "s" : ""}</span>` : ""}${(NW[s] || {}).neg ? '<span class="tag nbad">Bad news</span>' : (NW[s] || {}).pos ? '<span class="tag ngood">Good news</span>' : ""}</div>
         <div class="fig cgf" data-sym="${esc(s)}" data-src="${TF}" data-nopv="1"${pl && pl.entry && TF === "d" ? ` data-entry="${pl.entry}" data-stop="${pl.stop}"` : ""}></div>
         <div class="cgf2"><span class="mut sm">${esc(p.group || "")}</span><a class="sm" href="${tvUrl(s)}" target="_blank" rel="noopener">TradingView ↗</a></div>
       </article>`; }).join("")}</div>`;
