@@ -61,7 +61,7 @@ IPO_TAG = {"ipo_break": "New listing high", "ipo_try": "Breakout attempt", "ipo_
 CAP_CORE, CAP_MORE, KEEP_FAIL = 10, 10, 25
 STUDY_ONLY = {"aplus", "top10", "patti3"}
 # looser limits where the setup itself is a big candle or a weekly/monthly chart; IPOs have too little history for RS and trend
-LIMITS = {"htf": {"risk": 12, "ext": 15}, "dbl": {"risk": 10, "ext": 10, "reversal": True}, "dow_trend": {"ext": 8}, "multiyear": {"ext": 10, "risk": 10}, "darvas_bo": {"ext": 10}, "fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
+LIMITS = {"htf": {"risk": 12, "ext": 15}, "dbl": {"risk": 10, "ext": 10, "reversal": True}, "dow_trend": {"ext": 8}, "multiyear": {"ext": 10, "risk": 10}, "darvas_bo": {"ext": 10}, "fractal_bo": {"ext": 10}, "ema_squeeze": {"ext": 8}, "ema_ride": {"ext": 14, "cap": 20}, "patti3_lead": {"ext": 12}, "patti3_hot": {"ext": 12}, "volspike": {"ext": 12}, "breakout": {"ext": 12},
           "weekly": {"risk": 12, "ext": 12}, "monthly": {"risk": 15, "ext": 15}, "twt": {"risk": 10},
           "ipo": {"young": True, "ext": 12}, "core_ipo": {"young": True, "ext": 12}}            # curated already / kept raw to compare with Screeningmantis
 CORE = [  # id, name, icon, one line, source scans, stage rule
@@ -237,7 +237,7 @@ def _quality(scans, x, M, h, l, c, e21, e50, group_of, AP, dn_heavy, dow_map=Non
             good = good + keep_raw
             sc["rows"] = [r for g in sc["stages"] for r in [x for x in good if x.get("st") == g["k"]][:CAP_MORE]]
         else:
-            sc["rows"], sc["rest"], sc["found"], sc["passed"] = gate(sc["rows"], CAP_MORE, sid=sc["id"])
+            sc["rows"], sc["rest"], sc["found"], sc["passed"] = gate(sc["rows"], LIMITS.get(sc["id"], {}).get("cap", CAP_MORE), sid=sc["id"])
         out.append(sc)
     return out
 
@@ -982,6 +982,62 @@ def build(x):
             [z[1] for z in sq])
     except Exception as e:
         print("[ema_squeeze] skipped:", type(e).__name__, e, flush=True)
+
+    # ---------------------------------------------------------------- Riding the 10 EMA (early power trend)
+    # A big-volume launch day lifts the stock out of a long sideways stretch; after it, the stock climbs in an
+    # orderly way: small candles, quiet volume, closing on or above a rising 10 EMA nearly every day. Often the
+    # start of a new Stage 2 (so the 30-week line may still be flat). Buy above the last few days' high,
+    # stop under the recent lows / 10 EMA.
+    try:
+        v50e = v.rolling(50, min_periods=20).mean().shift(1)
+        ride = []
+        for s_ in syms:
+            r = M.loc[s_]
+            if r["turn"] < 5 or pd.isna(r["e50"]):
+                continue
+            cl, op, hs, ls, vs = c[s_].values, o[s_].values, h[s_].values, l[s_].values, v[s_].values
+            E10, E21, E50 = e10[s_].values, e21[s_].values, e50[s_].values
+            va = v50e[s_].values
+            n = len(cl)
+            if n < 80 or np.isnan(cl[-1]):
+                continue
+            # the launch: a 3x-volume up day 8-35 sessions ago
+            L = None
+            for i in range(n - 35, n - 7):
+                if i > 0 and va[i] > 0 and vs[i] >= 3 * va[i] and cl[i] >= cl[i - 1] * 1.04:
+                    L = i
+                    break
+            if L is None:
+                continue
+            k = range(L + 1, n)
+            on10 = np.mean([cl[i] >= E10[i] * 0.99 for i in k])
+            up10 = np.mean([E10[i] >= E10[i - 1] for i in k])
+            span = float(np.median([(hs[i] - ls[i]) / cl[i] * 100 for i in range(n - 10, n)]))   # typical daily candle size
+            vq = np.nanmean(vs[n - 10:]) / va[-1] if va[-1] > 0 else 9
+            heavy = sum(1 for i in range(n - 10, n) if cl[i] < cl[i - 1] and va[i] > 0 and vs[i] >= 2 * va[i])
+            ext10 = (cl[-1] / E10[-1] - 1) * 100
+            if not (on10 >= 0.85 and up10 >= 0.85 and E10[-1] > E21[-1] > E50[-1] and E50[-1] >= E50[-11]
+                    and span <= 5.0 and vq <= 0.9 and heavy == 0 and -1 <= ext10 <= 6
+                    and (pd.isna(r["e200"]) or r["close"] > r["e200"]) and cl[-1] > cl[L]):
+                continue
+            # it rides the 10 EMA, so the stop sits just under it (a close below the 10 EMA ends this kind of trend)
+            plan = {"entry": tick(hs[-1] * 1.002), "stop": tick(max(min(ls[-5:]) * 0.99, E10[-1] * 0.98))}
+            if plan["entry"] <= plan["stop"]:
+                continue
+            plan["t2"] = plan["entry"] + 2 * (plan["entry"] - plan["stop"]); plan["t3"] = plan["entry"] + 3 * (plan["entry"] - plan["stop"])
+            days = n - 1 - L
+            gain = (cl[-1] / cl[L] - 1) * 100
+            score = on10 * 30 + max(0, 5.0 - span) / 5.0 * 20 + max(0, 0.9 - vq) / 0.9 * 15 + (r["rs"] or 0) / 100 * 25 + (10 if not r["stage2"] else 0)
+            ride.append((score, row(s_, f"Launched {days} sessions ago on {vs[L] / va[L]:.0f}x volume; since then up {gain:.0f}% closing on or above a rising 10 EMA "
+                                         f"{on10 * 100:.0f}% of days, candles {span:.1f}% a day, volume {vq:.1f}x normal"
+                                         f"{'. Early trend: the 30-week line has not turned up yet' if not r['stage2'] else ''}", ["Riding 10 EMA"], plan)))
+        ride.sort(key=lambda z: -z[0])
+        add("ema_ride", "Riding the 10 EMA (early power trend)", "Setups & patterns", "⟋",
+            "A big-volume launch day (3x+ volume, up 4%+) 8-35 sessions ago, then an orderly climb: closing on or above a rising 10 EMA nearly every day, "
+            "small candles (typical day 5% or less), quiet volume, no heavy selling, not stretched (within 6% of the 10 EMA). Often the start of a new uptrend. Best 20 after the checks.",
+            [z[1] for z in ride])
+    except Exception as e:
+        print("[ema_ride] skipped:", type(e).__name__, e, flush=True)
 
     # ---------------------------------------------------------------- Darvas box breakout (high probability)
     # Darvas: a box forms near the highs (top not exceeded for 3+ days, bottom holding), then price closes

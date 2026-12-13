@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 LISTS = [
     ("strong", "Stage 2 · RS 80+", "Rising trend and stronger than 80% of stocks"),
     ("tight", "Tight base / VCP", "Price coiling in a tight range with shrinking swings"),
-    ("pull", "Pullback to EMA", "A pause back to the rising 10 / 21-day line"),
+    ("pull", "Pullback / riding EMA", "A pause back to, or an orderly climb along, the rising 10 / 21-day line"),
     ("pivot", "At pivot / breakout", "Right at the buy point, or breaking out today"),
     ("lrr", "Launch · Rest · Release", "Big move, rest, tightness: the staircase"),
     ("hot", "Hot industry", "Its industry is among today's leaders"),
@@ -29,7 +29,7 @@ LISTS = [
 ]
 SCAN_LISTS = {
     "tight": {"core_vcp", "tight", "tightspot", "cook_tight", "twt", "ema_squeeze"},
-    "pull": {"core_pull", "pullback", "pat_retest_ema"},
+    "pull": {"core_pull", "pullback", "pat_retest_ema", "ema_ride"},
     "pivot": {"ready", "breakout", "top10", "darvas_bo", "fractal_bo", "multiyear", "core_ipo"},
     "lrr": {"pat_launch_rest", "pat_launch_coil", "core_leg", "prior_leg", "htf"},
 }
