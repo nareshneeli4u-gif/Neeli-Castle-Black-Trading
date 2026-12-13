@@ -1,0 +1,37 @@
+<section class="sec cfx" id="csee" style="--acc:var(--y);--ic:'◎'">
+  <div class="sh"><h2>What the system sees</h2><div class="scr-top"><button type="button" class="pill sm" id="flowbtn" aria-pressed="true">Flow on</button></div></div>
+  <p class="cf-sum" id="csum">Loading…</p>
+  <p class="desc">Each stock flows from its <b>sector</b>, through every <b>signal list</b> it is in, to a result. A name in <b>3 or more lists</b>, at least one of them a chart setup, and with no warning is <b>confirmed</b>: several independent reasons agree. Hover or tap a name to light up its path.</p>
+</section>
+
+<section class="sec cfx" id="cmapsec" style="--acc:var(--g);--ic:'⇉'">
+  <div class="sh"><h2>Confluence map</h2></div>
+  <div class="cfmap" id="cmap" role="img" aria-label="Lines from sectors through signal lists to confirmed names"></div>
+  <div class="cflists" id="clists"></div>
+</section>
+
+<div class="cfgrid">
+  <section class="sec cfx" id="cconf" style="--acc:var(--up);--ic:'★'">
+    <div class="sh"><h2>Confirmed <span class="cnt" id="cconfn"></span></h2></div>
+    <p class="desc">In 3 or more lists including a chart setup, no warning. Strongest agreement first. The dots show which lists, in the same order as the map.</p>
+    <div id="cconft"></div>
+  </section>
+  <div>
+    <section class="sec cfx" id="cnear" style="--acc:var(--c);--ic:'+'">
+      <div class="sh"><h2>One list away <span class="cnt" id="cnearn"></span></h2></div>
+      <p class="desc">One reason short: in 2 lists, or in 3 without a chart setup yet.</p>
+      <div class="cfchips" id="cneart"></div>
+    </section>
+    <section class="sec cfx" id="cwatch" style="--acc:var(--dn);--ic:'!'">
+      <div class="sh"><h2>Watch out <span class="cnt" id="cwatchn"></span></h2></div>
+      <p class="desc">Strong or popular names with a warning: bad news, a double top, or a close under the 50-day line. Check before buying, or tighten the stop if you hold them.</p>
+      <div id="cwatcht"></div>
+    </section>
+  </div>
+</div>
+
+<section class="sec cfx" id="clog" style="--acc:var(--l);--ic:'↺'">
+  <div class="sh"><h2>What changed</h2></div>
+  <p class="desc">Names that joined or dropped out of the confirmed list at each update.</p>
+  <div id="clogt"></div>
+</section>

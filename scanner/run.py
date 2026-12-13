@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from . import analyze, fetch, industry, mailer, news, render
+from . import analyze, confluence, fetch, industry, mailer, news, render
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -77,6 +77,7 @@ def main():
             shutil.copy(bp, os.path.join(a.out, "data", "ids.json"))
     except Exception:
         pass
+    fj = None
     try:                                        # Fundamentals tab: today's news and filings, sorted good / bad / neutral
         names = dict(zip(uni["symbol"], uni["company"])) if len(uni) else {}
         if a.sample:
@@ -93,6 +94,11 @@ def main():
         print(f"[news] {len(fj['items'])} items shown, {fj['routine']} routine filings hidden", flush=True)
     except Exception as e:                      # news must never stop the website update
         print("[news] skipped:", type(e).__name__, e, flush=True)
+    try:                                        # Confluence map: names that appear in several lists at once
+        cf = confluence.build(D, fj, a.out)
+        print(f"[confluence] {len(cf['conf'])} confirmed, {len(cf['near'])} one list away", flush=True)
+    except Exception as e:
+        print("[confluence] skipped:", type(e).__name__, e, flush=True)
     D["built"] = dt.datetime.now(fetch.IST).strftime("%Y-%m-%dT%H:%M")
     D["built_txt"] = dt.datetime.now(fetch.IST).strftime("%d %b %Y, %I:%M %p")
     render.write_all(D, a.out)
