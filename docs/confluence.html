@@ -889,7 +889,7 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"built":"2026-12-14T20:00","built_txt":"14 Dec 2026, 08:00 PM","counts":{"stage2":220,"leaders":204},"note":"","asof_txt":"14 Dec 2026","top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"swing_counts":{"ready":53,"pullback":10,"breakout":6},"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof":"2026-12-14","read":"mixed","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"n":1146}</script>
+<script id="data" type="application/json">{"asof_txt":"14 Dec 2026","built":"2026-12-14T20:14","counts":{"stage2":220,"leaders":204},"built_txt":"14 Dec 2026, 08:14 PM","note":"","top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"swing_counts":{"ready":53,"pullback":10,"breakout":6},"read":"mixed","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof":"2026-12-14","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"n":1146}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -1480,7 +1480,7 @@ const QUOTES = [
 // Confluence map: sectors -> signal lists -> result, drawn as flowing lines (data/confluence.json)
 let C = null, HL = null;
 const NS = "http://www.w3.org/2000/svg";
-const OUT = [["conf", "Confirmed", "3+ lists"], ["near", "One list away", "2 lists"], ["one", "Single list", "1 list"]];
+const OUT = [["conf", "Confirmed", "3+ lists"], ["near", "One list away", "2 lists"], ["one", "Not ready yet", "1 list, or no chart setup"]];
 const outOf = s => (C.stocks[s] || {}).o || null;
 const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
 const curve = (x1, y1, x2, y2) => { const m = (x1 + x2) / 2; return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`; };
