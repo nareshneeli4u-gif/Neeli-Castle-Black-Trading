@@ -1,9 +1,13 @@
 name: Daily update
 
 on:
-  schedule:
-    - cron: "55 13 * * 1-5"   # 7:25 PM IST, Monday to Friday (GitHub may start it a few minutes late)
-    - cron: "30 16 * * 1-5"   # 10:00 PM IST, a second try in case NSE was late
+  schedule:                   # GitHub often starts scheduled runs 30-90 minutes late, so there are several tries.
+    - cron: "17 13 * * 1-5"   # 6:47 PM IST, Monday to Friday
+    - cron: "47 13 * * 1-5"   # 7:17 PM IST
+    - cron: "17 14 * * 1-5"   # 7:47 PM IST
+    - cron: "47 14 * * 1-5"   # 8:17 PM IST
+    - cron: "37 16 * * 1-5"   # 10:07 PM IST, last try in case NSE was late
+    # A try that finds today's data already on the site stops after a few seconds.
   workflow_dispatch:          # lets you press "Run workflow" by hand
 
 permissions:
@@ -19,17 +23,36 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+      - name: Skip if today's data is already on the site
+        id: done
+        if: github.event_name == 'schedule'
+        run: |
+          python - <<'PY'
+          import json, os, datetime as dt
+          today = (dt.datetime.utcnow() + dt.timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
+          try:
+              asof = str(json.load(open("docs/data/index.json")).get("asof"))[:10]
+          except Exception:
+              asof = ""
+          print("site has", asof, "today is", today)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"skip={'yes' if asof == today else 'no'}\n")
+          PY
       - uses: actions/setup-python@v5
+        if: steps.done.outputs.skip != 'yes'
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+        if: steps.done.outputs.skip != 'yes'
       - name: Download NSE data and build the pages
+        if: steps.done.outputs.skip != 'yes'
         run: python -m scanner.run
         env:
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASS: ${{ secrets.MAIL_PASS }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
       - name: Save the new data and pages
+        if: steps.done.outputs.skip != 'yes'
         run: |
           git config user.name "sector-desk-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
