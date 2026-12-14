@@ -6,7 +6,7 @@
   403
  ],
  "bse_code": 200,
- "bse_rows": 5150,
+ "bse_rows": 5287,
  "bse_sample": [
   {
    "SCRIP_CD": "500002",
@@ -20,7 +20,7 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/abb-india-ltd/abb/500002/",
    "Issuer_Name": "ABB India Limited",
-   "Mktcap": "155953.97"
+   "Mktcap": "157898.23"
   },
   {
    "SCRIP_CD": "500003",
@@ -34,17 +34,17 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/aegis-logistics-ltd/aegislog/500003/",
    "Issuer_Name": "Aegis Logistics Ltd.",
-   "Mktcap": "53134.50"
+   "Mktcap": "51863.65"
   }
  ],
- "bse_matched_codes": 148,
+ "bse_matched_codes": 152,
  "bse_quote_sample": {
-  "SecurityId": "MID150BEES",
+  "SecurityId": "GUJVICTORY",
   "Grp_Index": "B",
   "FaceVal": "10.00",
-  "SecurityCode": "590144",
-  "ISIN": "INF204KB1V68",
-  "Industry": "-",
+  "SecurityCode": "545052",
+  "ISIN": "INE2CH301028",
+  "Industry": "Aluminium, Copper & Zinc Products",
   "Group": "B",
   "Index": "",
   "PAIDUP_VALUE": "",
@@ -55,11 +55,11 @@
   "NPM": "-",
   "PB": "-",
   "ROE": "-",
-  "Sector": "",
-  "IndustryNew": "",
-  "IGroup": "",
-  "ISubGroup": "",
-  "IShow": "0",
+  "Sector": "Industrials",
+  "IndustryNew": "Capital Goods",
+  "IGroup": "Industrial Products",
+  "ISubGroup": "Aluminium, Copper & Zinc Products",
+  "IShow": "1",
   "SetlType": "T+1",
   "COName": "",
   "Contact": "",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 0 stocks from BSE stock pages"
+ "bse": "classified 3 stocks from BSE stock pages"
 }
