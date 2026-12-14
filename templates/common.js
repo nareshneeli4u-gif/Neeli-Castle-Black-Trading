@@ -160,6 +160,67 @@ async function loadIndex() {
 const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Screener", "screener.html"], ["Confluence map", "confluence.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
   ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"],
   ["New IPOs", "ipos.html"], ["Fundamentals & news", "fundamentals.html"], ["Journal", "journal.html"]];
+// ================= "Reason to look": anything unusual happening in a stock (used by search and the stock page)
+let PROFX = null, CONFX = null, BARSX = null;
+async function loadLook(withBars) {
+  const g = u => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!PROFX) PROFX = typeof PROF !== "undefined" && PROF ? PROF : await g("data/stocks.json");
+  if (!CONFX) CONFX = await g("data/confluence.json") || {stocks: {}};
+  await loadNewsX();
+  if (withBars && !BARSX) BARSX = typeof BARS !== "undefined" && BARS ? BARS : await g("data/bars.json");
+}
+function lookReasons(sym) {
+  const P = (PROFX || {})[sym], out = [];
+  if (!P) return out;
+  const add = (k, ic, t) => out.push({k, ic, t});
+  const e = P.ema || {}, cf = ((CONFX || {}).stocks || {})[sym];
+  // big investors (last 30 days)
+  const cut = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  ((NEWSX || {}).moves || []).filter(m => (m.syms || []).includes(sym) && m.w.slice(0, 10) >= cut).slice(0, 3).forEach(m =>
+    add(m.act.startsWith("Sold") ? "warn" : m.act.startsWith("Bought") ? "good" : "info", "◈",
+      `${m.inv} ${m.act.startsWith("Sold") ? "sold" : m.act.startsWith("Bought") ? "bought" : "in the news"}${m.val ? ` ₹${m.val.toLocaleString("en-IN")} Cr` : ""} on ${new Date(m.w.replace(" ", "T")).toLocaleDateString("en-IN", {day: "numeric", month: "short"})}${m.kind && m.kind !== "News" ? ` (${m.kind.toLowerCase()})` : ""}`));
+  // news this week
+  const t = ((NEWSX || {}).tally || {})[sym];
+  if (t && t.neg) add("bad", "!", `Bad news this week: ${t.types.filter(x => x).slice(0, 2).join(", ") || "check the Fundamentals tab"}`);
+  else if (t && t.pos) add("good", "✦", `Good news this week: ${t.types.slice(0, 2).join(", ")}`);
+  // price and volume today
+  if (P.vtoday >= 2) add("good", "▮", `Volume today ${P.vtoday.toFixed(1)}× normal`);
+  if (P.deliv != null && P.deliv_avg && P.deliv >= P.deliv_avg * 1.5 && P.deliv >= 30) add("good", "▣", `Delivery ${P.deliv.toFixed(0)}% today vs usual ${P.deliv_avg.toFixed(0)}%: buyers taking shares home`);
+  if (P.chg >= 4) add("info", "▲", `Up ${P.chg.toFixed(1)}% today`);
+  if (P.chg <= -4) add("bad", "▼", `Down ${Math.abs(P.chg).toFixed(1)}% today`);
+  // trend and strength
+  if (P.from_high >= -1) add("good", "⤒", "At a 52-week high");
+  else if (P.from_high >= -5) add("info", "⤒", `Within ${Math.abs(P.from_high).toFixed(1)}% of its 52-week high`);
+  if (P.rsd >= 8) add("good", "↗", `RS rising fast: up ${P.rsd} points this week (now ${P.rs})`);
+  else if (P.rs >= 80) add("info", "★", `RS ${P.rs}: one of the market's leaders`);
+  if (P.rng10 != null && P.rng10 <= 8 && P.vdry != null && P.vdry <= 0.7) add("good", "⇔", `Coiling: last 10 days moved only ${P.rng10.toFixed(1)}%, volume ${P.vdry.toFixed(2)}× normal`);
+  if (P.stage2 && e.e50 != null && e.e50 >= -1 && e.e50 <= 2) add("info", "⌇", "Testing its rising 50-day line");
+  if (e.e50 != null && e.e50 < 0 && P.stage2) add("bad", "⌇", "Closed under its 50-day line");
+  if (e.e200 != null && e.e200 >= 0 && e.e200 <= 3 && !P.stage2) add("info", "⌇", "Just above its 200-day line: possible turn from a long base");
+  // what our lists say
+  if (cf && cf.o === "conf") add("good", "◎", `Confirmed in ${cf.L.length} of 8 Confluence lists`);
+  else if (cf && cf.o === "near") add("info", "◎", "One list away from Confluence confirmed");
+  if (cf && cf.w && cf.w.length) cf.w.forEach(w => add("bad", "!", w));
+  if (P.ap) add(P.ap[0] === "A+" ? "good" : "info", "A+", P.ap[0] === "A+" ? "On today's A+ list" : "A+ near miss today");
+  return out;
+}
+function lookBox(sym, full) {
+  const R = lookReasons(sym);
+  const order = {bad: 0, good: 1, warn: 2, info: 3};
+  R.sort((a, b) => order[a.k] - order[b.k]);
+  return `<div class="look"><div class="lookh"><b>Reason to look</b> <small>${R.length ? R.length + " thing" + (R.length > 1 ? "s" : "") + " happening" : "nothing unusual today"}</small></div>
+    ${R.length ? `<ul>${R.slice(0, full ? 20 : 6).map(r => `<li class="lk ${r.k}"><i>${esc(r.ic)}</i>${esc(r.t)}</li>`).join("")}</ul>` : ""}
+    <p class="fine">A reason to study the chart, not a reason to buy. Your rules decide.</p></div>`;
+}
+function lookChart(sym) {
+  if (!BARSX || !BARSX.s || !BARSX.s[sym]) return "";
+  if (typeof CH !== "undefined" && !CH[sym]) {
+    const [o, h, l, c, v, s21, s50] = BARSX.s[sym], d = BARSX.d;
+    const em = (a, n, seed) => { const k = 2 / (n + 1); let x = seed ?? null; return a.map(y => { if (y == null) return x; x = x == null ? y : y * k + x * (1 - k); return x; }); };
+    CH[sym] = {o, h, l, c, v, e10: em(c, 10), e21: em(c, 21, s21), e50: em(c, 50, s50), pv: null, dl: [d[0], d[d.length - 1]]};
+  }
+  return `<div class="fig look-fig" data-sym="${esc(sym)}" data-nopv="1"></div>`;
+}
 // fundamental news for the search box (data/news.json, loaded on first search)
 let NEWSX = null;
 async function loadNewsX() {
@@ -202,7 +263,7 @@ function newsBoxGroup(g, I) {
     ${xs.length ? newsLines(xs, 4) : "<p>No business news this week for stocks in this group.</p>"}</div>`;
 }
 function openSearch() {
-  $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value)); loadNewsX().then(() => runSearch($("sq").value));
+  $("sov").hidden = false; $("sq").value = ""; $("sq").focus(); runSearch(""); loadIndex().then(() => runSearch($("sq").value)); loadNewsX().then(() => runSearch($("sq").value)); loadLook(true).then(() => runSearch($("sq").value));
 }
 function closeSearch() { $("sov").hidden = true; }
 // which of today's scans a stock is in (core scans first), shown as a box at the top of the results
@@ -228,7 +289,7 @@ function runSearch(q) {
     const st = I.stocks.filter(r => r[0].toLowerCase().startsWith(q)).concat(I.stocks.filter(r => !r[0].toLowerCase().startsWith(q) && (hit(r[0]) || hit(r[1])))).slice(0, 25);
     if (st.length) {
       const exact = st.find(r => r[0].toLowerCase() === q) || (st.length === 1 || st[0][0].toLowerCase().startsWith(q) ? st[0] : null);
-      if (exact) out.push(scanBox(exact, I) + newsBoxStock(exact[0]));
+      if (exact) out.push(`<div class="sbox2 lookwrap">${PROFX ? lookBox(exact[0]) : '<p class="fine">Loading what is happening…</p>'}${BARSX ? lookChart(exact[0]) : ""}</div>` + scanBox(exact, I) + newsBoxStock(exact[0]));
       const live = new Set((I.scans || []).filter(x => !x.m).map(x => x.id));
       out.push(`<h4>Stocks</h4>` + st.map(r => { const k = (r[9] || []).filter(id => live.has(id)).length;
         return `<a href="${stockUrl(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[1])} · ${esc(r[2])}</small><span>${r[3] ? "Stage 2 · " : ""}RS ${r[4] ?? "–"}${k ? ` · <i class="inscan">${k} scan${k > 1 ? "s" : ""}</i>` : ""}</span></a>`; }).join(""));
@@ -247,6 +308,7 @@ function runSearch(q) {
     if (!out.length) out.push(`<p class="empty" style="padding:14px">Nothing found for “${esc(q)}”.${SIDX && !SIDX.stocks.length ? " The search list could not be loaded." : ""}</p>`);
   }
   $("sres").innerHTML = out.join("");
+  watchCharts($("sres"));
 }
 $("srchbtn").addEventListener("click", openSearch);
 document.querySelectorAll("[data-search]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); openSearch(); }));

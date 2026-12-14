@@ -71,10 +71,11 @@ function render() {
     $("head").innerHTML = sym ? `<p class="lede">No data for <b>${esc(sym)}</b>. Only liquid NSE stocks (₹${5} Cr+ traded a day, price ₹20+) are tracked. <a href="#" id="s2">Search again</a></p>`
       : `<p class="lede">Search for a stock to see its full page. <a href="#" id="s2">Open search</a></p>`;
     document.getElementById("s2").addEventListener("click", e => { e.preventDefault(); openSearch(); });
-    ["chartsec", "verdict", "pretrade", "plansec", "nums", "where"].forEach(id => $(id).hidden = true);
+    ["chartsec", "verdict", "pretrade", "plansec", "nums", "where", "looksec"].forEach(id => $(id).hidden = true);
     return;
   }
   ["chartsec", "verdict", "pretrade", "nums", "where"].forEach(id => $(id).hidden = false);
+  loadLook(false).then(() => { $("lookout").innerHTML = lookBox(sym, true); $("looksec").hidden = false; });
   const g = P.grp || {};
   const stTag = P.ap ? (P.ap[0] === "A+" ? '<span class="tag aplus">A+ today</span>' : '<span class="tag k-out">Near miss</span>') : "";
   $("head").innerHTML = `
