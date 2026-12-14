@@ -21,7 +21,7 @@ LISTS = [
     ("strong", "Stage 2 · RS 80+", "Rising trend and stronger than 80% of stocks"),
     ("tight", "Tight base / VCP", "Price coiling in a tight range with shrinking swings"),
     ("pull", "Pullback / riding EMA", "A pause back to, or an orderly climb along, the rising 10 / 21-day line"),
-    ("pivot", "At pivot / breakout", "Right at the buy point, or breaking out today"),
+    ("pivot", "At pivot / breakout", "Right at the buy point, breaking out today, or a breakout that came back to retest and held"),
     ("lrr", "Launch · Rest · Release", "Big move, rest, tightness: the staircase"),
     ("hot", "Hot industry", "Its industry is among today's leaders"),
     ("news", "Good news", "Positive business news this week, no bad news"),
@@ -30,7 +30,7 @@ LISTS = [
 SCAN_LISTS = {
     "tight": {"core_vcp", "tight", "tightspot", "cook_tight", "twt", "ema_squeeze"},
     "pull": {"core_pull", "pullback", "pat_retest_ema", "ema_ride"},
-    "pivot": {"ready", "breakout", "top10", "darvas_bo", "fractal_bo", "multiyear", "core_ipo"},
+    "pivot": {"ready", "breakout", "top10", "darvas_bo", "fractal_bo", "multiyear", "core_ipo", "pat_retest"},
     "lrr": {"pat_launch_rest", "pat_launch_coil", "core_leg", "prior_leg", "htf"},
 }
 

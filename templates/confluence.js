@@ -1,7 +1,7 @@
 // Confluence map: sectors -> signal lists -> result, drawn as flowing lines (data/confluence.json)
 let C = null, HL = null;
 const NS = "http://www.w3.org/2000/svg";
-const OUT = [["conf", "Confirmed", "3+ lists"], ["near", "One list away", "2 lists"], ["one", "Single list", "1 list"]];
+const OUT = [["conf", "Confirmed", "3+ lists"], ["near", "One list away", "2 lists"], ["one", "Not ready yet", "1 list, or no chart setup"]];
 const outOf = s => (C.stocks[s] || {}).o || null;
 const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
 const curve = (x1, y1, x2, y2) => { const m = (x1 + x2) / 2; return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`; };

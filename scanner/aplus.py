@@ -12,7 +12,7 @@ from . import settings as S
 
 # risk rules (per trade, on total capital)
 RISK_FULL, RISK_HALF = 1.0, 0.5          # % of capital risked per trade in a strong / mixed market
-POS_MIN, POS_MAX = 10.0, 40.0            # position size limits, % of capital
+POS_MIN, POS_MAX = 10.0, 25.0            # position size limits, % of capital (rule 2: 10-25%)
 MAX_APLUS = 6                            # only the very best; quality over quantity
 STOP_MIN = 1.5                           # a stop tighter than this gets hit by normal noise
 QUAD = {"leading": "Leading", "improving": "Improving", "weakening": "Weakening", "lagging": "Lagging"}
