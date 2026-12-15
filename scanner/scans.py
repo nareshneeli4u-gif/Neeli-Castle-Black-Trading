@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 BARS = 125
+BARS_LONG = 250
 
 
 def r1(x, d=1):
@@ -1466,12 +1467,21 @@ def build(x):
         z = float(z)
         return round(z, 1) if z >= 1000 else round(z, 2)
     bars = {"d": [d.strftime("%d %b %y") for d in dates[-nb:]], "s": {}}
+    e200x_ = c[syms].ewm(span=200, adjust=False, min_periods=150).mean()
     for s in syms:
         seed = lambda e: pr(e[s].iloc[-nb - 1]) if len(e) > nb else None
         bars["s"][s] = [[pr(z) for z in o[s].iloc[-nb:]], [pr(z) for z in h[s].iloc[-nb:]], [pr(z) for z in l[s].iloc[-nb:]],
                         [pr(z) for z in c[s].iloc[-nb:]], [int(round(z / 100)) if pd.notna(z) else 0 for z in v[s].iloc[-nb:]],
-                        seed(e21), seed(e50)]
-    return {"scans": scans, "profiles": profiles, "bars": bars, "index": index, "calib": calib}
+                        seed(e21), seed(e50), seed(e200x_)]
+    # a year of bars for the 12M chart button, in its own file so normal pages stay light
+    nl = min(BARS_LONG, len(c))
+    seedl = lambda e: pr(e[s].iloc[-nl - 1]) if len(e) > nl else None
+    bars_long = {"d": [d.strftime("%d %b %y") for d in dates[-nl:]], "s": {}}
+    for s in syms:
+        bars_long["s"][s] = [[pr(z) for z in o[s].iloc[-nl:]], [pr(z) for z in h[s].iloc[-nl:]], [pr(z) for z in l[s].iloc[-nl:]],
+                             [pr(z) for z in c[s].iloc[-nl:]], [int(round(z / 100)) if pd.notna(z) else 0 for z in v[s].iloc[-nl:]],
+                             seedl(e21), seedl(e50), seedl(e200x_)]
+    return {"scans": scans, "profiles": profiles, "bars": bars, "bars_long": bars_long, "index": index, "calib": calib}
 
 
 REF_PATTI = {

@@ -4,12 +4,12 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(os.path.dirname(HERE), "templates")
-PAGES = {"index.html": "aplus", "scans.html": "scans", "stock.html": "stock", "market.html": "market", "journal.html": "journal", "positional.html": "positional", "invest.html": "invest", "ipos.html": "ipos", "fundamentals.html": "funda", "screener.html": "screener", "confluence.html": "confluence"}
+PAGES = {"index.html": "aplus", "scans.html": "scans", "stock.html": "stock", "market.html": "market", "journal.html": "journal", "positional.html": "positional", "invest.html": "invest", "ipos.html": "ipos", "fundamentals.html": "funda", "screener.html": "screener", "confluence.html": "confluence", "study.html": "study"}
 
 
 def _data_for(page, D):
     keep = {"asof", "asof_txt", "n", "note", "built", "built_txt", "read", "reads", "top_secs", "counts", "swing_counts", "verdict"}
-    if page in ("journal", "funda", "screener", "confluence"):
+    if page in ("journal", "funda", "screener", "confluence", "study"):
         out = {k: D[k] for k in keep}
         if page == "screener":                      # today's sector ranking, for the sector list
             out["secrank"] = [[x.get("name"), x.get("rank"), x.get("was")] for x in (D.get("sectors") or [])]
@@ -84,7 +84,7 @@ def write_data(D, out):
     if sc.get("calib") is not None:
         with open(os.path.join(dd, "patti_calib.json"), "w", encoding="utf-8") as f:
             json.dump(sc["calib"], f, indent=1, default=_num)
-    for name, obj in (("index.json", idx), ("stocks.json", sc.get("profiles", {})), ("bars.json", sc.get("bars", {}))):
+    for name, obj in (("index.json", idx), ("stocks.json", sc.get("profiles", {})), ("bars.json", sc.get("bars", {})), ("bars_long.json", sc.get("bars_long", {}))):
         with open(os.path.join(dd, name), "w", encoding="utf-8") as f:
             json.dump(_clean(obj), f, separators=(",", ":"), ensure_ascii=False, default=_num)
 
@@ -106,7 +106,7 @@ def _clean(x):
 
 
 TITLES = {"aplus": "Today's A+ Setups", "scans": "Scans", "stock": "Stock details", "market": "Market & sectors", "journal": "Trade journal",
-          "positional": "Positional setups (weekly)", "invest": "Investment setups (monthly)", "ipos": "New IPOs", "funda": "Fundamentals & news", "screener": "Screener", "confluence": "Confluence map",
+          "positional": "Positional setups (weekly)", "invest": "Investment setups (monthly)", "ipos": "New IPOs", "funda": "Fundamentals & news", "screener": "Screener", "confluence": "Confluence map", "study": "Chart study",
           "backtest": "Backtest"}
 # old pages now covered by the Scans page: a tiny page that sends old links/bookmarks to the right place
 REDIRECTS = {"top10.html": "scans.html#most", "swing.html": "scans.html", "cooking.html": "scans.html#cook_coc",

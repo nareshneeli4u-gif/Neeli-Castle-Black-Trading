@@ -59,6 +59,7 @@ const CSRC = {d: CH, w: D.charts_w || {}, m: D.charts_m || {}};
 const drawn = new Set();
 function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
 function drawChart(el) {
+  if (el.dataset.pro) return proChart(el);
   const sym = el.dataset.sym, ch = (CSRC[el.dataset.src || "d"] || CH)[sym]; if (!ch) { el.innerHTML = '<p class="empty" style="padding:10px">No chart data</p>'; return; }
   const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
   const n = ch.c.length, padR = 52, padT = 8, volH = Math.round(H * 0.18), priceH = H - volH - padT - 14;
@@ -157,9 +158,128 @@ async function loadIndex() {
   try { const r = await fetch("data/index.json", {cache: "no-cache"}); SIDX = await r.json(); } catch (e) { SIDX = {stocks: [], scans: []}; }
   return SIDX;
 }
-const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Screener", "screener.html"], ["Confluence map", "confluence.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
+const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Screener", "screener.html"], ["Confluence map", "confluence.html"], ["Chart study", "study.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
   ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"],
   ["New IPOs", "ipos.html"], ["Fundamentals & news", "fundamentals.html"], ["Journal", "journal.html"]];
+
+// ================= pro chart: one chart with a toolbar (D/W, 3M/6M/12M, Pivot, Darvas box, Fractal, EMAs, RSI)
+// used by Chart study, the Screener chart grid and search. Settings are remembered on this device.
+const CHOPT = (() => { const d = {tf: "d", span: 125, piv: false, dbox: false, frac: false, e10: true, e21: true, e50: true, e200: false, rsi: false};
+  try { return Object.assign(d, JSON.parse(store("msd-chopt") || "{}")); } catch (e) { return d; } })();
+let BARSL = null, BARSL_P = null;
+function loadBarsLong() {
+  if (BARSL) return Promise.resolve(BARSL);
+  if (!BARSL_P) BARSL_P = fetch("data/bars_long.json", {cache: "no-cache"}).then(r => r.json()).then(j => BARSL = j).catch(() => BARSL = {d: [], s: {}});
+  return BARSL_P;
+}
+function chartBar() {
+  const b = (k, lab, cls_) => `<label class="cbx ${cls_ || ""}"><input type="checkbox" data-ck="${k}"${CHOPT[k] ? " checked" : ""}> ${lab}</label>`;
+  const seg = (k, v, lab) => `<button type="button" class="${CHOPT[k] === v ? "on" : ""}" data-seg="${k}" data-v="${v}">${lab}</button>`;
+  return `<div class="cbar"><span class="segb">${seg("tf", "d", "D")}${seg("tf", "w", "W")}</span><span class="segb">${seg("span", 63, "3M")}${seg("span", 125, "6M")}${seg("span", 250, "12M")}</span>` +
+    b("piv", "Pivot") + b("dbox", "Darvas box") + b("frac", "Fractal") + b("e10", "10", "c10") + b("e21", "21", "c21") + b("e50", "50", "c50") + b("e200", "200", "c200") + b("rsi", "RSI") + `</div>`;
+}
+function wireChartBar(scope, redraw) {
+  scope.querySelectorAll(".cbar").forEach(bar => {
+    bar.addEventListener("change", e => { const k = e.target.dataset.ck; if (!k) return; CHOPT[k] = e.target.checked; store("msd-chopt", JSON.stringify(CHOPT)); syncBars(); redraw(); });
+    bar.addEventListener("click", e => { const bt = e.target.closest("[data-seg]"); if (!bt) return; const k = bt.dataset.seg; CHOPT[k] = k === "span" ? +bt.dataset.v : bt.dataset.v;
+      store("msd-chopt", JSON.stringify(CHOPT)); syncBars(); (CHOPT.span > 125 ? loadBarsLong() : Promise.resolve()).then(redraw); });
+  });
+}
+function syncBars() { document.querySelectorAll(".cbar").forEach(bar => {
+  bar.querySelectorAll("[data-ck]").forEach(i => i.checked = !!CHOPT[i.dataset.ck]);
+  bar.querySelectorAll("[data-seg]").forEach(bt => bt.classList.toggle("on", String(CHOPT[bt.dataset.seg]) === bt.dataset.v)); }); }
+function redrawPro(scope) { (scope || document).querySelectorAll(".fig[data-pro]").forEach(el => { if (el.dataset.drawn) proChart(el); }); }
+const MON_ = {Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11};
+const pdate = s => { const [d, m, y] = s.split(" "); return new Date(2000 + +y, MON_[m], +d); };
+function emaArr(a, n, seed) { const k = 2 / (n + 1); let x = seed ?? null; return a.map(y => { if (y == null) return x; x = x == null ? y : y * k + x * (1 - k); return x; }); }
+function rsiArr(c) { const r = c.map(() => null); let g = 0, l = 0, k = 0, prev = null, st = -1;
+  for (let i = 0; i < c.length; i++) { if (c[i] == null) continue; if (prev == null) { prev = c[i]; st = i; continue; }
+    const d = c[i] - prev; prev = c[i]; k++;
+    if (k <= 14) { g += Math.max(d, 0); l += Math.max(-d, 0); if (k === 14) { g /= 14; l /= 14; r[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+    else { g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; r[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+  return r; }
+function seriesFor(sym) {
+  const src = CHOPT.span > 125 && BARSL && BARSL.s[sym] ? BARSL : BARSX;
+  if (!src || !src.s || !src.s[sym]) return null;
+  let [o, h, l, c, v, s21, s50, s200] = src.s[sym], d = src.d;
+  let e10 = emaArr(c, 10), e21 = emaArr(c, 21, s21), e50 = emaArr(c, 50, s50), e200 = emaArr(c, 200, s200);
+  if (CHOPT.tf === "w") {                          // weekly candles built from the daily ones
+    const W = []; let cur = null;
+    d.forEach((ds, i) => { if (c[i] == null) return; const dt = pdate(ds), wk = Math.floor((dt - new Date(2000, 0, 3)) / 6048e5);
+      if (!cur || cur.wk !== wk) { cur = {wk, d: ds, o: o[i], h: h[i], l: l[i], c: c[i], v: v[i]}; W.push(cur); }
+      else { cur.h = Math.max(cur.h, h[i]); cur.l = Math.min(cur.l, l[i]); cur.c = c[i]; cur.v += v[i]; cur.d = ds; } });
+    o = W.map(x => x.o); h = W.map(x => x.h); l = W.map(x => x.l); c = W.map(x => x.c); v = W.map(x => x.v); d = W.map(x => x.d);
+    e10 = emaArr(c, 10); e21 = emaArr(c, 21); e50 = emaArr(c, 50); e200 = c.map(() => null);
+  }
+  const rsi = rsiArr(c);
+  const n = CHOPT.tf === "w" ? Math.round(CHOPT.span / 5) : CHOPT.span, a = Math.max(0, c.length - n);
+  const cut = x => x.slice(a);
+  return {o: cut(o), h: cut(h), l: cut(l), c: cut(c), v: cut(v), d: cut(d), e10: cut(e10), e21: cut(e21), e50: cut(e50), e200: cut(e200), rsi: cut(rsi), full: {h, l, c}, a};
+}
+function darvasBoxes(h, l) {          // a new high not beaten for 3 bars = box top; lowest low that then holds 3 bars = bottom
+  const out = []; let i = 3;
+  while (i < h.length - 3) {
+    const look = h.slice(Math.max(0, i - 20), i);
+    if (h[i] != null && h[i] >= Math.max(...look.filter(x => x != null)) && h[i + 1] <= h[i] && h[i + 2] <= h[i] && h[i + 3] <= h[i]) {
+      const top = h[i]; let bot = Math.min(l[i + 1], l[i + 2], l[i + 3]), j = i + 4, end = null;
+      while (j < h.length) { if (h[j] > top || l[j] < bot) { end = j; break; } j++; }
+      out.push([i, end == null ? h.length - 1 : end, top, bot, end != null && h[end] > top ? "up" : end != null ? "dn" : "live"]);
+      i = end == null ? h.length : end;
+    } else i++;
+  }
+  return out;
+}
+function proChart(el) {
+  const sym = el.dataset.sym, S = seriesFor(sym);
+  if (!S) { el.innerHTML = '<p class="empty" style="padding:10px">No chart data</p>'; return; }
+  el.dataset.drawn = "1";
+  const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+  const n = S.c.length, padR = 54, padT = 8, rsiH = CHOPT.rsi ? Math.round(H * 0.2) : 0, volH = Math.round(H * 0.14), priceH = H - volH - rsiH - padT - 16;
+  const extra = [+el.dataset.pv || null, +el.dataset.lo || null];
+  let pv = null;
+  if (CHOPT.piv) { const i = n - 2; if (i >= 0) { const P = (S.h[i] + S.l[i] + S.c[i]) / 3; pv = {P, R1: 2 * P - S.l[i], S1: 2 * P - S.h[i]}; } }
+  const vals = [...S.h, ...S.l].filter(x => x != null).concat(extra.filter(x => x));
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const y = p => padT + (hi - p) / (hi - lo || 1) * priceH;
+  const bw = (W - padR) / n, cw = Math.max(1, bw * 0.62), x = i => i * bw + bw / 2;
+  const vmax = Math.max(...S.v, 1), up = css("--cu"), dn = css("--cd"), mut = css("--mut"), ink = css("--ink");
+  const fy = v => v.toFixed(v < 100 ? 1 : 0);
+  let s = "";
+  if (CHOPT.dbox) darvasBoxes(S.h, S.l).forEach(([i0, i1, t, b, k]) => { s += `<rect x="${x(i0) - bw / 2}" y="${y(t)}" width="${(i1 - i0 + 1) * bw}" height="${Math.max(1, y(b) - y(t))}" fill="${k === "up" ? up : k === "dn" ? dn : "#7c5cd6"}" opacity=".10" stroke="${k === "up" ? up : k === "dn" ? dn : "#7c5cd6"}" stroke-opacity=".55"/>`; });
+  for (let i = 0; i < n; i++) {
+    if (S.c[i] == null) continue;
+    const col = S.c[i] >= (S.o[i] ?? S.c[i]) ? up : dn, top = y(Math.max(S.o[i], S.c[i])), bot = y(Math.min(S.o[i], S.c[i]));
+    s += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(S.h[i])}" y2="${y(S.l[i])}" stroke="${col}"/><rect x="${x(i) - cw / 2}" y="${top}" width="${cw}" height="${Math.max(1, bot - top)}" fill="${col}"/>`;
+    const vh = S.v[i] / vmax * volH; s += `<rect x="${x(i) - cw / 2}" y="${padT + priceH + 14 + (volH - vh)}" width="${cw}" height="${vh}" fill="${col}" opacity=".4"/>`;
+  }
+  const path = arr => arr.map((p, i) => p == null ? "" : `${x(i)},${y(p)}`).filter(Boolean).join(" ");
+  [["e10", "--e10"], ["e21", "--e21"], ["e50", "--e50"], ["e200", "--e200"]].forEach(([k, c]) => { if (CHOPT[k] && S[k].some(z => z != null)) s += `<polyline points="${path(S[k].map(z => z == null || z < lo || z > hi ? null : z))}" fill="none" stroke="${css(c) || "#9b6bd6"}" stroke-width="1.4"/>`; });
+  if (CHOPT.frac) {                                 // 5-bar fractals; the last unbroken up-fractal is the breakout level
+    let lvl = null;
+    for (let i = 2; i < n - 2; i++) {
+      const hh = S.h[i], ll = S.l[i]; if (hh == null) continue;
+      if (hh > S.h[i - 1] && hh > S.h[i - 2] && hh >= S.h[i + 1] && hh >= S.h[i + 2]) { s += `<path d="M${x(i) - 3} ${y(hh) - 4}l3 -5l3 5z" fill="${up}"/>`; lvl = [i, hh]; }
+      if (ll < S.l[i - 1] && ll < S.l[i - 2] && ll <= S.l[i + 1] && ll <= S.l[i + 2]) s += `<path d="M${x(i) - 3} ${y(ll) + 4}l3 5l3 -5z" fill="${dn}"/>`;
+      if (lvl && S.c[i] > lvl[1] && i > lvl[0]) lvl = null;
+    }
+    if (lvl && S.c[n - 1] <= lvl[1]) s += `<line x1="${x(lvl[0])}" x2="${W - padR}" y1="${y(lvl[1])}" y2="${y(lvl[1])}" stroke="${up}" stroke-dasharray="2 3"/><text x="${W - padR + 4}" y="${y(lvl[1]) + 4}" font-size="10" fill="${up}">F ${fy(lvl[1])}</text>`;
+  }
+  const hline = (p, col, lab, dash, from) => { if (p == null || p < lo * 0.97 || p > hi * 1.03) return; const yy = y(p); s += `<line x1="${from == null ? 0 : x(from)}" x2="${W - padR}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="1.1" ${dash ? 'stroke-dasharray="4 3"' : ""}/><text x="${W - padR + 4}" y="${yy + 4}" font-size="10" font-family="JetBrains Mono,monospace" fill="${col}">${lab}</text>`; };
+  if (pv) { hline(pv.P, "#c08a1e", "P " + fy(pv.P), true, n - 10); hline(pv.R1, up, "R1", true, n - 10); hline(pv.S1, dn, "S1", true, n - 10); }
+  if (+el.dataset.pv) hline(+el.dataset.pv, ink, "▲ " + fy(+el.dataset.pv), true);
+  if (+el.dataset.lo) hline(+el.dataset.lo, mut, "base", true, Math.max(0, n - 40));
+  if (CHOPT.rsi) {
+    const top = H - rsiH, ry = r => top + 4 + (100 - r) / 100 * (rsiH - 8);
+    const ma = S.rsi.map((r, i) => { const w = S.rsi.slice(Math.max(0, i - 13), i + 1).filter(z => z != null); return w.length === 14 ? w.reduce((a, b) => a + b, 0) / 14 : null; });
+    const rp = a => a.map((r, i) => r == null ? "" : `${x(i)},${ry(r)}`).filter(Boolean).join(" ");
+    s += `<line x1="0" x2="${W - padR}" y1="${top}" y2="${top}" stroke="${mut}" stroke-opacity=".3"/>` + [30, 70].map(k => `<line x1="0" x2="${W - padR}" y1="${ry(k)}" y2="${ry(k)}" stroke="${mut}" stroke-dasharray="2 4" stroke-opacity=".6"/>`).join("") +
+      `<polyline points="${rp(S.rsi)}" fill="none" stroke="#7c5cd6" stroke-width="1.3"/><polyline points="${rp(ma)}" fill="none" stroke="#c08a1e" stroke-width="1.1"/>` +
+      `<text x="${W - padR + 4}" y="${top + 12}" font-size="10" fill="#7c5cd6">RSI ${S.rsi[n - 1] != null ? S.rsi[n - 1].toFixed(0) : "–"}</text>`;
+  }
+  s += `<text x="4" y="${padT + priceH + 11}" font-size="10" font-family="JetBrains Mono,monospace" fill="${mut}">${esc(S.d[0] || "")}</text><text x="${W - padR - 4}" y="${padT + priceH + 11}" text-anchor="end" font-size="10" font-family="JetBrains Mono,monospace" fill="${mut}">${esc(S.d[n - 1] || "")} · ${S.c[n - 1]}</text>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${CHOPT.tf === "w" ? "Weekly" : "Daily"} chart of ${esc(sym)}">${s}</svg>`;
+}
+
 // ================= "Reason to look": anything unusual happening in a stock (used by search and the stock page)
 let PROFX = null, CONFX = null, BARSX = null;
 async function loadLook(withBars) {
@@ -219,7 +339,7 @@ function lookChart(sym) {
     const em = (a, n, seed) => { const k = 2 / (n + 1); let x = seed ?? null; return a.map(y => { if (y == null) return x; x = x == null ? y : y * k + x * (1 - k); return x; }); };
     CH[sym] = {o, h, l, c, v, e10: em(c, 10), e21: em(c, 21, s21), e50: em(c, 50, s50), pv: null, dl: [d[0], d[d.length - 1]]};
   }
-  return `<div class="fig look-fig" data-sym="${esc(sym)}" data-nopv="1"></div>`;
+  return chartBar() + `<div class="fig look-fig" data-pro="1" data-sym="${esc(sym)}"></div>`;
 }
 // fundamental news for the search box (data/news.json, loaded on first search)
 let NEWSX = null;
@@ -338,7 +458,8 @@ function runSearch(q) {
     if (!out.length) out.push(`<p class="empty" style="padding:14px">Nothing found for “${esc(q)}”.${SIDX && !SIDX.stocks.length ? " The search list could not be loaded." : ""}</p>`);
   }
   $("sres").innerHTML = out.join("");
-  watchCharts($("sres"));
+  wireChartBar($("sres"), () => redrawPro($("sres")));
+  (CHOPT.span > 125 ? loadBarsLong() : Promise.resolve()).then(() => watchCharts($("sres")));
 }
 $("srchbtn").addEventListener("click", openSearch);
 document.querySelectorAll("[data-search]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); openSearch(); }));

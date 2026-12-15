@@ -23,7 +23,7 @@ from . import longterm as LT
 from . import patterns as PT
 from . import settings as S
 
-ETF_RE = re.compile(r"(BEES|ETF|IETF|BETF|CASE|ADD|BETA|GROWW|LIQUID|GILT|GSEC|SDL|BOND|NIFTY|SENSEX|BANKNF|SILVER\d*$|GOLD\d*$|^MO[A-Z0-9]+$)")
+ETF_RE = re.compile(r"(BEES|ETF|IETF|BETF|CASE|ADD|BETA|GROWW|LIQUID|GILT|GSEC|SDL|BOND|NIFTY|SENSEX|BANKNF|SILVER\d*$|GOLD\d*$|^MO[A-Z0-9]+$|SMALLCAP|MIDCAP|LARGECAP|SML\d|MID\d|FANG|NASDAQ|NAS100|HNGSNG|HANGSENG|B22$|PVTBAN|CONSUM\w*BEES|(50|100|150|250|500)$)")
 READS = [["strength", "Broad strength"], ["healthy", "Healthy, improving"], ["mixed", "Mixed"], ["soft", "Soft"], ["weak", "Broad weakness"]]
 BROAD_EXCL = ["50", "100", "150", "200", "250", "500", "Midcap", "Smallcap", "Microcap", "LargeMid", "Total", "Next", "Alpha",
               "Beta", "Quality", "Value", "Momentum", "Low Volatility", "Low-Volatility", "Equal", "Dividend", "Growth", "Shariah",

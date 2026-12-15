@@ -59,6 +59,7 @@ const CHIPS = [
   ["Pivot & segment", [
     ["xpiv", "Crossed daily pivot", "Closed above today's pivot point after closing below it yesterday", (p, s) => { const x = pivOf(s); return !!x && x.cross; }],
     ["wpiv", "Above weekly pivot", "Closed above this week's pivot point (from last week's high, low and close)", (p, s) => { const x = pivOf(s); return !!x && x.wabove; }],
+    ["bo", "Breakout stocks", "In any breakout list today: breakout, top 10 breakouts, Darvas, fractal or multi-year", (p, s) => (IX[s] && IX[s][9] || []).some(id => ["breakout", "top10", "darvas_bo", "fractal_bo", "multiyear", "pat_launch_rest"].includes(id))],
     ["ipo", "Recent IPO", "Listed on NSE in the last 12 months", p => p.ipo != null],
     ["fno", "F&O stocks", "Has futures and options (large, liquid names)", p => p.fno === true],
     ["nofno", "Not in F&O", "No futures and options", p => p.fno === false],
@@ -69,6 +70,17 @@ const CHIPS = [
     ["nobad", "No bad news", "No negative company news this week", (p, s) => !((NW[s] || {}).neg > 0)],
   ]],
 ];
+// one-tap row of the most used filters (same chips as below)
+const REC = [["ema", "EMAs aligned"], ["sqz", "EMAs converge"], ["rsima", "RSI > MA"], ["rs80", "RS leaders"], ["bo", "Breakout stocks"], ["xpiv", "Crossed pivot"],
+  ["ipo", "IPO stocks"], ["seg", "Segment"], ["sc:fractal_bo", "Fractal breakout"], ["sc:patti3", "3 Patti"], ["sc:darvas_bo", "Darvas"]];
+function drawRec() {
+  $("recrow").innerHTML = REC.map(([k, lab]) => {
+    if (k === "seg") { const on = ON.has("fno") ? "F&O" : ON.has("nofno") ? "Cash only" : null;
+      return `<button type="button" class="chipf rec${on ? " on" : ""}" data-seg="1" title="Tap to switch: F&O stocks → not in F&O → all">${on ? "✓ " : ""}Segment${on ? ": " + on : " ▾"}</button>`; }
+    const c = chipOf(k); if (!c) return "";
+    return `<button type="button" class="chipf rec${ON.has(k) ? " on" : ""}" data-k="${esc(k)}" aria-pressed="${ON.has(k)}" title="${esc(c.tip)}">${ON.has(k) ? "✓ " : ""}${esc(lab)}</button>`; }).join("") +
+    `<button type="button" class="chipf rec clr" data-clr="1">Clear all</button>`;
+}
 const PRESETS = [
   ["Staircase: tight after a run", ["st2", "rs70", "hi10", "tight", "dry", "liq"], "Big move up → rest → tightness. The coiled spring."],
   ["Leaders near highs", ["st2", "rs80", "hi10", "ema", "liq"], "The strongest stocks, closest to new highs."],
@@ -149,20 +161,21 @@ function drawOut() {
     $("out").innerHTML = `<div class="scroll"><table class="mini"><thead><tr><th>#</th><th>Stock</th><th>Industry</th><th class="r">Price</th><th class="r">Today</th><th class="r">1 month</th><th class="r">RS</th><th class="r">RSI · MA</th><th>Stage</th><th class="r">From high</th><th class="r">Vol today</th><th class="r">Scans</th></tr></thead><tbody>${show.map((s, i) => { const p = P[s], sc = (IX[s] && IX[s][9] || []).length;
       return `<tr><td class="mut">${i + 1}</td><td><a href="${stockUrl(s)}"><b>${esc(s)}</b></a></td><td class="mut sm">${esc(p.group || "")}</td><td class="r">₹${n2(p.close)}</td><td class="r ${cls(p.chg)}">${pct(p.chg)}</td><td class="r ${cls(p.r21)}">${pct(p.r21)}</td><td class="r">${rsb(p.rs)}</td><td class="r">${(x => x ? `<span class="${x.v > x.ma ? "up" : "dn"}">${x.v.toFixed(0)} ${x.v > x.ma ? "▲" : "▼"}</span> <span class="mut">${x.ma.toFixed(0)}</span>` : "–")(rsiOf(s))}</td><td>${p.stage2 ? '<span class="tag k-ready">Stage 2</span>' : esc((p.stage || "").replace(/ \(.*\)/, ""))}</td><td class="r ${cls(p.from_high)}">${pct(p.from_high)}</td><td class="r">${p.vtoday != null ? p.vtoday.toFixed(1) + "×" : "–"}</td><td class="r">${sc || ""}</td></tr>`; }).join("")}</tbody></table></div>`;
   } else {
-    show.forEach(s => TF === "w" ? weekly(s) : daily(s));
-    $("out").innerHTML = `<div class="cgrid">${show.map(s => { const p = P[s], pl = p.plan || p.ap, sc = (IX[s] && IX[s][9] || []).length;
+    BARSX = BARSX || BR;
+    $("out").innerHTML = chartBar() + `<div class="cgrid">${show.map(s => { const p = P[s], pl = p.plan || p.ap, sc = (IX[s] && IX[s][9] || []).length;
       return `<article class="cg">
         <div class="cgh"><a href="${stockUrl(s)}"><b>${esc(s)}</b></a><span class="cgp">₹${n2(p.close)} <span class="${cls(p.chg)}">${pct(p.chg)}</span></span>${watchBtn(s)}</div>
         <div class="cgt">${rsb(p.rs)}${p.stage2 ? '<span class="tag k-ready">Stage 2</span>' : ""}<span class="tag">${pct(p.from_high)} from high</span>${(x => x ? `<span class="tag ${x.v > x.ma ? "ngood" : ""}" title="Daily RSI 14 and its 14-day average">RSI ${x.v.toFixed(0)} ${x.v > x.ma ? "▲" : "▼"} MA</span>` : "")(rsiOf(s))}${sc ? `<span class="tag">In ${sc} scan${sc > 1 ? "s" : ""}</span>` : ""}${(NW[s] || {}).neg ? '<span class="tag nbad">Bad news</span>' : (NW[s] || {}).pos ? '<span class="tag ngood">Good news</span>' : ""}</div>
-        <div class="fig cgf" data-sym="${esc(s)}" data-src="${TF}" data-nopv="1"${pl && pl.entry && TF === "d" ? ` data-entry="${pl.entry}" data-stop="${pl.stop}"` : ""}></div>
+        <div class="fig cgf" data-pro="1" data-sym="${esc(s)}"${pl && pl.entry ? ` data-pv="${pl.entry}"` : ""}></div>
         <div class="cgf2"><span class="mut sm">${esc(p.group || "")}</span><a class="sm" href="${tvUrl(s)}" target="_blank" rel="noopener">TradingView ↗</a></div>
       </article>`; }).join("")}</div>`;
-    watchCharts($("out"));
+    wireChartBar($("out"), () => redrawPro($("out")));
+    (CHOPT.span > 125 ? loadBarsLong() : Promise.resolve()).then(() => watchCharts($("out")));
   }
   $("smore").hidden = R.length <= SHOW;
   $("smore").textContent = `Show more (${R.length - SHOW} left)`;
 }
-function redraw() { drawChips(); drawOut(); saveState(); const n = ON.size + ["fsec", "fgrp", "fsize"].filter(id => $(id).value).length; $("fon").textContent = n ? `(${n} on)` : ""; }
+function redraw() { drawChips(); drawRec(); drawOut(); saveState(); const n = ON.size + ["fsec", "fgrp", "fsize"].filter(id => $(id).value).length; $("fon").textContent = n ? `(${n} on)` : ""; }
 
 // state in the address bar, so a screen can be bookmarked or shared
 function saveState() {
@@ -216,9 +229,16 @@ async function sBoot() {
   if (!ON.size && !location.hash) applyKeys(["st2", "rs70", "liq"]);
   document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === VIEW)));
   document.querySelectorAll("[data-tf]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tf === TF)));
-  $("tfg").hidden = VIEW !== "charts";
+
   redraw();
 }
+$("recrow").addEventListener("click", e => {
+  if (e.target.closest("[data-clr]")) { $("sreset").click(); return; }
+  if (e.target.closest("[data-seg]")) { const del = k => { if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } };
+    if (ON.has("fno")) { del("fno"); ON.add("nofno"); ORDERED.push("nofno"); } else if (ON.has("nofno")) del("nofno"); else { ON.add("fno"); ORDERED.push("fno"); }
+    SHOW = 30; redraw(); return; }
+  const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
+  if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } else { ON.add(k); ORDERED.push(k); } SHOW = 30; redraw(); });
 $("chipgroups").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
   if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } else { ON.add(k); ORDERED.push(k); } SHOW = 30; redraw(); });
 $("presets").addEventListener("click", e => { const b = e.target.closest("[data-pre]"); if (b) applyKeys(PRESETS[+b.dataset.pre][1]); });
@@ -237,7 +257,7 @@ $("sreset").addEventListener("click", () => applyKeys([]));
 ["fsec", "fgrp", "fsize"].forEach(id => $(id).addEventListener("change", () => { SHOW = 30; redraw(); }));
 $("ssort").addEventListener("change", drawOut);
 $("smore").addEventListener("click", () => { SHOW += 30; drawOut(); });
-document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { VIEW = b.dataset.v; document.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); $("tfg").hidden = VIEW !== "charts"; drawOut(); saveState(); }));
+document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { VIEW = b.dataset.v; document.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawOut(); saveState(); }));
 document.querySelectorAll("[data-tf]").forEach(b => b.addEventListener("click", () => { TF = b.dataset.tf; document.querySelectorAll("[data-tf]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawOut(); saveState(); }));
 document.querySelectorAll("[data-ord]").forEach(b => b.addEventListener("click", () => { ORD = b.dataset.ord; store("msd-ord", ORD); fillLists(); }));
 sBoot();

@@ -3,6 +3,7 @@
     <div class="scr-top"><button type="button" class="pill sm" id="sreset">Clear all</button><button type="button" class="pill sm" id="ssave">☆ Save this screen</button></div></div>
   <p class="desc">Tap chips to stack filters: every chip you switch on must be true. The charts below update straight away, so you can judge each chart at a glance and open only the ones worth a closer look.</p>
 
+  <div class="sg-row"><span class="sg-l">Recommended</span><div class="sg-c" id="recrow"></div></div>
   <div class="sg-row"><span class="sg-l">Ready-made</span><div class="sg-c" id="presets"></div></div>
   <div class="sg-row" id="savedrow" hidden><span class="sg-l">My screens</span><div class="sg-c" id="saved"></div></div>
 
@@ -24,7 +25,7 @@
   <div class="sh"><h2>Results <span class="cnt" id="rcount"></span></h2>
     <div class="scr-top">
       <div class="rng" role="group" aria-label="View"><button type="button" data-v="charts" aria-pressed="true">Charts</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
-      <div class="rng" role="group" aria-label="Chart time frame" id="tfg"><button type="button" data-tf="d" aria-pressed="true">Daily</button><button type="button" data-tf="w" aria-pressed="false">Weekly</button></div>
+      
       <select id="ssort" aria-label="Sort by"><option value="rs">Sort: RS (strongest first)</option><option value="fh">Sort: closest to 52-week high</option><option value="r21">Sort: best 1 month</option><option value="chg">Sort: today's move</option><option value="vt">Sort: volume today</option><option value="rsi">Sort: RSI (highest first)</option><option value="nsc">Sort: in most scans</option></select>
     </div></div>
   <div id="out"></div>
