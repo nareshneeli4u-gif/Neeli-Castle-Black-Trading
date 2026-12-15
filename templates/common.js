@@ -281,11 +281,12 @@ function proChart(el) {
 }
 
 // ================= "Reason to look": anything unusual happening in a stock (used by search and the stock page)
-let PROFX = null, CONFX = null, BARSX = null;
+let PROFX = null, CONFX = null, BARSX = null, ACCX = null;
 async function loadLook(withBars) {
   const g = u => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!PROFX) PROFX = typeof PROF !== "undefined" && PROF ? PROF : await g("data/stocks.json");
   if (!CONFX) CONFX = await g("data/confluence.json") || {stocks: {}};
+  if (!ACCX) ACCX = await g("data/accum.json") || {rows: [], flags: []};
   await loadNewsX();
   if (withBars && !BARSX) BARSX = typeof BARS !== "undefined" && BARS ? BARS : await g("data/bars.json");
 }
@@ -318,6 +319,10 @@ function lookReasons(sym) {
   if (e.e50 != null && e.e50 < 0 && P.stage2) add("bad", "⌇", "Closed under its 50-day line");
   if (e.e200 != null && e.e200 >= 0 && e.e200 <= 3 && !P.stage2) add("info", "⌇", "Just above its 200-day line: possible turn from a long base");
   // what our lists say
+  const ac = ((ACCX || {}).rows || []).find(r => r.s === sym), op = ((ACCX || {}).flags || []).find(r => r.s === sym);
+  if (ac && ac.conf) add("good", "▲", `Accumulation confirmed: up-day volume ${ac.updn}× down-day, delivery ${ac.d20}% (was ${ac.d60}%), setup: ${ac.setup}`);
+  else if (ac && ac.score >= 6) add("info", "▲", `Accumulation score ${ac.score}/7 (not confirmed yet)`);
+  if (op) add("bad", "!", "Operator warning: " + op.why[0]);
   if (cf && cf.o === "conf") add("good", "◎", `Confirmed in ${cf.L.length} of 8 Confluence lists`);
   else if (cf && cf.o === "near") add("info", "◎", "One list away from Confluence confirmed");
   if (cf && cf.w && cf.w.length) cf.w.forEach(w => add("bad", "!", w));

@@ -33,6 +33,20 @@
   <p class="fine">Sources: NSE's official daily bulk and block deal files (every trade over 0.5% of a company, or ₹10 Cr+ in the block window, with the buyer's or seller's name), exchange filings and business news. Same-day buy-and-sell traders are left out.</p>
 </section>
 
+<section class="sec" id="faccum" style="--acc:var(--up);--ic:'▲'">
+  <div class="sh"><h2>Accumulation footprints <span class="cnt" id="accnt"></span></h2></div>
+  <p class="desc">We can't see who is buying. We can see what big buying leaves behind: more volume on up days than down days, closes near the day's high, volume flowing in, more shares <b>taken into demat</b> (NSE delivery %), and a calm, tight price while it happens. <b>Confirmed</b> = Up/Down volume, CMF, OBV and the 20-day range all pass.</p>
+  <div class="sg-c" id="acchips" style="margin:6px 0 10px"></div>
+  <div id="acout"></div>
+  <div id="achist"></div>
+</section>
+
+<section class="sec" id="foper" style="--acc:var(--dn);--ic:'!'">
+  <div class="sh"><h2>Operator warning signs <span class="cnt" id="opcnt"></span></h2></div>
+  <p class="desc">Patterns that often show price being moved by a few hands rather than real investors: huge volume with low delivery (shares bought and sold the same day), runs of circuit-limit closes, or a fast rise while delivery falls. Not proof of anything wrong. A reason to be careful, size small, and never chase.</p>
+  <div id="opout"></div>
+</section>
+
 <section class="sec" id="fwatch" style="--acc:var(--y);--ic:'★'">
   <div class="sh"><h2>News on my watchlist <span class="cnt" id="wln"></span></h2></div>
   <p class="desc">Anything this week about the stocks in your watchlist, good or bad. Bad news on a stock you hold comes first.</p>

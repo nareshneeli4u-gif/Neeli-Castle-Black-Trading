@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from . import analyze, confluence, study, fetch, industry, mailer, news, render
+from . import accum, analyze, confluence, study, fetch, industry, mailer, news, render
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -99,6 +99,11 @@ def main():
         print(f"[confluence] {len(cf['conf'])} confirmed, {len(cf['near'])} one list away", flush=True)
     except Exception as e:
         print("[confluence] skipped:", type(e).__name__, e, flush=True)
+    try:                                        # accumulation footprints + operator warnings
+        ad = accum.build(bhav, D, a.out)
+        print(f"[accum] {ad['passed']} passed the gate, {ad['n_conf']} confirmed, {len(ad['flags'])} operator warnings", flush=True)
+    except Exception as e:
+        print("[accum] skipped:", type(e).__name__, e, flush=True)
     try:                                        # Chart study: good-looking shapes in any stock, for learning
         sd = study.build(bhav, D, a.out)
         print(f"[study] {len(sd['cards'])} charts today, history {sd['hist_from']} to {sd['hist_to']}, {sd['seconds']}s", flush=True)
