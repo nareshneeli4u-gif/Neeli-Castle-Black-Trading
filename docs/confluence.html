@@ -899,7 +899,7 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"asof_txt":"14 Dec 2026","read":"mixed","built":"2026-12-15T08:34","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"n":1157,"asof":"2026-12-14","top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"built_txt":"15 Dec 2026, 08:34 AM","swing_counts":{"ready":53,"pullback":10,"breakout":6},"counts":{"stage2":220,"leaders":204},"note":""}</script>
+<script id="data" type="application/json">{"built":"2026-12-15T08:51","counts":{"stage2":220,"leaders":204},"n":1157,"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"asof_txt":"14 Dec 2026","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"swing_counts":{"ready":53,"pullback":10,"breakout":6},"read":"mixed","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"built_txt":"15 Dec 2026, 08:51 AM","note":"","asof":"2026-12-14"}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -1182,6 +1182,33 @@ function scanBox(r, I) {
     ${ids.length ? `<div class="sbc">${chips}</div>` : `<p>It didn't pass the checks of any list (uptrend, RS 70+, healthy group, stop within 8%, not stretched). Open its full info page to see which checks it fails.</p>`}
     <div class="sbc"><a class="sbchip go" href="${stockUrl(r[0])}">Full info →</a></div></div>`;
 }
+// forgiving search: ignores spaces, dots and "Ltd", and allows a small spelling slip
+// ("gravescotton" finds GREAVESCOT, Greaves Cotton Ltd.)
+const sq_ = s => (s || "").toLowerCase().replace(/\b(ltd|limited|the|india|co|corp|corporation|company)\b/g, "").replace(/[^a-z0-9]/g, "");
+function editDist(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let pp = null, prev = Array.from({length: n + 1}, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], pp[j - 2] + 1);  // swapped letters
+    }
+    pp = prev; prev = cur;
+  }
+  return prev[n];
+}
+function fuzzyStocks(q, rows) {
+  const k = sq_(q), allow = Math.max(1, Math.floor(k.length / 5)), sc = [];
+  for (const r of rows) {
+    const sym = r[0].toLowerCase(), nm = sq_(r[1]);
+    let d = Math.min(editDist(k, sym), nm ? editDist(k, nm.slice(0, k.length)) : 99, nm ? editDist(k, nm.slice(0, k.length + 1)) : 99,
+                     nm ? editDist(k, nm.slice(0, Math.max(1, k.length - 1))) : 99);
+    if (nm && nm.includes(k)) d = 0;
+    if (d <= allow) sc.push([d, r]);
+  }
+  return sc.sort((a, b) => a[0] - b[0]).slice(0, 8).map(x => x[1]);
+}
 function runSearch(q) {
   q = q.trim().toLowerCase();
   const I = SIDX || {stocks: [], scans: []}, out = [];
@@ -1190,7 +1217,10 @@ function runSearch(q) {
     out.push(`<h4>Scans</h4>` + I.scans.filter(x => x.n).slice(0, 8).map(x => `<a href="scans.html#${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc(x.cat)}</small><span>${x.n} stocks</span></a>`).join(""));
     out.push(`<h4>Pages</h4>` + PAGES_.map(p => `<a href="${p[1]}"><b>${esc(p[0])}</b></a>`).join(""));
   } else {
-    const st = I.stocks.filter(r => r[0].toLowerCase().startsWith(q)).concat(I.stocks.filter(r => !r[0].toLowerCase().startsWith(q) && (hit(r[0]) || hit(r[1])))).slice(0, 25);
+    let st = I.stocks.filter(r => r[0].toLowerCase().startsWith(q)).concat(I.stocks.filter(r => !r[0].toLowerCase().startsWith(q) && (hit(r[0]) || hit(r[1])))).slice(0, 25);
+    let guess = false;
+    if (!st.length && q.replace(/[^a-z0-9]/g, "").length >= 3) { st = fuzzyStocks(q, I.stocks); guess = st.length > 0; }
+    if (guess) out.push(`<p class="fine" style="padding:8px 14px 0">No exact match for “${esc(q)}”. Did you mean:</p>`);
     if (st.length) {
       const exact = st.find(r => r[0].toLowerCase() === q) || (st.length === 1 || st[0][0].toLowerCase().startsWith(q) ? st[0] : null);
       if (exact) out.push(`<div class="sbox2 lookwrap">${PROFX ? lookBox(exact[0]) : '<p class="fine">Loading what is happening…</p>'}${BARSX ? lookChart(exact[0]) : ""}</div>` + scanBox(exact, I) + newsBoxStock(exact[0]));
