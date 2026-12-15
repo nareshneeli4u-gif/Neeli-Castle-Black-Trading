@@ -60,7 +60,31 @@ def build_panels(bhav):
     return P
 
 
+_NSE_KIND = None
+
+
+def _nse_kind():
+    """NSE's own industry label per symbol (data/industry.csv): tells a real company from an ETF,
+    so a stock like MOLBIO or MOBIKWIK is not hidden just because its name looks like a fund's."""
+    global _NSE_KIND
+    if _NSE_KIND is None:
+        _NSE_KIND = {}
+        try:
+            import os
+            p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "industry.csv")
+            d = pd.read_csv(p, dtype=str).fillna("")
+            for s, b, i in zip(d["symbol"], d.get("basic", ""), d.get("industry", "")):
+                if b or i:
+                    _NSE_KIND[s] = "fund" if re.search(r"Mutual Fund|ETF|Index Fund", b + " " + i, re.I) else "company"
+        except Exception:
+            pass
+    return _NSE_KIND
+
+
 def is_etf(sym):
+    k = _nse_kind().get(sym)
+    if k:
+        return k == "fund"
     return bool(ETF_RE.search(sym))
 
 
