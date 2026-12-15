@@ -18,7 +18,7 @@ LAYOUT: header and page tabs, then cards in a grid that falls to one column on p
 :root{--paper:#f4f0e8;--paper2:#ebe5d8;--card:#fffdf8;--ink:#18181b;--ink2:#38383d;--mut:#5c5c63;--rule:#e3ddd0;--rule2:#18181b;
 --y:#fff0b5;--g:#d3f0de;--pk:#fde0ee;--l:#e8e0ff;--o:#ffe6cc;--c:#d8f1f7;--b:#dfe5ff;
 --up:#12784f;--dn:#b8322a;--teal:#4ea68e;--sage:#a9d6c7;--ochre:#d8b45e;--salmon:#f1c2b2;--clay:#d66f5f;--bar:#8fcfaa;
---e10:#e0607e;--e21:#3b82c4;--e50:#e08a2e;--cu:#1f9d74;--cd:#e0525f;
+--e10:#e0607e;--e21:#3b82c4;--e50:#e08a2e;--e200:#8b5cf6;--cu:#1f9d74;--cd:#e0525f;
 --sh:2px 2px 0 var(--rule2);--sh2:1px 1px 0 var(--rule2);
 --disp:"Archivo","Arial Narrow",system-ui,sans-serif;--sans:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
 [data-theme=dark]{--paper:#131316;--paper2:#26262b;--card:#1d1d21;--ink:#f2efe8;--ink2:#d9d5cc;--mut:#a7a39b;--rule:#34343a;--rule2:#f2efe8;
@@ -419,7 +419,7 @@ a.pill.bk{gap:5px}
 --ac:#0071e3;--acs:rgba(0,113,227,.1);
 --y:#e8f1fd;--g:#e4f5ea;--pk:#fde8f0;--l:#eeeafd;--o:#fff0e0;--c:#e3f4fa;--b:#e8edfd;
 --up:#16803c;--dn:#d1271c;--teal:#30b45f;--sage:#9bd8b0;--ochre:#f0b429;--salmon:#ffb3a8;--clay:#ff5f52;--bar:#34c759;
---cu:#22a45d;--cd:#f0453a;--e10:#ff2d55;--e21:#0a84ff;--e50:#ff9f0a;
+--cu:#22a45d;--cd:#f0453a;--e10:#ff2d55;--e21:#0a84ff;--e50:#ff9f0a;--e200:#bf5af2;
 --sh:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);--sh2:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
 --disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",system-ui,sans-serif;
 --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;
@@ -794,6 +794,22 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
 @media (max-width:760px){.tog.srch{min-width:0}.tog.srch .st{display:none}.tog.srch kbd{display:none}
  .top{background:color-mix(in srgb,var(--paper) 85%,transparent)}h1{font-size:28px}.byline{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* pro chart toolbar */
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 4px;padding:8px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font:600 13px var(--sans)}
+.cbar .segb{display:inline-flex;border:1px solid var(--rule2);border-radius:8px;overflow:hidden}
+.cbar .segb button{border:0;background:none;padding:4px 10px;font:700 12.5px var(--sans);color:var(--ink2);cursor:pointer}
+.cbar .segb button.on{background:var(--ac);color:var(--acf)}
+.cbx{display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--ink2)}.cbx input{margin:0}
+.cbx.c10{color:var(--e10)}.cbx.c21{color:var(--e21)}.cbx.c50{color:var(--e50)}.cbx.c200{color:var(--e200)}
+.look-fig{height:260px}.chipf.rec.clr{border-style:dashed;color:var(--cd)}
+/* chart study */
+.beau{margin-left:auto;min-width:34px;text-align:center;padding:2px 8px;border-radius:999px;background:var(--ac);color:var(--acf);font:700 13px var(--mono)}
+.stwhy{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);display:grid;gap:2px}
+.stre{margin-top:10px;border:1px solid var(--rule);border-radius:12px;padding:8px 12px;background:var(--card)}.stre summary{cursor:pointer}
+.sth th.cgrp{text-align:center;border-bottom:1px solid var(--rule)}.sth tr.tot td{border-top:2px solid var(--rule2);font-weight:700}
+.stlearn{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--paper2)}.stlearn ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+td.mut{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -804,6 +820,7 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
   <a class="sl" href="market.html" data-p="market"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Market &amp; sectors</a>
   <a class="sl" href="scans.html" data-p="scans"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><line x1="16" y1="16" x2="21" y2="21"/><line x1="8" y1="11" x2="14" y2="11"/></svg>Scans</a>
   <a class="sl" href="screener.html" data-p="screener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Screener</a>
+  <a class="sl" href="study.html" data-p="study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-7 4 5"/><circle cx="12" cy="14" r="1.5"/></svg>Chart study</a>
   <a class="sl" href="confluence.html" data-p="confluence"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2.5"/><path d="M7 6c6 0 6 6 10 6M7 18c6 0 6-6 10-6"/></svg>Confluence map</a>
   <a class="sl" href="scans.html#most" data-p="most"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/></svg>Most confirmed</a>
   <a class="sl" href="fundamentals.html" data-p="funda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>Fundamentals &amp; news</a>
@@ -840,6 +857,7 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
     <div class="scr-top"><button type="button" class="pill sm" id="sreset">Clear all</button><button type="button" class="pill sm" id="ssave">☆ Save this screen</button></div></div>
   <p class="desc">Tap chips to stack filters: every chip you switch on must be true. The charts below update straight away, so you can judge each chart at a glance and open only the ones worth a closer look.</p>
 
+  <div class="sg-row"><span class="sg-l">Recommended</span><div class="sg-c" id="recrow"></div></div>
   <div class="sg-row"><span class="sg-l">Ready-made</span><div class="sg-c" id="presets"></div></div>
   <div class="sg-row" id="savedrow" hidden><span class="sg-l">My screens</span><div class="sg-c" id="saved"></div></div>
 
@@ -861,7 +879,7 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
   <div class="sh"><h2>Results <span class="cnt" id="rcount"></span></h2>
     <div class="scr-top">
       <div class="rng" role="group" aria-label="View"><button type="button" data-v="charts" aria-pressed="true">Charts</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
-      <div class="rng" role="group" aria-label="Chart time frame" id="tfg"><button type="button" data-tf="d" aria-pressed="true">Daily</button><button type="button" data-tf="w" aria-pressed="false">Weekly</button></div>
+      
       <select id="ssort" aria-label="Sort by"><option value="rs">Sort: RS (strongest first)</option><option value="fh">Sort: closest to 52-week high</option><option value="r21">Sort: best 1 month</option><option value="chg">Sort: today's move</option><option value="vt">Sort: volume today</option><option value="rsi">Sort: RSI (highest first)</option><option value="nsc">Sort: in most scans</option></select>
     </div></div>
   <div id="out"></div>
@@ -895,7 +913,7 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"built":"2026-12-15T08:51","counts":{"stage2":220,"leaders":204},"n":1157,"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"asof_txt":"14 Dec 2026","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"swing_counts":{"ready":53,"pullback":10,"breakout":6},"read":"mixed","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"built_txt":"15 Dec 2026, 08:51 AM","note":"","asof":"2026-12-14","secrank":[["Textiles",1,3],["Healthcare",2,1],["Automobile and Auto Components",3,6],["Realty",4,8],["Consumer Services",5,5],["Services",6,2],["Media Entertainment & Publication",7,4],["Oil Gas & Consumable Fuels",8,11],["Fast Moving Consumer Goods",9,9],["Information Technology",10,7],["Financial Services",11,10],["Consumer Durables",12,12],["Chemicals",13,13],["Capital Goods",14,14],["Construction Materials",15,17],["Construction",16,15],["Power",17,18],["Telecommunication",18,16],["Metals & Mining",19,19],["Utilities",20,20]]}</script>
+<script id="data" type="application/json">{"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"counts":{"stage2":215,"leaders":197},"n":1156,"built_txt":"15 Dec 2026, 07:06 PM","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"swing_counts":{"ready":51,"pullback":9,"breakout":8},"note":"","asof_txt":"15 Dec 2026","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"built":"2026-12-15T19:06","read":"mixed","asof":"2026-12-15","secrank":[["Textiles",1,2],["Healthcare",2,1],["Automobile and Auto Components",3,4],["Realty",4,6],["Consumer Services",5,7],["Services",6,3],["Media Entertainment & Publication",7,5],["Information Technology",8,8],["Fast Moving Consumer Goods",9,9],["Oil Gas & Consumable Fuels",10,13],["Consumer Durables",11,11],["Financial Services",12,10],["Capital Goods",13,14],["Chemicals",14,12],["Construction",15,16],["Construction Materials",16,15],["Telecommunication",17,17],["Power",18,18],["Metals & Mining",19,19],["Utilities",20,20]]}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -959,6 +977,7 @@ const CSRC = {d: CH, w: D.charts_w || {}, m: D.charts_m || {}};
 const drawn = new Set();
 function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
 function drawChart(el) {
+  if (el.dataset.pro) return proChart(el);
   const sym = el.dataset.sym, ch = (CSRC[el.dataset.src || "d"] || CH)[sym]; if (!ch) { el.innerHTML = '<p class="empty" style="padding:10px">No chart data</p>'; return; }
   const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
   const n = ch.c.length, padR = 52, padT = 8, volH = Math.round(H * 0.18), priceH = H - volH - padT - 14;
@@ -1057,9 +1076,128 @@ async function loadIndex() {
   try { const r = await fetch("data/index.json", {cache: "no-cache"}); SIDX = await r.json(); } catch (e) { SIDX = {stocks: [], scans: []}; }
   return SIDX;
 }
-const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Screener", "screener.html"], ["Confluence map", "confluence.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
+const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Screener", "screener.html"], ["Confluence map", "confluence.html"], ["Chart study", "study.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
   ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"],
   ["New IPOs", "ipos.html"], ["Fundamentals & news", "fundamentals.html"], ["Journal", "journal.html"]];
+
+// ================= pro chart: one chart with a toolbar (D/W, 3M/6M/12M, Pivot, Darvas box, Fractal, EMAs, RSI)
+// used by Chart study, the Screener chart grid and search. Settings are remembered on this device.
+const CHOPT = (() => { const d = {tf: "d", span: 125, piv: false, dbox: false, frac: false, e10: true, e21: true, e50: true, e200: false, rsi: false};
+  try { return Object.assign(d, JSON.parse(store("msd-chopt") || "{}")); } catch (e) { return d; } })();
+let BARSL = null, BARSL_P = null;
+function loadBarsLong() {
+  if (BARSL) return Promise.resolve(BARSL);
+  if (!BARSL_P) BARSL_P = fetch("data/bars_long.json", {cache: "no-cache"}).then(r => r.json()).then(j => BARSL = j).catch(() => BARSL = {d: [], s: {}});
+  return BARSL_P;
+}
+function chartBar() {
+  const b = (k, lab, cls_) => `<label class="cbx ${cls_ || ""}"><input type="checkbox" data-ck="${k}"${CHOPT[k] ? " checked" : ""}> ${lab}</label>`;
+  const seg = (k, v, lab) => `<button type="button" class="${CHOPT[k] === v ? "on" : ""}" data-seg="${k}" data-v="${v}">${lab}</button>`;
+  return `<div class="cbar"><span class="segb">${seg("tf", "d", "D")}${seg("tf", "w", "W")}</span><span class="segb">${seg("span", 63, "3M")}${seg("span", 125, "6M")}${seg("span", 250, "12M")}</span>` +
+    b("piv", "Pivot") + b("dbox", "Darvas box") + b("frac", "Fractal") + b("e10", "10", "c10") + b("e21", "21", "c21") + b("e50", "50", "c50") + b("e200", "200", "c200") + b("rsi", "RSI") + `</div>`;
+}
+function wireChartBar(scope, redraw) {
+  scope.querySelectorAll(".cbar").forEach(bar => {
+    bar.addEventListener("change", e => { const k = e.target.dataset.ck; if (!k) return; CHOPT[k] = e.target.checked; store("msd-chopt", JSON.stringify(CHOPT)); syncBars(); redraw(); });
+    bar.addEventListener("click", e => { const bt = e.target.closest("[data-seg]"); if (!bt) return; const k = bt.dataset.seg; CHOPT[k] = k === "span" ? +bt.dataset.v : bt.dataset.v;
+      store("msd-chopt", JSON.stringify(CHOPT)); syncBars(); (CHOPT.span > 125 ? loadBarsLong() : Promise.resolve()).then(redraw); });
+  });
+}
+function syncBars() { document.querySelectorAll(".cbar").forEach(bar => {
+  bar.querySelectorAll("[data-ck]").forEach(i => i.checked = !!CHOPT[i.dataset.ck]);
+  bar.querySelectorAll("[data-seg]").forEach(bt => bt.classList.toggle("on", String(CHOPT[bt.dataset.seg]) === bt.dataset.v)); }); }
+function redrawPro(scope) { (scope || document).querySelectorAll(".fig[data-pro]").forEach(el => { if (el.dataset.drawn) proChart(el); }); }
+const MON_ = {Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11};
+const pdate = s => { const [d, m, y] = s.split(" "); return new Date(2000 + +y, MON_[m], +d); };
+function emaArr(a, n, seed) { const k = 2 / (n + 1); let x = seed ?? null; return a.map(y => { if (y == null) return x; x = x == null ? y : y * k + x * (1 - k); return x; }); }
+function rsiArr(c) { const r = c.map(() => null); let g = 0, l = 0, k = 0, prev = null, st = -1;
+  for (let i = 0; i < c.length; i++) { if (c[i] == null) continue; if (prev == null) { prev = c[i]; st = i; continue; }
+    const d = c[i] - prev; prev = c[i]; k++;
+    if (k <= 14) { g += Math.max(d, 0); l += Math.max(-d, 0); if (k === 14) { g /= 14; l /= 14; r[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+    else { g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; r[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+  return r; }
+function seriesFor(sym) {
+  const src = CHOPT.span > 125 && BARSL && BARSL.s[sym] ? BARSL : BARSX;
+  if (!src || !src.s || !src.s[sym]) return null;
+  let [o, h, l, c, v, s21, s50, s200] = src.s[sym], d = src.d;
+  let e10 = emaArr(c, 10), e21 = emaArr(c, 21, s21), e50 = emaArr(c, 50, s50), e200 = emaArr(c, 200, s200);
+  if (CHOPT.tf === "w") {                          // weekly candles built from the daily ones
+    const W = []; let cur = null;
+    d.forEach((ds, i) => { if (c[i] == null) return; const dt = pdate(ds), wk = Math.floor((dt - new Date(2000, 0, 3)) / 6048e5);
+      if (!cur || cur.wk !== wk) { cur = {wk, d: ds, o: o[i], h: h[i], l: l[i], c: c[i], v: v[i]}; W.push(cur); }
+      else { cur.h = Math.max(cur.h, h[i]); cur.l = Math.min(cur.l, l[i]); cur.c = c[i]; cur.v += v[i]; cur.d = ds; } });
+    o = W.map(x => x.o); h = W.map(x => x.h); l = W.map(x => x.l); c = W.map(x => x.c); v = W.map(x => x.v); d = W.map(x => x.d);
+    e10 = emaArr(c, 10); e21 = emaArr(c, 21); e50 = emaArr(c, 50); e200 = c.map(() => null);
+  }
+  const rsi = rsiArr(c);
+  const n = CHOPT.tf === "w" ? Math.round(CHOPT.span / 5) : CHOPT.span, a = Math.max(0, c.length - n);
+  const cut = x => x.slice(a);
+  return {o: cut(o), h: cut(h), l: cut(l), c: cut(c), v: cut(v), d: cut(d), e10: cut(e10), e21: cut(e21), e50: cut(e50), e200: cut(e200), rsi: cut(rsi), full: {h, l, c}, a};
+}
+function darvasBoxes(h, l) {          // a new high not beaten for 3 bars = box top; lowest low that then holds 3 bars = bottom
+  const out = []; let i = 3;
+  while (i < h.length - 3) {
+    const look = h.slice(Math.max(0, i - 20), i);
+    if (h[i] != null && h[i] >= Math.max(...look.filter(x => x != null)) && h[i + 1] <= h[i] && h[i + 2] <= h[i] && h[i + 3] <= h[i]) {
+      const top = h[i]; let bot = Math.min(l[i + 1], l[i + 2], l[i + 3]), j = i + 4, end = null;
+      while (j < h.length) { if (h[j] > top || l[j] < bot) { end = j; break; } j++; }
+      out.push([i, end == null ? h.length - 1 : end, top, bot, end != null && h[end] > top ? "up" : end != null ? "dn" : "live"]);
+      i = end == null ? h.length : end;
+    } else i++;
+  }
+  return out;
+}
+function proChart(el) {
+  const sym = el.dataset.sym, S = seriesFor(sym);
+  if (!S) { el.innerHTML = '<p class="empty" style="padding:10px">No chart data</p>'; return; }
+  el.dataset.drawn = "1";
+  const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+  const n = S.c.length, padR = 54, padT = 8, rsiH = CHOPT.rsi ? Math.round(H * 0.2) : 0, volH = Math.round(H * 0.14), priceH = H - volH - rsiH - padT - 16;
+  const extra = [+el.dataset.pv || null, +el.dataset.lo || null];
+  let pv = null;
+  if (CHOPT.piv) { const i = n - 2; if (i >= 0) { const P = (S.h[i] + S.l[i] + S.c[i]) / 3; pv = {P, R1: 2 * P - S.l[i], S1: 2 * P - S.h[i]}; } }
+  const vals = [...S.h, ...S.l].filter(x => x != null).concat(extra.filter(x => x));
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const y = p => padT + (hi - p) / (hi - lo || 1) * priceH;
+  const bw = (W - padR) / n, cw = Math.max(1, bw * 0.62), x = i => i * bw + bw / 2;
+  const vmax = Math.max(...S.v, 1), up = css("--cu"), dn = css("--cd"), mut = css("--mut"), ink = css("--ink");
+  const fy = v => v.toFixed(v < 100 ? 1 : 0);
+  let s = "";
+  if (CHOPT.dbox) darvasBoxes(S.h, S.l).forEach(([i0, i1, t, b, k]) => { s += `<rect x="${x(i0) - bw / 2}" y="${y(t)}" width="${(i1 - i0 + 1) * bw}" height="${Math.max(1, y(b) - y(t))}" fill="${k === "up" ? up : k === "dn" ? dn : "#7c5cd6"}" opacity=".10" stroke="${k === "up" ? up : k === "dn" ? dn : "#7c5cd6"}" stroke-opacity=".55"/>`; });
+  for (let i = 0; i < n; i++) {
+    if (S.c[i] == null) continue;
+    const col = S.c[i] >= (S.o[i] ?? S.c[i]) ? up : dn, top = y(Math.max(S.o[i], S.c[i])), bot = y(Math.min(S.o[i], S.c[i]));
+    s += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(S.h[i])}" y2="${y(S.l[i])}" stroke="${col}"/><rect x="${x(i) - cw / 2}" y="${top}" width="${cw}" height="${Math.max(1, bot - top)}" fill="${col}"/>`;
+    const vh = S.v[i] / vmax * volH; s += `<rect x="${x(i) - cw / 2}" y="${padT + priceH + 14 + (volH - vh)}" width="${cw}" height="${vh}" fill="${col}" opacity=".4"/>`;
+  }
+  const path = arr => arr.map((p, i) => p == null ? "" : `${x(i)},${y(p)}`).filter(Boolean).join(" ");
+  [["e10", "--e10"], ["e21", "--e21"], ["e50", "--e50"], ["e200", "--e200"]].forEach(([k, c]) => { if (CHOPT[k] && S[k].some(z => z != null)) s += `<polyline points="${path(S[k].map(z => z == null || z < lo || z > hi ? null : z))}" fill="none" stroke="${css(c) || "#9b6bd6"}" stroke-width="1.4"/>`; });
+  if (CHOPT.frac) {                                 // 5-bar fractals; the last unbroken up-fractal is the breakout level
+    let lvl = null;
+    for (let i = 2; i < n - 2; i++) {
+      const hh = S.h[i], ll = S.l[i]; if (hh == null) continue;
+      if (hh > S.h[i - 1] && hh > S.h[i - 2] && hh >= S.h[i + 1] && hh >= S.h[i + 2]) { s += `<path d="M${x(i) - 3} ${y(hh) - 4}l3 -5l3 5z" fill="${up}"/>`; lvl = [i, hh]; }
+      if (ll < S.l[i - 1] && ll < S.l[i - 2] && ll <= S.l[i + 1] && ll <= S.l[i + 2]) s += `<path d="M${x(i) - 3} ${y(ll) + 4}l3 5l3 -5z" fill="${dn}"/>`;
+      if (lvl && S.c[i] > lvl[1] && i > lvl[0]) lvl = null;
+    }
+    if (lvl && S.c[n - 1] <= lvl[1]) s += `<line x1="${x(lvl[0])}" x2="${W - padR}" y1="${y(lvl[1])}" y2="${y(lvl[1])}" stroke="${up}" stroke-dasharray="2 3"/><text x="${W - padR + 4}" y="${y(lvl[1]) + 4}" font-size="10" fill="${up}">F ${fy(lvl[1])}</text>`;
+  }
+  const hline = (p, col, lab, dash, from) => { if (p == null || p < lo * 0.97 || p > hi * 1.03) return; const yy = y(p); s += `<line x1="${from == null ? 0 : x(from)}" x2="${W - padR}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="1.1" ${dash ? 'stroke-dasharray="4 3"' : ""}/><text x="${W - padR + 4}" y="${yy + 4}" font-size="10" font-family="JetBrains Mono,monospace" fill="${col}">${lab}</text>`; };
+  if (pv) { hline(pv.P, "#c08a1e", "P " + fy(pv.P), true, n - 10); hline(pv.R1, up, "R1", true, n - 10); hline(pv.S1, dn, "S1", true, n - 10); }
+  if (+el.dataset.pv) hline(+el.dataset.pv, ink, "▲ " + fy(+el.dataset.pv), true);
+  if (+el.dataset.lo) hline(+el.dataset.lo, mut, "base", true, Math.max(0, n - 40));
+  if (CHOPT.rsi) {
+    const top = H - rsiH, ry = r => top + 4 + (100 - r) / 100 * (rsiH - 8);
+    const ma = S.rsi.map((r, i) => { const w = S.rsi.slice(Math.max(0, i - 13), i + 1).filter(z => z != null); return w.length === 14 ? w.reduce((a, b) => a + b, 0) / 14 : null; });
+    const rp = a => a.map((r, i) => r == null ? "" : `${x(i)},${ry(r)}`).filter(Boolean).join(" ");
+    s += `<line x1="0" x2="${W - padR}" y1="${top}" y2="${top}" stroke="${mut}" stroke-opacity=".3"/>` + [30, 70].map(k => `<line x1="0" x2="${W - padR}" y1="${ry(k)}" y2="${ry(k)}" stroke="${mut}" stroke-dasharray="2 4" stroke-opacity=".6"/>`).join("") +
+      `<polyline points="${rp(S.rsi)}" fill="none" stroke="#7c5cd6" stroke-width="1.3"/><polyline points="${rp(ma)}" fill="none" stroke="#c08a1e" stroke-width="1.1"/>` +
+      `<text x="${W - padR + 4}" y="${top + 12}" font-size="10" fill="#7c5cd6">RSI ${S.rsi[n - 1] != null ? S.rsi[n - 1].toFixed(0) : "–"}</text>`;
+  }
+  s += `<text x="4" y="${padT + priceH + 11}" font-size="10" font-family="JetBrains Mono,monospace" fill="${mut}">${esc(S.d[0] || "")}</text><text x="${W - padR - 4}" y="${padT + priceH + 11}" text-anchor="end" font-size="10" font-family="JetBrains Mono,monospace" fill="${mut}">${esc(S.d[n - 1] || "")} · ${S.c[n - 1]}</text>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${CHOPT.tf === "w" ? "Weekly" : "Daily"} chart of ${esc(sym)}">${s}</svg>`;
+}
+
 // ================= "Reason to look": anything unusual happening in a stock (used by search and the stock page)
 let PROFX = null, CONFX = null, BARSX = null;
 async function loadLook(withBars) {
@@ -1119,7 +1257,7 @@ function lookChart(sym) {
     const em = (a, n, seed) => { const k = 2 / (n + 1); let x = seed ?? null; return a.map(y => { if (y == null) return x; x = x == null ? y : y * k + x * (1 - k); return x; }); };
     CH[sym] = {o, h, l, c, v, e10: em(c, 10), e21: em(c, 21, s21), e50: em(c, 50, s50), pv: null, dl: [d[0], d[d.length - 1]]};
   }
-  return `<div class="fig look-fig" data-sym="${esc(sym)}" data-nopv="1"></div>`;
+  return chartBar() + `<div class="fig look-fig" data-pro="1" data-sym="${esc(sym)}"></div>`;
 }
 // fundamental news for the search box (data/news.json, loaded on first search)
 let NEWSX = null;
@@ -1238,7 +1376,8 @@ function runSearch(q) {
     if (!out.length) out.push(`<p class="empty" style="padding:14px">Nothing found for “${esc(q)}”.${SIDX && !SIDX.stocks.length ? " The search list could not be loaded." : ""}</p>`);
   }
   $("sres").innerHTML = out.join("");
-  watchCharts($("sres"));
+  wireChartBar($("sres"), () => redrawPro($("sres")));
+  (CHOPT.span > 125 ? loadBarsLong() : Promise.resolve()).then(() => watchCharts($("sres")));
 }
 $("srchbtn").addEventListener("click", openSearch);
 document.querySelectorAll("[data-search]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); openSearch(); }));
@@ -1636,6 +1775,7 @@ const CHIPS = [
   ["Pivot & segment", [
     ["xpiv", "Crossed daily pivot", "Closed above today's pivot point after closing below it yesterday", (p, s) => { const x = pivOf(s); return !!x && x.cross; }],
     ["wpiv", "Above weekly pivot", "Closed above this week's pivot point (from last week's high, low and close)", (p, s) => { const x = pivOf(s); return !!x && x.wabove; }],
+    ["bo", "Breakout stocks", "In any breakout list today: breakout, top 10 breakouts, Darvas, fractal or multi-year", (p, s) => (IX[s] && IX[s][9] || []).some(id => ["breakout", "top10", "darvas_bo", "fractal_bo", "multiyear", "pat_launch_rest"].includes(id))],
     ["ipo", "Recent IPO", "Listed on NSE in the last 12 months", p => p.ipo != null],
     ["fno", "F&O stocks", "Has futures and options (large, liquid names)", p => p.fno === true],
     ["nofno", "Not in F&O", "No futures and options", p => p.fno === false],
@@ -1646,6 +1786,17 @@ const CHIPS = [
     ["nobad", "No bad news", "No negative company news this week", (p, s) => !((NW[s] || {}).neg > 0)],
   ]],
 ];
+// one-tap row of the most used filters (same chips as below)
+const REC = [["ema", "EMAs aligned"], ["sqz", "EMAs converge"], ["rsima", "RSI > MA"], ["rs80", "RS leaders"], ["bo", "Breakout stocks"], ["xpiv", "Crossed pivot"],
+  ["ipo", "IPO stocks"], ["seg", "Segment"], ["sc:fractal_bo", "Fractal breakout"], ["sc:patti3", "3 Patti"], ["sc:darvas_bo", "Darvas"]];
+function drawRec() {
+  $("recrow").innerHTML = REC.map(([k, lab]) => {
+    if (k === "seg") { const on = ON.has("fno") ? "F&O" : ON.has("nofno") ? "Cash only" : null;
+      return `<button type="button" class="chipf rec${on ? " on" : ""}" data-seg="1" title="Tap to switch: F&O stocks → not in F&O → all">${on ? "✓ " : ""}Segment${on ? ": " + on : " ▾"}</button>`; }
+    const c = chipOf(k); if (!c) return "";
+    return `<button type="button" class="chipf rec${ON.has(k) ? " on" : ""}" data-k="${esc(k)}" aria-pressed="${ON.has(k)}" title="${esc(c.tip)}">${ON.has(k) ? "✓ " : ""}${esc(lab)}</button>`; }).join("") +
+    `<button type="button" class="chipf rec clr" data-clr="1">Clear all</button>`;
+}
 const PRESETS = [
   ["Staircase: tight after a run", ["st2", "rs70", "hi10", "tight", "dry", "liq"], "Big move up → rest → tightness. The coiled spring."],
   ["Leaders near highs", ["st2", "rs80", "hi10", "ema", "liq"], "The strongest stocks, closest to new highs."],
@@ -1726,20 +1877,21 @@ function drawOut() {
     $("out").innerHTML = `<div class="scroll"><table class="mini"><thead><tr><th>#</th><th>Stock</th><th>Industry</th><th class="r">Price</th><th class="r">Today</th><th class="r">1 month</th><th class="r">RS</th><th class="r">RSI · MA</th><th>Stage</th><th class="r">From high</th><th class="r">Vol today</th><th class="r">Scans</th></tr></thead><tbody>${show.map((s, i) => { const p = P[s], sc = (IX[s] && IX[s][9] || []).length;
       return `<tr><td class="mut">${i + 1}</td><td><a href="${stockUrl(s)}"><b>${esc(s)}</b></a></td><td class="mut sm">${esc(p.group || "")}</td><td class="r">₹${n2(p.close)}</td><td class="r ${cls(p.chg)}">${pct(p.chg)}</td><td class="r ${cls(p.r21)}">${pct(p.r21)}</td><td class="r">${rsb(p.rs)}</td><td class="r">${(x => x ? `<span class="${x.v > x.ma ? "up" : "dn"}">${x.v.toFixed(0)} ${x.v > x.ma ? "▲" : "▼"}</span> <span class="mut">${x.ma.toFixed(0)}</span>` : "–")(rsiOf(s))}</td><td>${p.stage2 ? '<span class="tag k-ready">Stage 2</span>' : esc((p.stage || "").replace(/ \(.*\)/, ""))}</td><td class="r ${cls(p.from_high)}">${pct(p.from_high)}</td><td class="r">${p.vtoday != null ? p.vtoday.toFixed(1) + "×" : "–"}</td><td class="r">${sc || ""}</td></tr>`; }).join("")}</tbody></table></div>`;
   } else {
-    show.forEach(s => TF === "w" ? weekly(s) : daily(s));
-    $("out").innerHTML = `<div class="cgrid">${show.map(s => { const p = P[s], pl = p.plan || p.ap, sc = (IX[s] && IX[s][9] || []).length;
+    BARSX = BARSX || BR;
+    $("out").innerHTML = chartBar() + `<div class="cgrid">${show.map(s => { const p = P[s], pl = p.plan || p.ap, sc = (IX[s] && IX[s][9] || []).length;
       return `<article class="cg">
         <div class="cgh"><a href="${stockUrl(s)}"><b>${esc(s)}</b></a><span class="cgp">₹${n2(p.close)} <span class="${cls(p.chg)}">${pct(p.chg)}</span></span>${watchBtn(s)}</div>
         <div class="cgt">${rsb(p.rs)}${p.stage2 ? '<span class="tag k-ready">Stage 2</span>' : ""}<span class="tag">${pct(p.from_high)} from high</span>${(x => x ? `<span class="tag ${x.v > x.ma ? "ngood" : ""}" title="Daily RSI 14 and its 14-day average">RSI ${x.v.toFixed(0)} ${x.v > x.ma ? "▲" : "▼"} MA</span>` : "")(rsiOf(s))}${sc ? `<span class="tag">In ${sc} scan${sc > 1 ? "s" : ""}</span>` : ""}${(NW[s] || {}).neg ? '<span class="tag nbad">Bad news</span>' : (NW[s] || {}).pos ? '<span class="tag ngood">Good news</span>' : ""}</div>
-        <div class="fig cgf" data-sym="${esc(s)}" data-src="${TF}" data-nopv="1"${pl && pl.entry && TF === "d" ? ` data-entry="${pl.entry}" data-stop="${pl.stop}"` : ""}></div>
+        <div class="fig cgf" data-pro="1" data-sym="${esc(s)}"${pl && pl.entry ? ` data-pv="${pl.entry}"` : ""}></div>
         <div class="cgf2"><span class="mut sm">${esc(p.group || "")}</span><a class="sm" href="${tvUrl(s)}" target="_blank" rel="noopener">TradingView ↗</a></div>
       </article>`; }).join("")}</div>`;
-    watchCharts($("out"));
+    wireChartBar($("out"), () => redrawPro($("out")));
+    (CHOPT.span > 125 ? loadBarsLong() : Promise.resolve()).then(() => watchCharts($("out")));
   }
   $("smore").hidden = R.length <= SHOW;
   $("smore").textContent = `Show more (${R.length - SHOW} left)`;
 }
-function redraw() { drawChips(); drawOut(); saveState(); const n = ON.size + ["fsec", "fgrp", "fsize"].filter(id => $(id).value).length; $("fon").textContent = n ? `(${n} on)` : ""; }
+function redraw() { drawChips(); drawRec(); drawOut(); saveState(); const n = ON.size + ["fsec", "fgrp", "fsize"].filter(id => $(id).value).length; $("fon").textContent = n ? `(${n} on)` : ""; }
 
 // state in the address bar, so a screen can be bookmarked or shared
 function saveState() {
@@ -1793,9 +1945,16 @@ async function sBoot() {
   if (!ON.size && !location.hash) applyKeys(["st2", "rs70", "liq"]);
   document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === VIEW)));
   document.querySelectorAll("[data-tf]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tf === TF)));
-  $("tfg").hidden = VIEW !== "charts";
+
   redraw();
 }
+$("recrow").addEventListener("click", e => {
+  if (e.target.closest("[data-clr]")) { $("sreset").click(); return; }
+  if (e.target.closest("[data-seg]")) { const del = k => { if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } };
+    if (ON.has("fno")) { del("fno"); ON.add("nofno"); ORDERED.push("nofno"); } else if (ON.has("nofno")) del("nofno"); else { ON.add("fno"); ORDERED.push("fno"); }
+    SHOW = 30; redraw(); return; }
+  const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
+  if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } else { ON.add(k); ORDERED.push(k); } SHOW = 30; redraw(); });
 $("chipgroups").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
   if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } else { ON.add(k); ORDERED.push(k); } SHOW = 30; redraw(); });
 $("presets").addEventListener("click", e => { const b = e.target.closest("[data-pre]"); if (b) applyKeys(PRESETS[+b.dataset.pre][1]); });
@@ -1814,7 +1973,7 @@ $("sreset").addEventListener("click", () => applyKeys([]));
 ["fsec", "fgrp", "fsize"].forEach(id => $(id).addEventListener("change", () => { SHOW = 30; redraw(); }));
 $("ssort").addEventListener("change", drawOut);
 $("smore").addEventListener("click", () => { SHOW += 30; drawOut(); });
-document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { VIEW = b.dataset.v; document.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); $("tfg").hidden = VIEW !== "charts"; drawOut(); saveState(); }));
+document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { VIEW = b.dataset.v; document.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawOut(); saveState(); }));
 document.querySelectorAll("[data-tf]").forEach(b => b.addEventListener("click", () => { TF = b.dataset.tf; document.querySelectorAll("[data-tf]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawOut(); saveState(); }));
 document.querySelectorAll("[data-ord]").forEach(b => b.addEventListener("click", () => { ORD = b.dataset.ord; store("msd-ord", ORD); fillLists(); }));
 sBoot();

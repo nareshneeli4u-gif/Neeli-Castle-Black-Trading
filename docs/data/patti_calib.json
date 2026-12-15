@@ -6,48 +6,40 @@
  "best": [
   {
    "live_rule_list": [
+    "FORCEMOT",
+    "ONEPOINT",
     "JUBLPHARMA",
-    "AARTIPHARM",
-    "ACI",
     "MANCREDIT",
-    "RACLGEAR",
-    "SAKSOFT",
+    "ACI",
     "ETERNAL",
-    "SUDEEPPHRM",
-    "CARRARO",
-    "ORCHPHARMA",
-    "CORONA",
-    "DSSL",
-    "TRIDENT",
-    "SBCL",
-    "SASKEN",
-    "JYOTICNC",
-    "SANATHAN",
-    "MAHABANK",
-    "NRBBEARING",
-    "PDSL",
-    "DATAPATTNS",
-    "PWL",
-    "CMLL",
-    "COCKERILL",
-    "COHANCE",
-    "PARAGMILK",
+    "CHEMPLASTS",
+    "AARTIPHARM",
+    "SAKSOFT",
+    "SYMBIOTEC",
     "BHARATFORG",
-    "ROSSTECH",
-    "RBA",
-    "REGAAL",
-    "CPPLUS",
+    "NRBBEARING",
+    "FAZE3Q",
+    "DSSL",
+    "CRAFTSMAN",
+    "MAHABANK",
+    "BANCOINDIA",
+    "MMFL",
+    "SUDEEPPHRM",
+    "HIKAL",
+    "IVALUE",
     "NAUKRI",
+    "DATAPATTNS",
+    "CMLL",
+    "PWL",
+    "CPPLUS",
+    "ROSSTECH",
     "GHCL",
-    "JAYKAY",
-    "AVALON",
-    "CENTRALBK",
-    "63MOONS",
-    "ENGINERSIN",
     "CENTUM",
-    "QUADFUTURE"
+    "JAYKAY",
+    "MOBIKWIK",
+    "AVALON"
    ],
-   "live_total": 40,
+   "live_total": 32,
    "live_matched": []
   },
   {
@@ -1303,19 +1295,7 @@
      ]
     }
    },
-   "TCPLPACK": {
-    "trend": true,
-    "t200": true,
-    "f20": 3.6,
-    "rsi": 58.4,
-    "rsi_ma": 50.9,
-    "v19": 0.38,
-    "bo": {
-     "candle4": null,
-     "candle5": null,
-     "candle6": null
-    }
-   },
+   "TCPLPACK": "not in our liquid list",
    "NETWEB": {
     "trend": true,
     "t200": true,
@@ -1407,19 +1387,7 @@
   },
   "2026-12-09": {
    "STEELXIND": "not in our liquid list",
-   "TCPLPACK": {
-    "trend": true,
-    "t200": true,
-    "f20": 1.9,
-    "rsi": 54.8,
-    "rsi_ma": 50.8,
-    "v19": 0.47,
-    "bo": {
-     "candle4": null,
-     "candle5": null,
-     "candle6": null
-    }
-   },
+   "TCPLPACK": "not in our liquid list",
    "NETWEB": {
     "trend": true,
     "t200": true,
