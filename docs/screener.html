@@ -821,6 +821,12 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 .motiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .motile{border:1px solid var(--rule2);background:var(--paper2);border-radius:10px;padding:6px 10px;font:600 13px var(--sans);color:var(--ink);cursor:pointer}
 .motile:hover{border-color:var(--ac)}.morow{cursor:pointer}.morow:hover td{background:var(--paper2)}
+
+.sh3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}@media(max-width:1000px){.sh3{grid-template-columns:1fr}}
+.shcol h3{margin:0;font-size:16px}.shcol>.fine{margin:2px 0 8px}
+.shc{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--card);margin-bottom:10px}
+.shh{display:flex;align-items:center;gap:8px;margin-bottom:2px}.shp{margin-left:auto;min-width:26px;text-align:center;padding:1px 8px;border-radius:999px;background:var(--ac);color:var(--acf);font:700 12.5px var(--mono)}
+.shcut{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -925,7 +931,7 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"read":"mixed","built_txt":"15 Dec 2026, 10:25 PM","asof":"2026-12-15","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof_txt":"15 Dec 2026","note":"","top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"counts":{"stage2":215,"leaders":197},"swing_counts":{"ready":51,"pullback":9,"breakout":8},"built":"2026-12-15T22:25","n":1156,"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"secrank":[["Textiles",1,2],["Healthcare",2,1],["Automobile and Auto Components",3,4],["Realty",4,6],["Consumer Services",5,7],["Services",6,3],["Media Entertainment & Publication",7,5],["Information Technology",8,8],["Fast Moving Consumer Goods",9,9],["Oil Gas & Consumable Fuels",10,13],["Consumer Durables",11,11],["Financial Services",12,10],["Capital Goods",13,14],["Chemicals",14,12],["Construction",15,16],["Construction Materials",16,15],["Telecommunication",17,17],["Power",18,18],["Metals & Mining",19,19],["Utilities",20,20]]}</script>
+<script id="data" type="application/json">{"asof":"2026-12-15","built":"2026-12-15T22:52","note":"","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof_txt":"15 Dec 2026","built_txt":"15 Dec 2026, 10:52 PM","counts":{"stage2":215,"leaders":197},"read":"mixed","swing_counts":{"ready":51,"pullback":9,"breakout":8},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"n":1156,"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"secrank":[["Textiles",1,2],["Healthcare",2,1],["Automobile and Auto Components",3,4],["Realty",4,6],["Consumer Services",5,7],["Services",6,3],["Media Entertainment & Publication",7,5],["Information Technology",8,8],["Fast Moving Consumer Goods",9,9],["Oil Gas & Consumable Fuels",10,13],["Consumer Durables",11,11],["Financial Services",12,10],["Capital Goods",13,14],["Chemicals",14,12],["Construction",15,16],["Construction Materials",16,15],["Telecommunication",17,17],["Power",18,18],["Metals & Mining",19,19],["Utilities",20,20]]}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");

@@ -821,6 +821,12 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 .motiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .motile{border:1px solid var(--rule2);background:var(--paper2);border-radius:10px;padding:6px 10px;font:600 13px var(--sans);color:var(--ink);cursor:pointer}
 .motile:hover{border-color:var(--ac)}.morow{cursor:pointer}.morow:hover td{background:var(--paper2)}
+
+.sh3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}@media(max-width:1000px){.sh3{grid-template-columns:1fr}}
+.shcol h3{margin:0;font-size:16px}.shcol>.fine{margin:2px 0 8px}
+.shc{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--card);margin-bottom:10px}
+.shh{display:flex;align-items:center;gap:8px;margin-bottom:2px}.shp{margin-left:auto;min-width:26px;text-align:center;padding:1px 8px;border-radius:999px;background:var(--ac);color:var(--acf);font:700 12.5px var(--mono)}
+.shcut{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -864,6 +870,12 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
     <div class="pills" id="pills"></div>
   </div>
 </header>
+<section class="sec" id="moshort" style="--acc:var(--y);--ic:'★'">
+  <div class="sh"><h2>Today's shortlist <span class="cnt" id="shcnt"></span></h2></div>
+  <p class="desc">The funnel, done for you every evening: every name in the lists below, minus operator warnings, non-Stage 2, RS under 80 and anything more than 10% off its high. Then sorted by how many signals agree (lists, accumulation, Confluence, A+, big investors, news, fresh breakouts, shallow pullbacks) and by how stretched it is above its 21-day line. <b>For study.</b> Open the stock page and let "Should I trade it?" decide.</p>
+  <div class="sh3" id="shout"></div>
+</section>
+
 <section class="sec" id="mointro" style="--acc:var(--up);--ic:'↗'">
   <div class="sh"><h2>Momentum tracker <span class="cnt" id="mocnt"></span></h2></div>
   <p class="desc">Every stock is <b>detected</b> on the day it closes at a fresh 6-month high on 1.5×+ volume, above a rising 50-day line, with RS 70+. From then on we track it: return since detection, peak, how much it gave back, the worst pullback in the run, and how many fresh breakouts it made. A run ends when price closes 3% under the 50-day line or falls 25% from its peak. The idea: find leaders <b>early</b>, and judge them by how well they <b>hold</b> their momentum.</p>
@@ -918,7 +930,7 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"read":"mixed","built_txt":"15 Dec 2026, 10:25 PM","asof":"2026-12-15","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof_txt":"15 Dec 2026","note":"","top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"counts":{"stage2":215,"leaders":197},"swing_counts":{"ready":51,"pullback":9,"breakout":8},"built":"2026-12-15T22:25","n":1156,"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]]}</script>
+<script id="data" type="application/json">{"asof":"2026-12-15","built":"2026-12-15T22:52","note":"","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof_txt":"15 Dec 2026","built_txt":"15 Dec 2026, 10:52 PM","counts":{"stage2":215,"leaders":197},"read":"mixed","swing_counts":{"ready":51,"pullback":9,"breakout":8},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"n":1156,"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"]}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -1740,7 +1752,21 @@ function moTable(rows) {
     ${rows.map(z => `<tr class="morow" data-mo="${esc(z.s)}"><td><a href="${stockUrl(z.s)}"><b>${esc(z.s)}</b></a><div class="sm mut">${esc(z.g)} · ${esc(z.size)}</div></td><td class="sm">${esc(z.d0)}<div class="mut">at ₹${n2(z.p0)}</div></td><td class="r">${z.days}</td><td class="r ${cls(z.ret)}"><b>${pct(z.ret)}</b></td><td class="r up">${pct(z.peak)}</td><td class="r ${z.give > 10 ? "dn" : ""}">${z.give}</td><td class="r ${z.worst <= 15 ? "up" : z.worst > 20 ? "dn" : ""}">${z.worst}%</td><td class="r">${z.nf}</td><td class="r">${rsb(z.rs)}</td><td>${fundTags(z) || '<span class="mut sm">Nothing on file: research it</span>'}</td></tr>
       ${OPEN === z.s ? `<tr class="mochart"><td colspan="10">${chartBar()}<div class="fig" data-pro="1" data-sym="${esc(z.s)}" style="height:300px"></div></td></tr>` : ""}`).join("")}</tbody></table></div>`;
 }
+
+function shortDraw() {
+  const S = MO.short; if (!S) { $("moshort").hidden = true; return; }
+  const card = x => `<div class="shc"><div class="shh"><a href="${stockUrl(x.s)}"><b>${esc(x.s)}</b></a>${rsb(x.rs)}<span class="mut sm">${esc(x.size)}</span><span class="shp" title="How many signals agree">${x.pts}</span></div>
+    <div class="sm mut">${esc(x.g)} · ${x.fh != null ? pct(x.fh) + " from high" : ""} · <b class="${x.e21 > 10 ? "dn" : x.e21 <= 7 ? "up" : ""}">${x.e21 != null ? pct(x.e21) : "–"}</b> above 21-day line</div>
+    <ul class="stwhy">${x.why.map(w => `<li>${esc(w)}</li>`).join("")}${x.biz ? "" : "<li class='mut'>Business side: nothing on file, research it</li>"}</ul></div>`;
+  const col = (t_, d, L) => `<div class="shcol"><h3>${t_} <small class="mut">${L.length}</small></h3><p class="fine">${d}</p>${L.length ? L.map(card).join("") : '<p class="empty">None today.</p>'}</div>`;
+  $("shcnt").textContent = `${S.buy.length + S.wait.length + S.research.length} of ${S.n_in}`;
+  $("shout").innerHTML = col("1. Closest to buyable", "Several signals agree and price is within 7% of its 21-day line. Open the stock page first.", S.buy) +
+    col("2. Strong but stretched", "Great runs, more than 7% above the 21-day line (over 10% is late). Watchlist: wait for a pause or a pullback to the line.", S.wait) +
+    col("3. Research the business", "New runs that passed the filters. Look at results, orders and capacity before anything else.", S.research) +
+    `<details class="stre shcut"><summary>Removed by the funnel today (${S.cut.length})</summary><p class="sm">${S.cut.map(c => `<a href="${stockUrl(c.s)}"><b>${esc(c.s)}</b></a> <span class="mut">${esc(c.why)}</span>`).join(" · ")}</p></details>`;
+}
 function moDraw() {
+  shortDraw();
   $("mocnt").textContent = `${MO.live} live runs`;
   $("motop").innerHTML = MO.top.slice(0, 10).map(tile).join("");
   $("mostrong").innerHTML = MO.strong.slice(0, 12).map(tile).join("");
