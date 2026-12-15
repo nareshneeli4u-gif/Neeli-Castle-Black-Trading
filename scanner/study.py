@@ -278,7 +278,8 @@ def build(bhav, D, out):
         cards.append({"s": s, "n": p.get("name") or "", "g": p.get("group") or "", "p": r["p"], "also": r["also"], "b": r["b"], "why": r["why"],
                       "pv": r["pv"], "lo": r["lo"], "c": round(C, 2), "chg": p.get("chg"), "dist": round((r["pv"] / C - 1) * 100, 1),
                       "rs": p.get("rs"), "st2": bool(p.get("stage2")), "fh": p.get("from_high"), "nsc": len(p.get("scans") or []),
-                      "strong": bool((p.get("rs") or 0) >= 70 and p.get("stage2")), "down": r["down"]})
+                      "strong": bool((p.get("rs") or 0) >= 70 and p.get("stage2")), "down": r["down"],
+                      "al": (lambda e: None not in (e.get("e10"), e.get("e21"), e.get("e50"), e.get("e200")) and 0 < e["e10"] < e["e21"] < e["e50"] < e["e200"])(p.get("ema") or {})})
     cards.sort(key=lambda z: -z["b"])
     cards = [c_ for c_ in cards if c_["b"] >= 45][:150]
 
