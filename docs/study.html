@@ -908,7 +908,7 @@ td.mut{color:var(--mut)}
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"counts":{"stage2":215,"leaders":197},"n":1156,"built_txt":"15 Dec 2026, 07:06 PM","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"swing_counts":{"ready":51,"pullback":9,"breakout":8},"note":"","asof_txt":"15 Dec 2026","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"built":"2026-12-15T19:06","read":"mixed","asof":"2026-12-15"}</script>
+<script id="data" type="application/json">{"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"read":"mixed","built_txt":"15 Dec 2026, 07:56 PM","counts":{"stage2":215,"leaders":197},"asof_txt":"15 Dec 2026","built":"2026-12-15T19:56","note":"","top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"asof":"2026-12-15","n":1156,"swing_counts":{"ready":51,"pullback":9,"breakout":8}}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -1710,7 +1710,7 @@ const QUOTES = [
 })();
 
 // Chart study: good-looking shapes in any stock (data/study.json), charts from data/bars.json
-let ST = null, PAT = "", STR = "all", NEAR = false, NOSC = false, SHOWN = 24;
+let ST = null, PAT = "", STR = "all", NEAR = false, NOSC = false, AL = false, SHOWN = 24;
 const PN = {};
 const OUTL = {worked: ["Worked", "up"], stopped: ["Stopped out", "dn"], open: ["Triggered, still open", ""], "no trigger": ["No breakout yet", "mut"]};
 
@@ -1720,13 +1720,13 @@ function chipsTop() {
     `<button type="button" class="chipf${PAT === k ? " on" : ""}" data-pat="${k}">${esc(n)} <small>${cnt(k)}</small></button>`).join("");
   $("ststr").innerHTML = [["all", "All stocks"], ["strong", "Strong (RS 70+ & Stage 2)"], ["other", "Not strong yet"]].map(([k, n]) =>
     `<button type="button" class="chipf${STR === k ? " on" : ""}" data-str="${k}">${esc(n)}</button>`).join("");
-  $("stmore").innerHTML = `<button type="button" class="chipf${NEAR ? " on" : ""}" data-near="1">Within 3% of pivot</button><button type="button" class="chipf${NOSC ? " on" : ""}" data-nosc="1">Not in any of our scans</button>`;
+  $("stmore").innerHTML = `<button type="button" class="chipf${AL ? " on" : ""}" data-al="1" title="Price above the 10-day line, and 10 > 21 > 50 > 200-day lines">EMAs aligned <small>${ST.cards.filter(c => c.al).length}</small></button>`+`<button type="button" class="chipf${NEAR ? " on" : ""}" data-near="1">Within 3% of pivot</button><button type="button" class="chipf${NOSC ? " on" : ""}" data-nosc="1">Not in any of our scans</button>`;
   const d = ST.patterns.find(p => p.id === PAT);
   $("stpdesc").textContent = d ? d.desc : "Pick a shape to read what it is.";
 }
 
 function list() {
-  let r = ST.cards.filter(c => (!PAT || c.p === PAT || (c.also || []).includes(PAT)) && (STR === "all" || (STR === "strong") === c.strong) && (!NEAR || (c.dist >= 0 && c.dist <= 3)) && (!NOSC || !c.nsc));
+  let r = ST.cards.filter(c => (!PAT || c.p === PAT || (c.also || []).includes(PAT)) && (STR === "all" || (STR === "strong") === c.strong) && (!NEAR || (c.dist >= 0 && c.dist <= 3)) && (!NOSC || !c.nsc) && (!AL || c.al));
   const so = $("stsort").value;
   r.sort((a, b) => so === "dist" ? Math.abs(a.dist) - Math.abs(b.dist) : so === "rs" ? (b.rs ?? -1) - (a.rs ?? -1) : b.b - a.b);
   return r;
@@ -1737,7 +1737,7 @@ function drawCards() {
   $("stcount").textContent = `${r.length} of ${ST.cards.length}`;
   $("stout").innerHTML = r.length ? chartBar() + `<div class="cgrid">${show.map(c => `<article class="cg">
       <div class="cgh"><a href="${stockUrl(c.s)}"><b>${esc(c.s)}</b></a><span class="cgp">₹${n2(c.c)} <span class="${cls(c.chg)}">${pct(c.chg)}</span></span><span class="beau" title="How clean the chart looks, 0 to 100">${c.b}</span></div>
-      <div class="cgt"><span class="tag k-ready">${esc(PN[c.p] || c.p)}</span>${(c.also || []).map(a => `<span class="tag">${esc(PN[a] || a)}</span>`).join("")}${rsb(c.rs)}${c.st2 ? '<span class="tag k-ready">Stage 2</span>' : '<span class="tag">Not Stage 2</span>'}${c.nsc ? `<span class="tag ngood">In ${c.nsc} of our scans</span>` : ""}${c.down ? '<span class="tag nbad">Weak trend</span>' : ""}</div>
+      <div class="cgt"><span class="tag k-ready">${esc(PN[c.p] || c.p)}</span>${(c.also || []).map(a => `<span class="tag">${esc(PN[a] || a)}</span>`).join("")}${rsb(c.rs)}${c.st2 ? '<span class="tag k-ready">Stage 2</span>' : '<span class="tag">Not Stage 2</span>'}${c.nsc ? `<span class="tag ngood">In ${c.nsc} of our scans</span>` : ""}${c.al ? '<span class="tag ngood">EMAs aligned</span>' : ""}${c.down ? '<span class="tag nbad">Weak trend</span>' : ""}</div>
       <div class="fig cgf" data-pro="1" data-sym="${esc(c.s)}" data-pv="${c.pv}" data-lo="${c.lo}"></div>
       <ul class="stwhy">${c.why.map(w => `<li>${esc(w)}</li>`).join("")}<li>Watch: a close above <b>₹${n2(c.pv)}</b> (${c.dist >= 0 ? pct(c.dist) + " away" : "already above"}) on good volume${c.strong ? "" : ". Not strong yet: your rules would wait for RS and Stage 2"}.</li></ul>
       <div class="cgf2"><span class="mut sm">${esc(c.g)}</span><a class="sm" href="${tvUrl(c.s)}" target="_blank" rel="noopener">TradingView ↗</a></div>
@@ -1773,8 +1773,8 @@ function drawHist() {
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-pat],[data-str],[data-near],[data-nosc]"); if (!t || !ST) return;
-  if (t.dataset.pat != null) PAT = t.dataset.pat; else if (t.dataset.str) STR = t.dataset.str; else if (t.dataset.near) NEAR = !NEAR; else if (t.dataset.nosc) NOSC = !NOSC;
+  const t = e.target.closest("[data-pat],[data-str],[data-near],[data-nosc],[data-al]"); if (!t || !ST) return;
+  if (t.dataset.pat != null) PAT = t.dataset.pat; else if (t.dataset.str) STR = t.dataset.str; else if (t.dataset.near) NEAR = !NEAR; else if (t.dataset.nosc) NOSC = !NOSC; else if (t.dataset.al) AL = !AL;
   SHOWN = 24; chipsTop(); drawCards();
 });
 $("stsort").addEventListener("change", drawCards);
