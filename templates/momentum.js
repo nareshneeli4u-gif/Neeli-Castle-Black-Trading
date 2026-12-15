@@ -14,7 +14,21 @@ function moTable(rows) {
     ${rows.map(z => `<tr class="morow" data-mo="${esc(z.s)}"><td><a href="${stockUrl(z.s)}"><b>${esc(z.s)}</b></a><div class="sm mut">${esc(z.g)} · ${esc(z.size)}</div></td><td class="sm">${esc(z.d0)}<div class="mut">at ₹${n2(z.p0)}</div></td><td class="r">${z.days}</td><td class="r ${cls(z.ret)}"><b>${pct(z.ret)}</b></td><td class="r up">${pct(z.peak)}</td><td class="r ${z.give > 10 ? "dn" : ""}">${z.give}</td><td class="r ${z.worst <= 15 ? "up" : z.worst > 20 ? "dn" : ""}">${z.worst}%</td><td class="r">${z.nf}</td><td class="r">${rsb(z.rs)}</td><td>${fundTags(z) || '<span class="mut sm">Nothing on file: research it</span>'}</td></tr>
       ${OPEN === z.s ? `<tr class="mochart"><td colspan="10">${chartBar()}<div class="fig" data-pro="1" data-sym="${esc(z.s)}" style="height:300px"></div></td></tr>` : ""}`).join("")}</tbody></table></div>`;
 }
+
+function shortDraw() {
+  const S = MO.short; if (!S) { $("moshort").hidden = true; return; }
+  const card = x => `<div class="shc"><div class="shh"><a href="${stockUrl(x.s)}"><b>${esc(x.s)}</b></a>${rsb(x.rs)}<span class="mut sm">${esc(x.size)}</span><span class="shp" title="How many signals agree">${x.pts}</span></div>
+    <div class="sm mut">${esc(x.g)} · ${x.fh != null ? pct(x.fh) + " from high" : ""} · <b class="${x.e21 > 10 ? "dn" : x.e21 <= 7 ? "up" : ""}">${x.e21 != null ? pct(x.e21) : "–"}</b> above 21-day line</div>
+    <ul class="stwhy">${x.why.map(w => `<li>${esc(w)}</li>`).join("")}${x.biz ? "" : "<li class='mut'>Business side: nothing on file, research it</li>"}</ul></div>`;
+  const col = (t_, d, L) => `<div class="shcol"><h3>${t_} <small class="mut">${L.length}</small></h3><p class="fine">${d}</p>${L.length ? L.map(card).join("") : '<p class="empty">None today.</p>'}</div>`;
+  $("shcnt").textContent = `${S.buy.length + S.wait.length + S.research.length} of ${S.n_in}`;
+  $("shout").innerHTML = col("1. Closest to buyable", "Several signals agree and price is within 7% of its 21-day line. Open the stock page first.", S.buy) +
+    col("2. Strong but stretched", "Great runs, more than 7% above the 21-day line (over 10% is late). Watchlist: wait for a pause or a pullback to the line.", S.wait) +
+    col("3. Research the business", "New runs that passed the filters. Look at results, orders and capacity before anything else.", S.research) +
+    `<details class="stre shcut"><summary>Removed by the funnel today (${S.cut.length})</summary><p class="sm">${S.cut.map(c => `<a href="${stockUrl(c.s)}"><b>${esc(c.s)}</b></a> <span class="mut">${esc(c.why)}</span>`).join(" · ")}</p></details>`;
+}
 function moDraw() {
+  shortDraw();
   $("mocnt").textContent = `${MO.live} live runs`;
   $("motop").innerHTML = MO.top.slice(0, 10).map(tile).join("");
   $("mostrong").innerHTML = MO.strong.slice(0, 12).map(tile).join("");

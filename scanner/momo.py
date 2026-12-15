@@ -183,7 +183,73 @@ def build(bhav, D, out, news=None):
     base = np.array(base)
     hist["market"] = {"n": int(len(base)), "r40": round(float(np.median(base)), 1), "avg40": round(float(base.mean()), 1), "w40": round(float((base > 0).mean() * 100))}
 
-    data = {"asof": str(dates[T])[:10], "live": len(live), "top": top, "strong": strong, "smooth": smooth, "early": early, "resil": resil,
+    # ---- today's shortlist: the funnel, done automatically
+    try:
+        with open(os.path.join(out, "data", "confluence.json"), encoding="utf-8") as fh_:
+            cfs = json.load(fh_).get("stocks", {})
+    except Exception:
+        cfs = {}
+    try:
+        with open(os.path.join(out, "data", "accum.json"), encoding="utf-8") as fh_:
+            opf = {x["s"]: x["why"][0] for x in json.load(fh_).get("flags", [])}
+    except Exception:
+        opf = {}
+    inl = {}
+    for k, L in (("early", early), ("smooth", smooth), ("resil", resil), ("strong", strong)):
+        for z in L:
+            inl.setdefault(z["s"], []).append(k)
+    byS = {z["s"]: z for z in live}
+    cut, picks = [], []
+    for s, ks in inl.items():
+        p = prof.get(s, {})
+        e21 = (p.get("ema") or {}).get("e21")
+        why_out = (f"operator warning ({opf[s][:60]})" if s in opf else "not Stage 2" if not p.get("stage2") else
+                   f"RS {p.get('rs')} under 80" if (p.get("rs") or 0) < 80 else
+                   f"{p.get('from_high')}% from its high" if (p.get("from_high") or -99) < -10 else None)
+        if why_out:
+            cut.append({"s": s, "why": why_out})
+            continue
+        z = byS.get(s, {})
+        a = acc.get(s) or {}
+        cf_ = (cfs.get(s) or {}).get("o")
+        ap = (p.get("ap") or [None])[0]
+        pts, why = 0, []
+        if a.get("conf"):
+            pts += 2; why.append("accumulation confirmed")
+        elif (a.get("score") or 0) >= 6:
+            pts += 1; why.append(f"accumulation {a.get('score')}/7")
+        if cf_ == "conf":
+            pts += 2; why.append("Confluence confirmed")
+        elif cf_ == "near":
+            pts += 1; why.append("one list from Confluence")
+        if ap:
+            pts += 1; why.append("A+ near miss" if ap == "near" else "A+ today")
+        if inv.get(s):
+            pts += 1; why.append(f"{inv[s].split(' (')[0]} bought")
+        if good.get(s):
+            pts += 1; why.append("good news")
+        if bad.get(s):
+            pts -= 2; why.append("bad news: check it")
+        if z.get("nf", 0) >= 3:
+            pts += 1; why.append(f"{z['nf']} fresh breakouts")
+        if z and (z.get("worst") or 99) <= 10:
+            pts += 1; why.append(f"worst pullback {z['worst']}%")
+        if len(ks) >= 2:
+            pts += 2; why.insert(0, "in " + " + ".join({"early": "New runs", "smooth": "Steady runners", "resil": "Refuses to fall", "strong": "Strong runs"}[k] for k in ks))
+        picks.append({"s": s, "g": p.get("group") or "", "size": p.get("size") or "", "rs": p.get("rs"), "fh": p.get("from_high"),
+                      "e21": None if e21 is None else round(float(e21), 1), "pts": pts, "why": why, "lists": ks, "days": z.get("days"),
+                      "ret": z.get("ret"), "biz": bool(a.get("conf") or inv.get(s) or good.get(s))})
+    buy = sorted([x for x in picks if x["e21"] is not None and x["e21"] <= 7 and x["pts"] >= 3 and "early" not in x["lists"] or
+                  (x["e21"] is not None and x["e21"] <= 7 and x["pts"] >= 4)], key=lambda x: -x["pts"])[:6]
+    took = {x["s"] for x in buy}
+    wait = sorted([x for x in picks if x["s"] not in took and x["e21"] is not None and x["e21"] > 7 and (len(x["lists"]) >= 2 or x["pts"] >= 3)],
+                  key=lambda x: -x["pts"])[:8]
+    took |= {x["s"] for x in wait}
+    research = sorted([x for x in picks if x["s"] not in took and "early" in x["lists"] and (x["e21"] or 0) <= 10],
+                      key=lambda x: (-x["pts"], -(x["rs"] or 0)))[:6]
+    short = {"buy": buy, "wait": wait, "research": research, "cut": sorted(cut, key=lambda x: x["s"])[:40], "n_in": len(inl)}
+
+    data = {"asof": str(dates[T])[:10], "live": len(live), "short": short, "top": top, "strong": strong, "smooth": smooth, "early": early, "resil": resil,
             "downs": [str(d)[:10] for d in downs], "mkt_fh": f(mkt_fh), "hist": hist, "hist_from": str(dates[first])[:10]}
     os.makedirs(os.path.join(out, "data"), exist_ok=True)
     with open(os.path.join(out, "data", "momo.json"), "w", encoding="utf-8") as fh_:
