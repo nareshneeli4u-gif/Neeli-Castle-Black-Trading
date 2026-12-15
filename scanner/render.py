@@ -4,12 +4,12 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL = os.path.join(os.path.dirname(HERE), "templates")
-PAGES = {"index.html": "aplus", "scans.html": "scans", "stock.html": "stock", "market.html": "market", "journal.html": "journal", "positional.html": "positional", "invest.html": "invest", "ipos.html": "ipos", "fundamentals.html": "funda", "screener.html": "screener", "confluence.html": "confluence", "study.html": "study"}
+PAGES = {"index.html": "aplus", "scans.html": "scans", "stock.html": "stock", "market.html": "market", "journal.html": "journal", "positional.html": "positional", "invest.html": "invest", "ipos.html": "ipos", "fundamentals.html": "funda", "screener.html": "screener", "confluence.html": "confluence", "study.html": "study", "momentum.html": "momentum"}
 
 
 def _data_for(page, D):
     keep = {"asof", "asof_txt", "n", "note", "built", "built_txt", "read", "reads", "top_secs", "counts", "swing_counts", "verdict"}
-    if page in ("journal", "funda", "screener", "confluence", "study"):
+    if page in ("journal", "funda", "screener", "confluence", "study", "momentum"):
         out = {k: D[k] for k in keep}
         if page == "screener":                      # today's sector ranking, for the sector list
             out["secrank"] = [[x.get("name"), x.get("rank"), x.get("was")] for x in (D.get("sectors") or [])]
@@ -106,7 +106,7 @@ def _clean(x):
 
 
 TITLES = {"aplus": "Today's A+ Setups", "scans": "Scans", "stock": "Stock details", "market": "Market & sectors", "journal": "Trade journal",
-          "positional": "Positional setups (weekly)", "invest": "Investment setups (monthly)", "ipos": "New IPOs", "funda": "Fundamentals & news", "screener": "Screener", "confluence": "Confluence map", "study": "Chart study",
+          "positional": "Positional setups (weekly)", "invest": "Investment setups (monthly)", "ipos": "New IPOs", "funda": "Fundamentals & news", "screener": "Screener", "confluence": "Confluence map", "study": "Chart study", "momentum": "Momentum tracker",
           "backtest": "Backtest"}
 # old pages now covered by the Scans page: a tiny page that sends old links/bookmarks to the right place
 REDIRECTS = {"top10.html": "scans.html#most", "swing.html": "scans.html", "cooking.html": "scans.html#cook_coc",
