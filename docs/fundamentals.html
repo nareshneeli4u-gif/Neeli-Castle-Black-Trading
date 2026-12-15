@@ -810,6 +810,10 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
 .sth th.cgrp{text-align:center;border-bottom:1px solid var(--rule)}.sth tr.tot td{border-top:2px solid var(--rule2);font-weight:700}
 .stlearn{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--paper2)}.stlearn ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 td.mut{color:var(--mut)}
+
+/* accumulation */
+table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;background:var(--paper2)}
+.scorebox.s6,.scorebox.s7{background:var(--cu);color:#fff}.scorebox.s5{background:color-mix(in srgb,var(--cu) 45%,transparent)}
 </style>
 </head>
 <body>
@@ -887,6 +891,20 @@ td.mut{color:var(--mut)}
   <p class="fine">Sources: NSE's official daily bulk and block deal files (every trade over 0.5% of a company, or ₹10 Cr+ in the block window, with the buyer's or seller's name), exchange filings and business news. Same-day buy-and-sell traders are left out.</p>
 </section>
 
+<section class="sec" id="faccum" style="--acc:var(--up);--ic:'▲'">
+  <div class="sh"><h2>Accumulation footprints <span class="cnt" id="accnt"></span></h2></div>
+  <p class="desc">We can't see who is buying. We can see what big buying leaves behind: more volume on up days than down days, closes near the day's high, volume flowing in, more shares <b>taken into demat</b> (NSE delivery %), and a calm, tight price while it happens. <b>Confirmed</b> = Up/Down volume, CMF, OBV and the 20-day range all pass.</p>
+  <div class="sg-c" id="acchips" style="margin:6px 0 10px"></div>
+  <div id="acout"></div>
+  <div id="achist"></div>
+</section>
+
+<section class="sec" id="foper" style="--acc:var(--dn);--ic:'!'">
+  <div class="sh"><h2>Operator warning signs <span class="cnt" id="opcnt"></span></h2></div>
+  <p class="desc">Patterns that often show price being moved by a few hands rather than real investors: huge volume with low delivery (shares bought and sold the same day), runs of circuit-limit closes, or a fast rise while delivery falls. Not proof of anything wrong. A reason to be careful, size small, and never chase.</p>
+  <div id="opout"></div>
+</section>
+
 <section class="sec" id="fwatch" style="--acc:var(--y);--ic:'★'">
   <div class="sh"><h2>News on my watchlist <span class="cnt" id="wln"></span></h2></div>
   <p class="desc">Anything this week about the stocks in your watchlist, good or bad. Bad news on a stock you hold comes first.</p>
@@ -958,7 +976,7 @@ td.mut{color:var(--mut)}
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"read":"mixed","built_txt":"15 Dec 2026, 07:56 PM","counts":{"stage2":215,"leaders":197},"asof_txt":"15 Dec 2026","built":"2026-12-15T19:56","note":"","top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"asof":"2026-12-15","n":1156,"swing_counts":{"ready":51,"pullback":9,"breakout":8}}</script>
+<script id="data" type="application/json">{"asof_txt":"15 Dec 2026","swing_counts":{"ready":51,"pullback":9,"breakout":8},"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof":"2026-12-15","built_txt":"15 Dec 2026, 10:01 PM","read":"mixed","built":"2026-12-15T22:01","note":"","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"counts":{"stage2":215,"leaders":197},"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"n":1156}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -1244,11 +1262,12 @@ function proChart(el) {
 }
 
 // ================= "Reason to look": anything unusual happening in a stock (used by search and the stock page)
-let PROFX = null, CONFX = null, BARSX = null;
+let PROFX = null, CONFX = null, BARSX = null, ACCX = null;
 async function loadLook(withBars) {
   const g = u => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!PROFX) PROFX = typeof PROF !== "undefined" && PROF ? PROF : await g("data/stocks.json");
   if (!CONFX) CONFX = await g("data/confluence.json") || {stocks: {}};
+  if (!ACCX) ACCX = await g("data/accum.json") || {rows: [], flags: []};
   await loadNewsX();
   if (withBars && !BARSX) BARSX = typeof BARS !== "undefined" && BARS ? BARS : await g("data/bars.json");
 }
@@ -1281,6 +1300,10 @@ function lookReasons(sym) {
   if (e.e50 != null && e.e50 < 0 && P.stage2) add("bad", "⌇", "Closed under its 50-day line");
   if (e.e200 != null && e.e200 >= 0 && e.e200 <= 3 && !P.stage2) add("info", "⌇", "Just above its 200-day line: possible turn from a long base");
   // what our lists say
+  const ac = ((ACCX || {}).rows || []).find(r => r.s === sym), op = ((ACCX || {}).flags || []).find(r => r.s === sym);
+  if (ac && ac.conf) add("good", "▲", `Accumulation confirmed: up-day volume ${ac.updn}× down-day, delivery ${ac.d20}% (was ${ac.d60}%), setup: ${ac.setup}`);
+  else if (ac && ac.score >= 6) add("info", "▲", `Accumulation score ${ac.score}/7 (not confirmed yet)`);
+  if (op) add("bad", "!", "Operator warning: " + op.why[0]);
   if (cf && cf.o === "conf") add("good", "◎", `Confirmed in ${cf.L.length} of 8 Confluence lists`);
   else if (cf && cf.o === "near") add("info", "◎", "One list away from Confluence confirmed");
   if (cf && cf.w && cf.w.length) cf.w.forEach(w => add("bad", "!", w));
@@ -1910,6 +1933,31 @@ $("pickf").addEventListener("click", e => { const b = e.target.closest("button")
 $("qf").addEventListener("input", () => { shownN = 60; drawFeed(); });
 $("more").addEventListener("click", () => { shownN += 60; drawFeed(); });
 fBoot();
+
+// ---------------- accumulation footprints + operator warnings (data/accum.json)
+let AC = null, ACF = "conf";
+const ACSIG = [["nh", "Near 52-week high"], ["offl", "Well off the 52-week low"], ["up3", "Up over 3 months"], ["up9", "Up over 9 months"], ["grp", "Strong industry group"], ["foot", "Big-volume up day with real delivery (20 days)"], ["dlv", "Delivery rising vs the last 3 months"]];
+function acDraw() {
+  if (!AC) return;
+  const R = AC.rows.filter(r => ACF === "all" || (ACF === "conf" ? r.conf : ACF === "s6" ? r.score >= 6 : r.setup === ACF));
+  $("accnt").textContent = `${AC.n_conf} confirmed · ${AC.passed} passed the gate`;
+  const chip = (k, n, c_) => `<button type="button" class="chipf${ACF === k ? " on" : ""}" data-acf="${k}">${n} <small>${c_}</small></button>`;
+  $("acchips").innerHTML = chip("conf", "Confirmed", AC.n_conf) + chip("s6", "Score 6+", AC.rows.filter(r => r.score >= 6).length) + ["Demand day", "Near pivot", "Quiet dip", "Building"].map(k => chip(k, k, AC.rows.filter(r => r.setup === k).length)).join("") + chip("all", "All that passed", AC.passed);
+  const tick = b => b ? '<span class="up">✔</span>' : '<span class="mut">·</span>';
+  const g = (v, ok) => `<td class="r ${ok ? "up" : ""}">${v ?? "–"}</td>`;
+  $("acout").innerHTML = R.length ? `<div class="scroll"><table class="mini acc"><thead><tr><th>Stock</th><th class="r">Price</th><th class="r">Vol ×</th><th class="r">RS</th><th class="r">% of high</th><th class="r">1M</th><th class="r">3M</th><th class="r">Group RS</th><th class="r">Score</th>${ACSIG.map(([k, n]) => `<th class="c" title="${esc(n)}">${{nh: "Near H52", offl: "Off L52", up3: "3M up", up9: "9M up", grp: "Group", foot: "Vol foot", dlv: "Delivery ↑"}[k]}</th>`).join("")}<th class="r" title="Volume on up days ÷ volume on down days, 20 days">Up/Dn vol</th><th class="r" title="Chaikin money flow, 20 days">CMF</th><th class="r" title="On-balance volume over 20 days, % of volume">OBV %</th><th class="r" title="High-to-low range of 20 days">Range 20D</th><th class="r" title="Average delivery %: last 20 days / previous 60 days">Delivery %</th><th class="c">Confirmed</th><th>Setup</th></tr></thead><tbody>
+    ${R.map(r => `<tr><td><a href="${stockUrl(r.s)}"><b>${esc(r.s)}</b></a><div class="sm mut">${esc(r.g)}</div></td><td class="r">₹${n2(r.c)} <span class="${cls(r.chg)} sm">${pct(r.chg)}</span></td>${g(r.vx != null ? r.vx + "×" : null, r.vx >= 1.5)}<td class="r">${rsb(r.rs)}</td><td class="r">${r.h52}%</td><td class="r ${cls(r.m1)}">${pct(r.m1)}</td><td class="r ${cls(r.m3)}">${pct(r.m3)}</td><td class="r">${r.gp}</td><td class="r"><b class="scorebox s${r.score}">${r.score}</b></td>${ACSIG.map(([k]) => `<td class="c">${tick(r.sig[k])}</td>`).join("")}${g(r.updn != null ? r.updn + "×" : null, r.updn >= AC.conf.updn)}${g(r.cmf, r.cmf >= AC.conf.cmf)}${g(r.obv != null ? r.obv + "%" : null, r.obv >= AC.conf.obv)}${g(r.rng != null ? r.rng + "%" : null, r.rng <= AC.conf.rng)}<td class="r ${r.d20 > r.d60 ? "up" : ""}">${r.d20 ?? "–"}% <span class="sm mut">/ ${r.d60 ?? "–"}%</span></td><td class="c">${r.conf ? '<span class="tag k-ready">✔</span>' : ""}</td><td><span class="tag ${r.setup === "Demand day" ? "ngood" : r.setup === "Near pivot" ? "k-ready" : ""}">${esc(r.setup)}</span></td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="empty">No stock matches this view today.</p>`;
+  const H = AC.hist || {}, hrow = (k, n) => H[k] ? `<tr><td>${n}</td><td class="r">${H[k].n.toLocaleString("en-IN")}</td><td class="r ${cls(H[k].avg)}">${pct(H[k].avg)}</td><td class="r">${H[k].win}%</td><td class="r up">${H[k].big}%</td><td class="r dn">${H[k].bad}%</td></tr>` : "";
+  $("achist").innerHTML = `<details class="stre"><summary><b>Does it work?</b> The same rules every 5th session, ${esc(AC.hist_from)} to ${esc(AC.hist_to)}: what happened over the next 20 sessions</summary>
+    <div class="scroll"><table class="mini"><thead><tr><th>Group</th><th class="r">Cases</th><th class="r">Average</th><th class="r">Up after 20d</th><th class="r">Gained 10%+</th><th class="r">Fell 8%+</th></tr></thead><tbody>
+    ${hrow("all", "Every liquid stock")}${hrow("gate", "Passed the gate")}${hrow("score6", "Score 6+")}${hrow("conf", "Confirmed")}${hrow("best", "Confirmed and score 6+")}</tbody></table></div>
+    <p class="fine">What this says: accumulation footprints mostly <b>cut the bad outcomes</b> (fewer stocks falling 8% or more) rather than adding big winners. They tell you a stock is being held, not when it will move. Use them to choose between setups, and let the breakout and your rules time the entry.</p></details>`;
+  $("opcnt").textContent = AC.flags.length;
+  $("opout").innerHTML = AC.flags.length ? `<div class="scroll"><table class="mini"><thead><tr><th>Stock</th><th>Size</th><th class="r">RS</th><th class="r">1M</th><th>What we see</th></tr></thead><tbody>${AC.flags.map(f => `<tr><td><a href="${stockUrl(f.s)}"><b>${esc(f.s)}</b></a></td><td class="sm">${esc(f.size)}</td><td class="r">${rsb(f.rs)}</td><td class="r ${cls(f.m1)}">${pct(f.m1)}</td><td class="sm">${f.why.map(esc).join("<br>")}</td></tr>`).join("")}</tbody></table></div>` : `<p class="empty">No warning signs today.</p>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-acf]"); if (!b) return; ACF = b.dataset.acf; acDraw(); });
+fetch("data/accum.json", {cache: "no-cache"}).then(r => r.json()).then(j => { AC = j; acDraw(); }).catch(() => { $("acout").innerHTML = '<p class="empty">Builds in the evening update.</p>'; });
 
 }
 </script>

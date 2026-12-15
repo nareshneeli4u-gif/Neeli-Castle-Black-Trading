@@ -810,6 +810,10 @@ h1{font:750 clamp(30px,4.2vw,44px)/1.08 var(--disp);letter-spacing:-.03em}
 .sth th.cgrp{text-align:center;border-bottom:1px solid var(--rule)}.sth tr.tot td{border-top:2px solid var(--rule2);font-weight:700}
 .stlearn{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--paper2)}.stlearn ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 td.mut{color:var(--mut)}
+
+/* accumulation */
+table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;background:var(--paper2)}
+.scorebox.s6,.scorebox.s7{background:var(--cu);color:#fff}.scorebox.s5{background:color-mix(in srgb,var(--cu) 45%,transparent)}
 </style>
 </head>
 <body>
@@ -908,7 +912,7 @@ td.mut{color:var(--mut)}
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"read":"mixed","built_txt":"15 Dec 2026, 07:56 PM","counts":{"stage2":215,"leaders":197},"asof_txt":"15 Dec 2026","built":"2026-12-15T19:56","note":"","top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"asof":"2026-12-15","n":1156,"swing_counts":{"ready":51,"pullback":9,"breakout":8}}</script>
+<script id="data" type="application/json">{"asof_txt":"15 Dec 2026","swing_counts":{"ready":51,"pullback":9,"breakout":8},"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof":"2026-12-15","built_txt":"15 Dec 2026, 10:01 PM","read":"mixed","built":"2026-12-15T22:01","note":"","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"counts":{"stage2":215,"leaders":197},"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Media Entertainment & Publication"],"n":1156}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -1194,11 +1198,12 @@ function proChart(el) {
 }
 
 // ================= "Reason to look": anything unusual happening in a stock (used by search and the stock page)
-let PROFX = null, CONFX = null, BARSX = null;
+let PROFX = null, CONFX = null, BARSX = null, ACCX = null;
 async function loadLook(withBars) {
   const g = u => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!PROFX) PROFX = typeof PROF !== "undefined" && PROF ? PROF : await g("data/stocks.json");
   if (!CONFX) CONFX = await g("data/confluence.json") || {stocks: {}};
+  if (!ACCX) ACCX = await g("data/accum.json") || {rows: [], flags: []};
   await loadNewsX();
   if (withBars && !BARSX) BARSX = typeof BARS !== "undefined" && BARS ? BARS : await g("data/bars.json");
 }
@@ -1231,6 +1236,10 @@ function lookReasons(sym) {
   if (e.e50 != null && e.e50 < 0 && P.stage2) add("bad", "⌇", "Closed under its 50-day line");
   if (e.e200 != null && e.e200 >= 0 && e.e200 <= 3 && !P.stage2) add("info", "⌇", "Just above its 200-day line: possible turn from a long base");
   // what our lists say
+  const ac = ((ACCX || {}).rows || []).find(r => r.s === sym), op = ((ACCX || {}).flags || []).find(r => r.s === sym);
+  if (ac && ac.conf) add("good", "▲", `Accumulation confirmed: up-day volume ${ac.updn}× down-day, delivery ${ac.d20}% (was ${ac.d60}%), setup: ${ac.setup}`);
+  else if (ac && ac.score >= 6) add("info", "▲", `Accumulation score ${ac.score}/7 (not confirmed yet)`);
+  if (op) add("bad", "!", "Operator warning: " + op.why[0]);
   if (cf && cf.o === "conf") add("good", "◎", `Confirmed in ${cf.L.length} of 8 Confluence lists`);
   else if (cf && cf.o === "near") add("info", "◎", "One list away from Confluence confirmed");
   if (cf && cf.w && cf.w.length) cf.w.forEach(w => add("bad", "!", w));
