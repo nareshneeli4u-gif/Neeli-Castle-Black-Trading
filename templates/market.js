@@ -225,6 +225,7 @@ fetch("data/bands.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).
   if (!B) return;
   const L = Object.entries(B.lock || {}).sort((a, b) => Math.abs(b[1][2]) - Math.abs(a[1][2]));
   $("circn").textContent = L.length ? L.length + " stocks" : "";
+  $("circout").innerHTML = "";
   if (!B.ok) { $("circout").innerHTML = '<p class="warn">NSE\'s price band list could not be downloaded this time, so bands are guessed from the move (2/5/10/20%).</p>'; }
   const up = L.filter(x => x[1][0] === "up"), dn = L.filter(x => x[1][0] === "down");
   const row = ([s, v]) => `<tr><td><a href="stock.html#${encodeURIComponent(s)}">${esc(s)}</a></td><td class="r ${cls(v[2])}">${v[2] > 0 ? "+" : ""}${v[2]}%</td><td class="r">${v[1]}%</td></tr>`;
