@@ -804,6 +804,6 @@ const QUOTES = [
 // exposure pill in the page header (data/regime.json)
 fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => {
   const p = document.getElementById("pills"); if (!p || R.level == null) return;
-  const c = R.level === 100 ? "up" : R.level === 50 ? "" : "dn";
-  p.insertAdjacentHTML("afterbegin", `<a class="pill rgpill ${c}" href="market.html#trade" title="${esc(R.why)}">Exposure: <b>${esc(R.label)}</b> (${R.level}%)</a>`);
+  const L = R.final ?? R.level, lab = R.final_label || R.label, c = L === 100 ? "up" : L === 50 ? "" : "dn";
+  p.insertAdjacentHTML("afterbegin", `<a class="pill rgpill ${c}" href="market.html#trade" title="${esc(R.final_why || R.why)}">Exposure: <b>${esc(lab)}</b> (${L}%)</a>`);
 }).catch(() => {});

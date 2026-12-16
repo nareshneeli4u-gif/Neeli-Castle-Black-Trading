@@ -172,7 +172,7 @@ def ladder(s):
 EP_MID, EP_LOW = 1.29, 0.90
 
 LEVELS = {
-    100: ("Full size", "Best odds in our history: breakouts have been shaken out and fresh gap-ups are holding.",
+    100: ("Full size", "Breakout odds better than usual in our 2-year test: recent breakouts have been shaken out and fresh gap-ups are holding.",
           "Book half at 2R and move the stop to your buy price; trail the rest on the 21-day line."),
     50: ("Half size", "Mixed: in our history breakouts here were close to break-even. Only your cleanest A+ setups.",
          "Book half at 2R; trail the rest on the 10-day line (faster)."),
@@ -317,3 +317,30 @@ def build(bhav, D, out, idx=None):
     with open(os.path.join(out, "data", "regime.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
     return data
+
+
+CLASSIC = {100: "Healthy", 50: "Mixed", 0: "Weak"}
+
+
+def finalize(d, classic_level, read, out):
+    """Combine the classic market condition (breadth mood, as the books read it) with our tested breakout odds.
+    When they disagree we take the smaller one: start small and add size only as your own new trades work."""
+    fin = min(d["level"], classic_level)
+    agree = d["level"] == classic_level
+    d["classic"] = classic_level
+    d["classic_label"] = CLASSIC.get(classic_level, "Mixed")
+    d["read"] = read
+    d["final"] = fin
+    d["final_label"] = LEVELS[fin][0] if fin in LEVELS else "Half size"
+    if agree:
+        d["final_why"] = LEVELS[fin][1]
+    elif d["level"] > classic_level:
+        d["final_why"] = ("The market itself is " + d["classic_label"].lower() + " (classic breadth), but our test says breakout odds are "
+                          "better than usual. They disagree, so take the smaller size: start small, and add only if your own new trades work.")
+    else:
+        d["final_why"] = ("Breadth looks " + d["classic_label"].lower() + ", but breakouts are not getting follow-through in our test. "
+                          "They disagree, so take the smaller size.")
+    d["final_rule"] = LEVELS[fin][2] if fin in LEVELS else LEVELS[50][2]
+    with open(os.path.join(out, "data", "regime.json"), "w", encoding="utf-8") as fh:
+        json.dump(d, fh, ensure_ascii=False, separators=(",", ":"))
+    return d

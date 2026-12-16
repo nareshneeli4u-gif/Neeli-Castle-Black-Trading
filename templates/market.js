@@ -178,17 +178,20 @@ function rgDraw(R) {
   const col = k => k === 100 ? "var(--cu)" : k === 50 ? "#3b82c4" : k === 25 ? "#e0912b" : "var(--cd)";
   const V = R.vital, q1 = R.q1, q2 = R.q2;
   const yes = b => b ? '<b class="up">✓</b>' : '<b class="dn">✕</b>';
-  const ladder = `<div class="rgl">${steps.map(k => `<div class="rgs${k === R.level ? " on" : ""}" style="--c:${col(k)}"><b>${k}%</b><span>${esc(L[k][0])}</span></div>`).join("")}</div>`;
-  const hist = `<div class="rgh" title="Last 60 sessions, oldest on the left">${R.hist.map(h => `<i style="background:${h.lv == null ? "var(--rule)" : col(h.lv)}" title="${esc(h.d)}: ${h.lv == null ? "–" : L[h.lv][0]}"></i>`).join("")}</div>`;
+  const ladder = `<div class="rgl">${steps.map(k => `<div class="rgs${k === (R.final ?? R.level) ? " on" : ""}" style="--c:${col(k)}"><b>${k}%</b><span>${esc(L[k][0])}</span></div>`).join("")}</div>`;
+  const hist = `<div class="rgh" title="Last 60 sessions, oldest on the left">${R.hist.map(h => `<i style="background:${h.lv == null ? "var(--rule)" : col(h.lv)}" title="${esc(h.d)}: breakout odds ${h.lv == null ? "–" : L[h.lv][0]}"></i>`).join("")}</div>`;
   const mx = Math.max(...R.hist.slice(-20).map(h => Math.max(h.up, h.dn)), 1);
   const bars = `<div class="rgbars">${R.hist.slice(-20).map(h => `<div title="${esc(h.d)}: ${h.up} up 4%+, ${h.dn} down 4%+"><i class="u" style="height:${h.up / mx * 48}px"></i><i class="d" style="height:${h.dn / mx * 48}px"></i></div>`).join("")}</div>`;
   const ep = q1.names.filter(z => z.hold);
   $("rgasof").textContent = "for " + (R.asof ? "the next session after " + R.asof : "");
-  $("rgout").innerHTML = `<div class="rgtop"><div><p class="rglab" style="color:${col(R.level)}">${esc(R.label)} <small>· ${R.level}% of your normal size</small></p>
-      <p class="desc" style="margin:4px 0">${esc(R.why)}</p>
-      <p class="rgp"><b>Profit booking now:</b> ${esc(R.rule)}</p>
-      <p class="rgp mut">${esc(R.label)} for ${R.run} session${R.run === 1 ? "" : "s"} in a row · if the market stays flat tomorrow: <b>${esc(R.flat_label)}</b></p></div>${ladder}</div>
-    ${hist}<p class="fine" style="margin:2px 0 12px">Last 60 sessions, oldest on the left. "Full size" means your normal size under your own rules, never more.</p>
+  const fin = R.final ?? R.level, finLab = R.final_label || R.label;
+  $("rgout").innerHTML = `<div class="rgtop"><div><p class="rglab" style="color:${col(fin)}">${esc(finLab)} <small>· ${fin}% of your normal size</small></p>
+      <p class="desc" style="margin:4px 0">${esc(R.final_why || R.why)}</p>
+      <div class="rg2"><div><span class="mut">Market condition</span> <small>(classic breadth, as the books read it)</small><b>${esc(R.classic_label || "–")}</b></div>
+        <div><span class="mut">Breakout odds</span> <small>(our 2-year test)</small><b style="color:${col(R.level)}">${R.level === 100 ? "Better than usual" : R.level === 50 ? "About average" : "Worse than usual"}</b></div></div>
+      <p class="rgp"><b>Profit booking now:</b> ${esc(R.final_rule || R.rule)}</p>
+      <p class="rgp mut">Breakout odds "${esc(R.label)}" for ${R.run} session${R.run === 1 ? "" : "s"} in a row · if the market stays flat tomorrow: <b>${esc(R.flat_label)}</b></p></div>${ladder}</div>
+    ${hist}<p class="fine" style="margin:2px 0 12px">Breakout odds, last 60 sessions, oldest on the left. "Full size" means your normal size under your own rules, never more.</p>
     <div class="rgq"><div class="rgqc"><h3>${yes(q1.ep > q1.mid)} 1. Are fresh catalyst stocks holding?</h3>
         <p class="rgp">Gap-ups of the last 10 sessions (gap 4%+, close up 6%+, 3× volume) still above their gap-day low: <b>${q1.hold} of ${q1.n10}</b>, ${q1.ep}% of liquid stocks (3-day average). Strong above ${q1.mid}%.</p>
         ${ep.length ? `<p class="rgp">Holding: ${ep.slice(0, 18).map(z => `<a href="${stockUrl(z.s)}"><b>${esc(z.s)}</b></a> <span class="${cls(z.now)}">${pct(z.now)}</span>`).join(" · ")}</p>` : ""}</div>

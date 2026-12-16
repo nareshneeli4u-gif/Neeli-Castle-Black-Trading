@@ -63,8 +63,10 @@ def main():
     except Exception as e:
         print("[regime] skipped:", type(e).__name__, e, flush=True)
     D = analyze.analyze(bhav, idx, uni, industry.load(data_dir), industry.load_themes(data_dir), fetch.load_size(data_dir))
-    if rgd:
-        D["regime"] = {k: rgd[k] for k in ("level", "label", "why", "rule", "run")}
+    if rgd:                                     # final exposure = smaller of classic condition and tested odds
+        cl = {"cash": 0, "half": 50, "full": 100}.get((D.get("verdict") or {}).get("now"), 50)
+        rgd = regime.finalize(rgd, cl, (D.get("read") or ""), a.out)
+        D["regime"] = {"level": rgd["final"], "label": rgd["final_label"], "why": rgd["final_why"], "rule": rgd["final_rule"], "run": rgd["run"]}
     D["note"] = note
     try:                                        # extra facts for the Screener: F&O, series (EQ / BE), recent IPO
         prof = (D.get("sc") or {}).get("profiles") or {}
