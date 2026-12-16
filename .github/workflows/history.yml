@@ -1,0 +1,53 @@
+name: Research history download
+
+# Manual only. Downloads older NSE daily files for research and stores them on the
+# separate "history-data" branch. It never touches main, docs/ or the live site.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First day (YYYY-MM-DD)"
+        default: "2018-01-01"
+      end:
+        description: "Last day (YYYY-MM-DD)"
+        default: "2023-01-31"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: history
+  cancel-in-progress: false
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Open the history-data branch (create it the first time)
+        run: |
+          git config user.name "sector-desk-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin history-data >/dev/null 2>&1; then
+            git fetch --depth=1 origin history-data
+            git worktree add hist FETCH_HEAD
+          else
+            git worktree add --detach hist
+            cd hist && git checkout --orphan history-data && git rm -rf -q . && cd ..
+          fi
+      - name: Download and verify
+        run: python research/get_history.py --out hist/history --start "${{ inputs.start }}" --end "${{ inputs.end }}"
+      - name: Save to the history-data branch
+        if: always()
+        run: |
+          cd hist
+          git add history
+          git diff --cached --quiet || git commit -q -m "History data ${{ inputs.start }} to ${{ inputs.end }}"
+          git push origin HEAD:history-data
