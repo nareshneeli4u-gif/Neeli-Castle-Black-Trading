@@ -13,7 +13,6 @@ $("kpis").innerHTML = `
   <div class="kpi"><b>${D.ncook}</b><span>early setups cooking</span><br><a href="scans.html#cook_coc">Open →</a></div>
   <div class="kpi"><b>${D.nipo}</b><span>recent IPOs, ${D.nipo_setups} in a setup</span><br><a href="ipos.html">Open →</a></div>`;
 
-$("verdict").innerHTML = verdictHTML(D.verdict);
 // index strip
 $("ixs").innerHTML = (D.strip || []).map(s => `<span class="ix"><span>${esc(s.name)}</span><b class="${cls(s.chg)}">${pct(s.chg)}</b></span>`).join("")
   || '<span class="empty">Index file not available today.</span>';
@@ -172,3 +171,46 @@ if (GH && GH.industry) {
   $("ghk").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ghk = b.dataset.k; store("msd-ghk", ghk); drawGH(ghk); });
   drawGH(ghk);
 } else $("ghl").remove();
+
+// ---------------- market exposure ladder (data/regime.json)
+function rgDraw(R) {
+  const L = R.levels, steps = [0, 25, 50, 100];
+  const col = k => k === 100 ? "var(--cu)" : k === 50 ? "#3b82c4" : k === 25 ? "#e0912b" : "var(--cd)";
+  const V = R.vital, q1 = R.q1, q2 = R.q2;
+  const yes = b => b ? '<b class="up">✓</b>' : '<b class="dn">✕</b>';
+  const ladder = `<div class="rgl">${steps.map(k => `<div class="rgs${k === R.level ? " on" : ""}" style="--c:${col(k)}"><b>${k}%</b><span>${esc(L[k][0])}</span></div>`).join("")}</div>`;
+  const hist = `<div class="rgh" title="Last 60 sessions, oldest on the left">${R.hist.map(h => `<i style="background:${h.lv == null ? "var(--rule)" : col(h.lv)}" title="${esc(h.d)}: ${h.lv == null ? "–" : L[h.lv][0]}"></i>`).join("")}</div>`;
+  const mx = Math.max(...R.hist.slice(-20).map(h => Math.max(h.up, h.dn)), 1);
+  const bars = `<div class="rgbars">${R.hist.slice(-20).map(h => `<div title="${esc(h.d)}: ${h.up} up 4%+, ${h.dn} down 4%+"><i class="u" style="height:${h.up / mx * 48}px"></i><i class="d" style="height:${h.dn / mx * 48}px"></i></div>`).join("")}</div>`;
+  const ep = q1.names.filter(z => z.hold);
+  $("rgasof").textContent = "for " + (R.asof ? "the next session after " + R.asof : "");
+  $("rgout").innerHTML = `<div class="rgtop"><div><p class="rglab" style="color:${col(R.level)}">${esc(R.label)} <small>· ${R.level}% of your normal size</small></p>
+      <p class="desc" style="margin:4px 0">${esc(R.why)}</p>
+      <p class="rgp"><b>Profit booking now:</b> ${esc(R.rule)}</p>
+      <p class="rgp mut">${esc(R.label)} for ${R.run} session${R.run === 1 ? "" : "s"} in a row · if the market stays flat tomorrow: <b>${esc(R.flat_label)}</b></p></div>${ladder}</div>
+    ${hist}<p class="fine" style="margin:2px 0 12px">Last 60 sessions, oldest on the left. "Full size" means your normal size under your own rules, never more.</p>
+    <div class="rgq"><div class="rgqc"><h3>${yes(q1.ep > q1.mid)} 1. Are fresh catalyst stocks holding?</h3>
+        <p class="rgp">Gap-ups of the last 10 sessions (gap 4%+, close up 6%+, 3× volume) still above their gap-day low: <b>${q1.hold} of ${q1.n10}</b>, ${q1.ep}% of liquid stocks (3-day average). Strong above ${q1.mid}%.</p>
+        ${ep.length ? `<p class="rgp">Holding: ${ep.slice(0, 18).map(z => `<a href="${stockUrl(z.s)}"><b>${esc(z.s)}</b></a> <span class="${cls(z.now)}">${pct(z.now)}</span>`).join(" · ")}</p>` : ""}</div>
+      <div class="rgqc"><h3>${yes(q2.ec != null && q2.ec <= 0)} 2. Have recent breakouts been shaken out?</h3>
+        <p class="rgp">Breakouts that closed in the last 20 sessions: <b>${q2.n}</b>, average <b class="${cls(q2.avg)}">${q2.avg ?? "–"}R</b>, ${q2.win ?? "–"}% winners. In our history, a <b>losing</b> stretch came before <b>better</b> breakouts (the weak hands are out); a winning stretch came before worse ones.</p></div></div>
+    <details class="stre"><summary><b>Market vital signs</b> (for reading the market, not part of the decision)</summary>
+      <div class="kpis rgk">
+        <div class="kpi"><b>${V.bo_work}% / ${V.bo_fail}%</b><span>breakouts worked / failed (2-3 weeks ago, +5% before closing under the breakout-day low)</span></div>
+        <div class="kpi"><b>${V.follow}%</b><span>big up days still higher 3 sessions later</span></div>
+        <div class="kpi"><b>${V.up10} vs ${V.dn10}</b><span>stocks up 4%+ vs down 4%+ on rising volume, 10 days</span></div>
+        <div class="kpi"><b>${V.p20}%</b><span>in a short-term uptrend (above a rising 20-day line)</span></div>
+        <div class="kpi"><b>${V.a50}%</b><span>above the 50-day average</span></div>
+        <div class="kpi"><b>${V.lead}%</b><span>of the strongest 10% still above their 21-day line</span></div>
+        <div class="kpi"><b>${V.bo_week}</b><span>new breakouts this week</span></div>
+        <div class="kpi"><b>${V.dist}</b><span>selling days in 25 (market down on higher turnover)</span></div>
+        <div class="kpi"><b>${V.nh}% / ${V.nl}%</b><span>at a new 52-week high / low today</span></div>
+      </div>
+      <p class="rgp" style="margin:10px 0 4px"><b>Big movers each day</b> (green up 4%+, red down 4%+, last 20 sessions)</p>${bars}
+      <p class="fine">Honest note: in our 2-year test none of these, on its own, told reliably whether the next breakouts would work. They flipped between 2024-25 and 2025-26. That is why the decision above uses only the two questions that held up in both periods.</p></details>
+    <details class="stre"><summary><b>How we know</b>: tested on ${esc(R.tested.period)}, ${R.tested.trades.toLocaleString("en-IN")} breakouts</summary>
+      <div class="scroll"><table class="mini"><thead><tr><th>Level</th><th class="r">Avg R per breakout (with its rule)</th><th class="r">Older half</th><th class="r">Newer half</th><th class="r">Winners</th><th class="r">Days at level</th></tr></thead><tbody>
+      ${R.tested.rows.map(r => `<tr><td><b style="color:${col(r[0])}">${esc(r[1])}</b></td><td class="r ${cls(r[2])}">${r[2] > 0 ? "+" : ""}${r[2]}R</td><td class="r ${cls(r[3])}">${r[3] > 0 ? "+" : ""}${r[3]}R</td><td class="r ${cls(r[4])}">${r[4] > 0 ? "+" : ""}${r[4]}R</td><td class="r">${r[5]}%</td><td class="r">${r[6]}</td></tr>`).join("")}</tbody></table></div>
+      <p class="fine">Breakout = close above the 20-day high on 1.5× volume, above the 50-day line, RS 70+, stop at the breakout-day low (2-10% away). The level used each day was known the evening before. A plain breakout system only has a small edge even at Full size: your A+ rules, groups and stops are what add the rest.</p></details>`;
+}
+fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(rgDraw).catch(() => {});

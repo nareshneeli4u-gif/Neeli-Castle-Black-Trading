@@ -18,7 +18,7 @@ function moTable(rows) {
 function shortDraw() {
   const S = MO.short; if (!S) { $("moshort").hidden = true; return; }
   const card = x => `<div class="shc"><div class="shh"><a href="${stockUrl(x.s)}"><b>${esc(x.s)}</b></a>${rsb(x.rs)}<span class="mut sm">${esc(x.size)}</span><span class="shp" title="How many signals agree">${x.pts}</span></div>
-    <div class="sm mut">${esc(x.g)} · ${x.fh != null ? pct(x.fh) + " from high" : ""} · <b class="${x.e21 > 10 ? "dn" : x.e21 <= 7 ? "up" : ""}">${x.e21 != null ? pct(x.e21) : "–"}</b> above 21-day line</div>
+    <div class="rgp mut">${esc(x.g)} · ${x.fh != null ? pct(x.fh) + " from high" : ""} · <b class="${x.e21 > 10 ? "dn" : x.e21 <= 7 ? "up" : ""}">${x.e21 != null ? pct(x.e21) : "–"}</b> above 21-day line</div>
     <ul class="stwhy">${x.why.map(w => `<li>${esc(w)}</li>`).join("")}${x.biz ? "" : "<li class='mut'>Business side: nothing on file, research it</li>"}</ul></div>`;
   const col = (t_, d, L) => `<div class="shcol"><h3>${t_} <small class="mut">${L.length}</small></h3><p class="fine">${d}</p>${L.length ? L.map(card).join("") : '<p class="empty">None today.</p>'}</div>`;
   $("shcnt").textContent = `${S.buy.length + S.wait.length + S.research.length} of ${S.n_in}`;

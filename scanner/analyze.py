@@ -56,7 +56,9 @@ def build_panels(bhav):
     for k in ["open", "high", "low", "close"]:
         P[k] = (P[k] * F).ffill(limit=5)
     P["vol"] = (P["vol"] / F).fillna(0)
-    P["val_cr"] = P["val_cr"].fillna(0)
+    # NSE files before Sep 2025 carry no turnover column: rebuild it as price x volume (matches NSE within ~1%)
+    est = P["close"] * P["vol"] / 1e7
+    P["val_cr"] = P["val_cr"].where(P["val_cr"] > 0, est).fillna(0)
     return P
 
 

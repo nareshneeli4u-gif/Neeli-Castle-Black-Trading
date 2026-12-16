@@ -235,3 +235,7 @@ table($("neartab"), [
 const RS_ = AP.reasons || [], mx = Math.max(1, ...RS_.map(r => r[1]));
 $("rej").innerHTML = RS_.length ? RS_.map(r => `<div class="rjr"><span>${esc(r[0])}</span><i style="width:${r[1] / mx * 100}%"></i><b>${r[1]}</b></div>`).join("")
   : '<p class="empty">Nothing was rejected.</p>';
+
+fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => {
+  $("apexp").innerHTML = `<p class="rgp" style="margin:10px 0 0"><b>Exposure for the next session: ${esc(R.label)} (${R.level}%).</b> ${esc(R.why)} <a href="market.html#trade">Why →</a><br><span class="mut">Profit booking now: ${esc(R.rule)}</span></p>`;
+}).catch(() => {});

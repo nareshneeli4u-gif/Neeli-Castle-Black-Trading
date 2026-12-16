@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from . import accum, analyze, momo, confluence, study, fetch, industry, mailer, news, render
+from . import accum, analyze, momo, regime, confluence, study, fetch, industry, mailer, news, render
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -54,7 +54,17 @@ def main():
             shutil.copy(lg, os.path.join(a.out, "industry_log.json"))
     except Exception:
         pass
+    rgd = None
+    try:                                        # market exposure ladder first: A+ sizes from it
+        rgd = regime.build(bhav, {}, a.out)
+        from . import aplus as _ap
+        _ap.REGIME_LEVEL = rgd["level"]
+        print(f"[regime] {rgd['label']} ({rgd['level']}%), {rgd['run']} sessions in a row", flush=True)
+    except Exception as e:
+        print("[regime] skipped:", type(e).__name__, e, flush=True)
     D = analyze.analyze(bhav, idx, uni, industry.load(data_dir), industry.load_themes(data_dir), fetch.load_size(data_dir))
+    if rgd:
+        D["regime"] = {k: rgd[k] for k in ("level", "label", "why", "rule", "run")}
     D["note"] = note
     try:                                        # extra facts for the Screener: F&O, series (EQ / BE), recent IPO
         prof = (D.get("sc") or {}).get("profiles") or {}

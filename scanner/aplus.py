@@ -18,6 +18,8 @@ STOP_MIN = 1.5                           # a stop tighter than this gets hit by 
 QUAD = {"leading": "Leading", "improving": "Improving", "weakening": "Weakening", "lagging": "Lagging"}
 
 
+REGIME_LEVEL = None      # set by run.py from the exposure ladder before analyze runs
+
 def r1(x, d=1):
     try:
         x = float(x)
@@ -99,11 +101,16 @@ def build(ctx):
     size.sort(key=lambda d: -(d["r63"] or -999))
 
     read = reads[T] or "mixed"
-    mode = {"strength": "full", "healthy": "full", "mixed": "half", "soft": "cash", "weak": "cash"}.get(read, "half")
-    if stage_now == 4 and mode == "full":
-        mode = "half"                       # breadth bounce inside a falling market: stay careful
-    if stage_now == 2 and mode == "cash" and (p50.iloc[-1] or 0) >= 35:
-        mode = "half"                       # a dip inside an uptrend: keep trading, but small
+    if REGIME_LEVEL is not None:             # the tested exposure ladder (scanner/regime.py) decides
+        mode = {100: "full", 50: "half"}.get(REGIME_LEVEL, "cash")
+        if stage_now == 4 and mode == "full":
+            mode = "half"                   # extra safety: never full size while the market itself is in Stage 4
+    else:                                    # fallback: breadth mood
+        mode = {"strength": "full", "healthy": "full", "mixed": "half", "soft": "cash", "weak": "cash"}.get(read, "half")
+        if stage_now == 4 and mode == "full":
+            mode = "half"
+        if stage_now == 2 and mode == "cash" and (p50.iloc[-1] or 0) >= 35:
+            mode = "half"
     risk = {"full": RISK_FULL, "half": RISK_HALF, "cash": 0.0}[mode]
     p50n, p50ago = r1(p50.iloc[-1], 0), r1(p50.iloc[-21], 0) if len(p50) > 21 else None
     p200n = r1(p200.iloc[-1], 0)

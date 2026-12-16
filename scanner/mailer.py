@@ -43,7 +43,13 @@ def pct(x):
 
 def build(D, url=""):
     v = D.get("verdict", {}).get("now", "half")
+    rg = D.get("regime")
+    if rg:                                   # the tested exposure ladder decides the headline
+        v = {100: "full", 50: "half"}.get(rg.get("level"), "cash")
     vname, vcol, vtext = VERDICT.get(v, VERDICT["half"])
+    if rg:
+        vname = f"{rg['label']} ({rg['level']}%)"
+        vtext = f"{rg['why']} Profit booking: {rg['rule']}"
     td = "padding:5px 6px;border-bottom:1px solid #e3ddd0;font-size:13px;"
     tr = td + "text-align:right;white-space:nowrap;"
     th = "padding:5px 6px;border-bottom:1px solid #18181b;font-size:11px;color:#5c5c63;text-align:left;"

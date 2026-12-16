@@ -800,3 +800,10 @@ const QUOTES = [
   });
   show(); restart();
 })();
+
+// exposure pill in the page header (data/regime.json)
+fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => {
+  const p = document.getElementById("pills"); if (!p || R.level == null) return;
+  const c = R.level === 100 ? "up" : R.level === 50 ? "" : "dn";
+  p.insertAdjacentHTML("afterbegin", `<a class="pill rgpill ${c}" href="market.html#trade" title="${esc(R.why)}">Exposure: <b>${esc(R.label)}</b> (${R.level}%)</a>`);
+}).catch(() => {});
