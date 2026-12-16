@@ -1,0 +1,92 @@
+{
+ "code_commit": "9c50c4b",
+ "window": [
+  "2024-01-01",
+  "2026-12-16"
+ ],
+ "signals_allowed": 1558,
+ "edge_R": 0.168,
+ "edge_day_mean": 0.232,
+ "edge_day_se": 0.091,
+ "edge_win": 28.6,
+ "edge_gross": 0.258,
+ "account_tight": {
+  "trades": 248,
+  "win": 30.2,
+  "avgR": 0.252,
+  "se": 0.172,
+  "pf": 1.34,
+  "ret": 24.5,
+  "mdd": 25.7
+ },
+ "years_tight": {
+  "2024": {
+   "trades": 108,
+   "win": 28.7,
+   "avgR": -0.02,
+   "ret": 1.5,
+   "mdd": 12.8,
+   "market": 27.0
+  },
+  "2025": {
+   "trades": 70,
+   "win": 22.9,
+   "avgR": -0.36,
+   "ret": 1.8,
+   "mdd": 18.0,
+   "market": -5.7
+  },
+  "2026": {
+   "trades": 70,
+   "win": 40.0,
+   "avgR": 1.28,
+   "ret": 20.5,
+   "mdd": 10.6,
+   "market": 6.2
+  }
+ },
+ "cash_pct": 39.0,
+ "crowd_captured": 12.3,
+ "crowd_signals": 1108,
+ "random_median": {
+  "trades": 267.0,
+  "win": 28.45,
+  "avgR": 0.143,
+  "pf": 1.19,
+  "ret": 14.149999999999999,
+  "mdd": 26.35
+ },
+ "random_range": {
+  "ret": [
+   -2.2,
+   30.1
+  ],
+  "pf": [
+   0.97,
+   1.4
+  ],
+  "mdd": [
+   22.2,
+   32.8
+  ]
+ },
+ "random_years_median": {
+  "2024": 0.4,
+  "2025": -7.050000000000001,
+  "2026": 21.25
+ },
+ "market_total": 27.2,
+ "exits": {
+  "stop": 113,
+  "trail": 109,
+  "open at end": 13,
+  "gap stop": 7,
+  "same-day stop": 6
+ },
+ "criteria": {
+  "1 edge per signal > 0, range not all below 0": true,
+  "2 profit factor >= 1.2": true,
+  "3 max drawdown <= 35%": true,
+  "4 no losing year while market up": []
+ }
+}
