@@ -840,6 +840,11 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 .rgbars{display:flex;gap:4px;align-items:center;height:110px}.rgbars>div{flex:1;display:flex;flex-direction:column;justify-content:center;height:100%}
 .rgbars i{display:block;width:100%;border-radius:2px}.rgbars i.u{background:var(--cu);align-self:flex-end;margin-top:auto}.rgbars i.d{background:var(--cd);margin-bottom:auto}
 .rgp{font-size:13.5px;color:var(--ink2);margin:4px 0;line-height:1.5}.rgp b{color:var(--ink)}.rgk .kpi b{font-size:18px}.rg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.rg2>div{border:1px solid var(--rule);border-radius:10px;padding:6px 10px;font-size:13px}.rg2 b{display:block;font-size:16px}.rgpill b{font-weight:800}.rgpill.up{color:var(--cu)}.rgpill.dn{color:var(--cd)}
+
+/* data health banner */
+.tout .fillbad b{color:var(--cd)}.dbanner{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid;font-size:14px}.dbanner ul{margin:4px 0;padding-left:18px}
+.dbanner.warn{background:#fff6dc;border-color:#e8c766;color:#5a4300}.dbanner.bad{background:#fde5e2;border-color:#e59a90;color:#7a1d12}
+[data-theme=dark] .dbanner.warn{background:#3a3010;color:#f3dc9a}[data-theme=dark] .dbanner.bad{background:#3d1815;color:#f6b8ae}
 </style>
 </head>
 <body>
@@ -944,7 +949,7 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"top_secs":["Healthcare","Textiles","Realty","Automobile and Auto Components","Consumer Services","Fast Moving Consumer Goods","Services"],"counts":{"stage2":214,"leaders":197},"swing_counts":{"ready":52,"pullback":10,"breakout":7},"built":"2026-12-16T20:45","note":"","asof_txt":"16 Dec 2026","built_txt":"16 Dec 2026, 08:45 PM","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"read":"mixed","n":1154,"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"asof":"2026-12-16","secrank":[["Healthcare",1,1],["Textiles",2,2],["Realty",3,7],["Automobile and Auto Components",4,6],["Consumer Services",5,8],["Fast Moving Consumer Goods",6,9],["Services",7,3],["Consumer Durables",8,14],["Information Technology",9,4],["Oil Gas & Consumable Fuels",10,11],["Media Entertainment & Publication",11,5],["Capital Goods",12,13],["Financial Services",13,10],["Chemicals",14,12],["Construction",15,16],["Construction Materials",16,17],["Telecommunication",17,15],["Power",18,18],["Metals & Mining",19,19],["Utilities",20,20]]}</script>
+<script id="data" type="application/json">{"read":"mixed","counts":{"stage2":214,"leaders":197},"verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"n":1153,"asof_txt":"16 Dec 2026","top_secs":["Healthcare","Textiles","Realty","Automobile and Auto Components","Consumer Services","Fast Moving Consumer Goods","Services"],"asof":"2026-12-16","built_txt":"16 Dec 2026, 09:17 PM","note":"","built":"2026-12-16T21:17","xmode":"half","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"swing_counts":{"ready":52,"pullback":10,"breakout":7},"secrank":[["Healthcare",1,1],["Textiles",2,2],["Realty",3,7],["Automobile and Auto Components",4,6],["Consumer Services",5,8],["Fast Moving Consumer Goods",6,9],["Services",7,3],["Consumer Durables",8,14],["Information Technology",9,4],["Oil Gas & Consumable Fuels",10,11],["Media Entertainment & Publication",11,5],["Capital Goods",12,13],["Financial Services",13,10],["Chemicals",14,12],["Construction",15,16],["Construction Materials",16,17],["Telecommunication",17,15],["Power",18,18],["Metals & Mining",19,19],["Utilities",20,20]]}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -994,10 +999,15 @@ async function copyText(t, okMsg) {
 
 // account settings for quantity
 const ACC = (() => { try { return Object.assign({cap: 500000, risk: 1}, JSON.parse(store("msd-acct") || "{}")); } catch (e) { return {cap: 500000, risk: 1}; } })();
+// exposure link: the final mode (smaller of market condition and tested odds) caps the risk used for every quantity
+const XMODE = (typeof D !== "undefined" && D && (D.xmode || D.mode || ((D.ap || {}).cycle || {}).mode)) || "half";
+const capRisk = r => XMODE === "cash" ? 0 : XMODE === "half" ? Math.min(r, 0.5) : r;
+// gap-chase guard: never pay more than entry + half of the planned risk (real risk then stays under 1.5x plan)
+const maxBuy = p => p && p.entry > p.stop ? Math.round((p.entry + 0.5 * (p.entry - p.stop)) * 100) / 100 : null;
 function qtyFor(p) {
   if (!p || !(p.entry > p.stop)) return null;
   const per = p.entry - p.stop;
-  let q = Math.floor(ACC.cap * ACC.risk / 100 / per);
+  let q = Math.floor(ACC.cap * capRisk(ACC.risk) / 100 / per);
   q = Math.min(q, Math.floor(ACC.cap * 0.25 / p.entry));   // rule 2: at most 25% of capital in one stock
   return q > 0 ? q : 0;
 }
@@ -1234,8 +1244,8 @@ let PROFX = null, CONFX = null, BARSX = null, ACCX = null;
 async function loadLook(withBars) {
   const g = u => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!PROFX) PROFX = typeof PROF !== "undefined" && PROF ? PROF : await g("data/stocks.json");
-  if (!CONFX) CONFX = await g("data/confluence.json") || {stocks: {}};
-  if (!ACCX) ACCX = await g("data/accum.json") || {rows: [], flags: []};
+  if (!CONFX) { CONFX = await g("data/confluence.json"); if (!CONFX || CONFX.failed) CONFX = {stocks: {}}; }
+  if (!ACCX) { ACCX = await g("data/accum.json"); if (!ACCX || ACCX.failed) ACCX = {rows: [], flags: []}; }
   await loadNewsX();
   if (withBars && !BARSX) BARSX = typeof BARS !== "undefined" && BARS ? BARS : await g("data/bars.json");
 }
@@ -1299,7 +1309,7 @@ function lookChart(sym) {
 let NEWSX = null;
 async function loadNewsX() {
   if (NEWSX) return NEWSX;
-  try { const r = await fetch("data/news.json", {cache: "no-cache"}); NEWSX = await r.json(); } catch (e) { NEWSX = {items: []}; }
+  try { const r = await fetch("data/news.json", {cache: "no-cache"}); NEWSX = await r.json(); if (NEWSX.failed) NEWSX = {items: []}; } catch (e) { NEWSX = {items: []}; }
   return NEWSX;
 }
 const NLAB = {pos: "Positive", neg: "Negative", sec: "Sector news", neu: "Neutral", rev: "Read yourself"};
@@ -1583,31 +1593,51 @@ function drawSize() {
   const B = $("tbody");
   B.innerHTML = `<div class="tf">
     <label>My capital (₹)<input id="pc" type="number" inputmode="numeric" min="0" step="any" value="${ACC.cap}"></label>
-    <label>Risk per trade<select id="pr"><option value="0.5">0.5%</option><option value="0.75">0.75%</option><option value="1">1%</option></select></label>
-    <label>Buy price (₹)<input id="pe" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 412.5"></label>
-    <label>Stop loss (₹)<input id="ps" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 389"></label></div>
+    <label>Risk per trade<select id="pr"><option value="0.25">0.25%</option><option value="0.5">0.5%</option><option value="0.75">0.75%</option><option value="1">1%</option></select></label>
+    <label>Planned buy price (₹)<input id="pe" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 412.5"></label>
+    <label>Stop loss (₹)<input id="ps" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 389"></label>
+    <label>Actual fill price (₹, optional)<input id="pf" type="number" inputmode="decimal" min="0" step="any" placeholder="if it opened higher"></label></div>
     <div class="tout" id="pout"></div>
-    <p class="fine">Your rules: risk 0.5–1% of capital on a trade, keep each position between 10% and 25% of capital, and never more than 5% at risk across all open trades. Capital and risk are saved on this device and used for the quantities across the site.</p>`;
-  $("pr").value = [0.5, 0.75, 1].includes(+ACC.risk) ? String(+ACC.risk) : "1";
+    <p class="fine">Your rules: risk 0.5–1% of capital on a trade, keep each position between 10% and 25% of capital, and never more than 5% at risk across all open trades. Today's exposure caps the risk: Full = your setting, Half = 0.5% at most, Quarter or Cash = no new trades.</p>`;
+  $("pr").value = [0.25, 0.5, 0.75, 1].includes(+ACC.risk) ? String(+ACC.risk) : "1";
   const calc = () => {
-    const cap = +$("pc").value || 0, r = +$("pr").value, e = +$("pe").value, st = +$("ps").value;
+    const cap = +$("pc").value || 0, r = +$("pr").value, e = +$("pe").value, st = +$("ps").value, fill = +$("pf").value || 0;
     ACC.cap = cap; ACC.risk = r; store("msd-acct", JSON.stringify({cap, risk: r}));
-    if (!(e > 0 && st > 0)) { $("pout").innerHTML = '<p class="empty" style="grid-column:1/-1">Type a buy price and a stop loss.</p>'; return; }
+    const notes = [];
+    const rr = capRisk(r), planning = rr === 0;
+    if (planning) notes.push(["warn", `Today's exposure is ${XMODE === "cash" ? "Cash / Quarter" : XMODE}: no new trades. The numbers below use 0.5% risk for planning only.`]);
+    else if (rr < r) notes.push(["warn", `Today's exposure is Half: risk capped at ${rr}% (your setting is ${r}%).`]);
+    if (!(e > 0 && st > 0)) { $("pout").innerHTML = notes.map(([c, x]) => `<p class="${c}" style="grid-column:1/-1;margin:0">${esc(x)}</p>`).join("") + '<p class="empty" style="grid-column:1/-1">Type a buy price and a stop loss.</p>'; return; }
     if (st >= e) { $("pout").innerHTML = '<p class="warn" style="grid-column:1/-1">The stop must be below the buy price.</p>'; return; }
-    const per = e - st, sp = per / e * 100;
-    let q = Math.floor(cap * r / 100 / per), note = "";
-    if (q * e > cap * MAXPOS) { q = Math.floor(cap * MAXPOS / e); note = "Capped at 25% of capital (your largest position)."; }
+    if (!(cap > 0)) { $("pout").innerHTML = '<p class="warn" style="grid-column:1/-1">Type your capital first.</p>'; return; }
+    const useR = planning ? 0.5 : rr, per = e - st, sp = per / e * 100, mb = maxBuy({entry: e, stop: st});
+    let q = Math.floor(cap * useR / 100 / per);
+    if (q * e > cap * MAXPOS) { q = Math.floor(cap * MAXPOS / e); notes.push(["fine", "Capped at 25% of capital (your largest position)."]); }
+    if (q <= 0) notes.push(["warn", `0 shares: one share (₹${n2(e)}) already risks more than ${useR}% of ₹${Math.round(cap).toLocaleString("en-IN")}, or is over 25% of capital. Skip it or use a tighter stop.`]);
     const pos = q * e / cap * 100;
-    if (pos < 10) note = `Only ${pos.toFixed(0)}% of capital: the stop (${sp.toFixed(1)}%) is too wide for your 10% minimum. Skip it or find a tighter stop.`;
-    if (sp < 1.5) note = "A stop under 1.5% is likely to be hit by normal noise.";
-    $("pout").innerHTML = `<div class="big"><span>Buy this many shares</span><b>${q.toLocaleString("en-IN")}</b></div>
+    if (q > 0 && pos < 10) notes.push(["warn", `Only ${pos.toFixed(0)}% of capital: the stop (${sp.toFixed(1)}%) is wide for your 10% minimum position.`]);
+    if (sp < 1.5) notes.push(["warn", "A stop under 1.5% is likely to be hit by normal noise."]);
+    let fillBox = "";
+    if (fill > 0) {
+      if (fill <= st) notes.push(["warn", `Fill ₹${n2(fill)} is at or below the stop: the setup has already failed. Don't buy.`]);
+      else {
+        const per2 = fill - st, risk2 = q * per2, q2 = Math.min(Math.floor(cap * useR / 100 / per2), Math.floor(cap * MAXPOS / fill));
+        const over = fill > mb;
+        fillBox = `<div class="${over ? "fillbad" : ""}" style="grid-column:1/-1"><span>At your fill of ₹${n2(fill)}</span><b>${over ? "Above the max buy price: skip or wait for a pullback" : "Inside the plan"}</b>
+          <span>With ${q.toLocaleString("en-IN")} shares the risk becomes ${inr(risk2)} = ${(risk2 / cap * 100).toFixed(2)}% of capital (planned ${useR}%). To keep the planned risk, buy <b>${Math.max(0, q2).toLocaleString("en-IN")}</b> shares.</span></div>`;
+        if (over) notes.push(["warn", `Fill is ${((fill / e - 1) * 100).toFixed(1)}% above the planned price, past the max buy price ₹${n2(mb)}: the risk grew ${(per2 / per).toFixed(1)}×.`]);
+      }
+    }
+    $("pout").innerHTML = `<div class="big"><span>Buy this many shares${planning ? " (planning only)" : ""}</span><b>${q.toLocaleString("en-IN")}</b></div>
       <div><span>Position</span><b>${inr(q * e)}</b><span>${pos.toFixed(1)}% of capital</span></div>
       <div><span>Money at risk</span><b>${inr(q * per)}</b><span>${(q * per / cap * 100).toFixed(2)}% of capital</span></div>
       <div><span>Stop distance</span><b>${sp.toFixed(1)}%</b><span>₹${n2(per)} a share</span></div>
+      <div><span>Don't buy above</span><b>₹${n2(mb)}</b><span>entry + half the risk</span></div>
       <div><span>Targets 2R · 3R</span><b style="font-size:16px">₹${n2(e + 2 * per)}</b><span>₹${n2(e + 3 * per)}</span></div>
+      ${fillBox}
       ${(() => { const o = openRisk(), after = o.pct + q * per / cap * 100;
         return `<p class="${after > 5.05 ? "warn" : "fine"}" style="grid-column:1/-1;margin:0">Open trades in your journal already risk <b>${o.pct.toFixed(2)}%</b> (${o.n} trade${o.n === 1 ? "" : "s"}). With this one: <b>${after.toFixed(2)}%</b> of capital${after > 5.05 ? " — over your 5% total limit. Wait until a trade closes or its stop reaches the buy price." : " — within your 5% limit ✓"}</p>`; })()}
-      ${note ? `<p class="warn" style="grid-column:1/-1;margin:0">${esc(note)}</p>` : ""}`;
+      ${notes.map(([c, x]) => `<p class="${c}" style="grid-column:1/-1;margin:0">${esc(x)}</p>`).join("")}`;
   };
   B.querySelectorAll("input,select").forEach(x => x.addEventListener("input", calc)); calc();
 }
@@ -1752,9 +1782,23 @@ const QUOTES = [
 
 // exposure pill in the page header (data/regime.json)
 fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => {
-  const p = document.getElementById("pills"); if (!p || R.level == null) return;
+  const p = document.getElementById("pills"); if (!p || isFail(R) || R.level == null) return;
   const L = R.final ?? R.level, lab = R.final_label || R.label, c = L === 100 ? "up" : L === 50 ? "" : "dn";
   p.insertAdjacentHTML("afterbegin", `<a class="pill rgpill ${c}" href="market.html#trade" title="${esc(R.final_why || R.why)}">Exposure: <b>${esc(lab)}</b> (${L}%)</a>`);
+}).catch(() => {});
+
+// ================= data health: a failed part says so; stale or partial data shows a banner on every page
+const failNote = j => `<p class="warn" style="margin:6px 0">This part failed in the last update (${esc((j && j.error) || "unknown error")}). It is not showing old numbers; it comes back after the next good run.</p>`;
+const isFail = j => !!(j && j.failed);
+fetch("data/status.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(S => {
+  if (!S) return;
+  const probs = S.problems || [];
+  if (!probs.length) return;
+  const mast = document.querySelector(".mast");
+  const sev = S.stale || probs.some(p => /failed|refused/.test(p)) ? "bad" : "warn";
+  const html = `<div class="dbanner ${sev}" role="status"><b>${S.stale ? "⚠ Data may be out of date" : "⚠ Data check"}</b>
+    <ul>${probs.map(p => `<li>${esc(p)}</li>`).join("")}</ul><span class="mut">Checked ${esc((S.built || "").replace("T", " "))} IST · latest data ${esc(S.asof)}</span></div>`;
+  if (mast) mast.insertAdjacentHTML("afterend", html); else document.body.insertAdjacentHTML("afterbegin", html);
 }).catch(() => {});
 
 // Screener: stack filter chips over all scanned stocks, see the answer as a grid of charts (or a table)
