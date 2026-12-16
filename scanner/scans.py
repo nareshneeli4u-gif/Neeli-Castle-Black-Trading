@@ -814,6 +814,37 @@ def build(x):
         [row(d["sym"], (d["notes"] or [""])[0], ["IPO"] + [IPO_TAG[t] for t in (d.get("tags") or []) if t in IPO_TAG][:1]) for d in x["ipos"] if set(d.get("tags") or []) & {"ipo_break", "ipo_try", "ipo_base", "ipo_first"}])
     add("weekly", "Weekly setups (positional)", "Setups & patterns", "W", "Weekly-candle breakouts, tight weeks and 10-week pullbacks.",
         [row(d["sym"], (d["notes"] or [""])[0], ["Weekly"], d.get("plan")) for d in x["positional"]])
+    # ---------------------------------------------------------------- separate lists: liquid + clean close (originals above untouched)
+    # Rule 1: 21-day EMA of daily volume x today's close >= Rs 25 crore
+    # Rule 2: green candle (close > open) and (high - close) / (close - open) < 0.3, i.e. upper wick under 30% of the body
+    def _liq_clean(s):
+        try:
+            vv, cc = v[s], c[s]
+            turn = vv.ewm(span=21, adjust=False, min_periods=21).mean().iloc[-1] * cc.iloc[-1]
+            op, hi, cl = o[s].iloc[-1], h[s].iloc[-1], cc.iloc[-1]
+            body = cl - op
+            ok = bool(turn >= 250_000_000 and body > 0 and (hi - cl) < 0.3 * body)
+            return ok, turn / 1e7
+        except Exception:
+            return False, 0.0
+    lc_sw = []
+    for d in (x.get("swing_all") or x["swing"]):
+        ok, tcr = _liq_clean(d["sym"])
+        if ok:
+            lc_sw.append((d.get("score", 0), row(d["sym"], f"{d['why']} · turnover ₹{tcr:,.0f} Cr (21 EMA)", ["Liquid + clean close"], d["plan"])))
+    lc_sw.sort(key=lambda z: -z[0])
+    add("swing_lc", "Swing setups · ₹25 Cr + clean close", "Swing", "✓",
+        "Breakouts, near-pivot and pullback setups that also pass two extra rules: 21-day EMA of volume × close at least ₹25 crore, "
+        "and today a green candle whose upper wick is under 30% of its body. A separate list; the original Swing lists are unchanged.",
+        [z[1] for z in lc_sw])
+    lc_pos = []
+    for d in x["positional"]:
+        ok, tcr = _liq_clean(d["sym"])
+        if ok:
+            lc_pos.append(row(d["sym"], f"{(d['notes'] or [''])[0]} · turnover ₹{tcr:,.0f} Cr (21 EMA)", ["Weekly", "Liquid + clean close"], d.get("plan")))
+    add("weekly_lc", "Positional setups · ₹25 Cr + clean close", "Setups & patterns", "W✓",
+        "Weekly setups that also pass the two extra rules on today's daily candle: 21-day EMA of volume × close at least ₹25 crore, "
+        "and a green candle whose upper wick is under 30% of its body. A separate list; the original weekly list is unchanged.", lc_pos)
     add("monthly", "Monthly setups (investment)", "Setups & patterns", "M", "Monthly-candle breakouts and long bases for investing.",
         [row(d["sym"], (d["notes"] or [""])[0], ["Monthly"]) for d in x["invest"]])
 
