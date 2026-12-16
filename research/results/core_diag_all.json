@@ -1,0 +1,2017 @@
+{
+ "lock": "2023-12-31",
+ "universe": "sig_all",
+ "signals": 11712,
+ "combos": [
+  {
+   "stop": "5-day low",
+   "exit": "1/3 at 2R + 21 EMA",
+   "entry": "Buy-stop",
+   "trades": 701,
+   "win": 37.4,
+   "avgR": 0.203,
+   "se": 0.057,
+   "pf": 1.46,
+   "ret": 217.8,
+   "mdd": 35.2,
+   "sig_n": 7456,
+   "sig_win": 40.2,
+   "sig_R": 0.246,
+   "sig_se": 0.017,
+   "sig_Rgross": 0.292,
+   "sig_cost": 0.046,
+   "sig_R_1921": 0.297,
+   "sig_R_2223": 0.194,
+   "stop_pct": 14.7,
+   "hold": 17.0,
+   "avgW": 1.47,
+   "avgL": -0.58,
+   "big": 1.4,
+   "years": {
+    "2019": {
+     "trades": 106,
+     "win": 23.6,
+     "avgR": -0.19,
+     "ret": -8.8,
+     "mdd": 20.7,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 120,
+     "win": 41.7,
+     "avgR": 0.45,
+     "ret": 57.5,
+     "mdd": 13.8,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 150,
+     "win": 47.3,
+     "avgR": 0.43,
+     "ret": 105.4,
+     "mdd": 9.0,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 174,
+     "win": 29.3,
+     "avgR": 0.03,
+     "ret": -23.6,
+     "mdd": 30.9,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 151,
+     "win": 43.0,
+     "avgR": 0.26,
+     "ret": 41.0,
+     "mdd": 9.2,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "5-day low",
+   "exit": "1/3 at 2R + 21 EMA",
+   "entry": "Next open",
+   "trades": 755,
+   "win": 35.2,
+   "avgR": 0.153,
+   "se": 0.057,
+   "pf": 1.27,
+   "ret": 135.1,
+   "mdd": 45.1,
+   "sig_n": 11253,
+   "sig_win": 39.2,
+   "sig_R": 0.223,
+   "sig_se": 0.014,
+   "sig_Rgross": 0.272,
+   "sig_cost": 0.05,
+   "sig_R_1921": 0.259,
+   "sig_R_2223": 0.187,
+   "stop_pct": 13.6,
+   "hold": 16.0,
+   "avgW": 1.49,
+   "avgL": -0.6,
+   "big": 1.5,
+   "years": {
+    "2019": {
+     "trades": 121,
+     "win": 25.6,
+     "avgR": -0.2,
+     "ret": -9.2,
+     "mdd": 24.2,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 135,
+     "win": 35.6,
+     "avgR": 0.36,
+     "ret": 45.9,
+     "mdd": 17.0,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 149,
+     "win": 49.0,
+     "avgR": 0.48,
+     "ret": 121.8,
+     "mdd": 12.1,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 185,
+     "win": 27.6,
+     "avgR": -0.0,
+     "ret": -30.6,
+     "mdd": 39.5,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 165,
+     "win": 38.2,
+     "avgR": 0.12,
+     "ret": 15.4,
+     "mdd": 16.0,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "5-day low",
+   "exit": "Full, 20 EMA close",
+   "entry": "Buy-stop",
+   "trades": 657,
+   "win": 36.1,
+   "avgR": 0.248,
+   "se": 0.075,
+   "pf": 1.49,
+   "ret": 289.9,
+   "mdd": 38.2,
+   "sig_n": 7456,
+   "sig_win": 39.4,
+   "sig_R": 0.28,
+   "sig_se": 0.021,
+   "sig_Rgross": 0.327,
+   "sig_cost": 0.046,
+   "sig_R_1921": 0.345,
+   "sig_R_2223": 0.215,
+   "stop_pct": 14.7,
+   "hold": 16.0,
+   "avgW": 1.6,
+   "avgL": -0.57,
+   "big": 2.3,
+   "years": {
+    "2019": {
+     "trades": 97,
+     "win": 25.8,
+     "avgR": -0.2,
+     "ret": -7.6,
+     "mdd": 18.3,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 104,
+     "win": 41.3,
+     "avgR": 0.61,
+     "ret": 79.7,
+     "mdd": 13.7,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 128,
+     "win": 46.1,
+     "avgR": 0.62,
+     "ret": 140.8,
+     "mdd": 10.9,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 174,
+     "win": 29.3,
+     "avgR": 0.06,
+     "ret": -23.3,
+     "mdd": 32.4,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 154,
+     "win": 38.3,
+     "avgR": 0.19,
+     "ret": 27.2,
+     "mdd": 11.1,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "5-day low",
+   "exit": "Full, 20 EMA close",
+   "entry": "Next open",
+   "trades": 695,
+   "win": 35.0,
+   "avgR": 0.219,
+   "se": 0.074,
+   "pf": 1.42,
+   "ret": 236.7,
+   "mdd": 45.5,
+   "sig_n": 11253,
+   "sig_win": 38.5,
+   "sig_R": 0.254,
+   "sig_se": 0.017,
+   "sig_Rgross": 0.304,
+   "sig_cost": 0.05,
+   "sig_R_1921": 0.308,
+   "sig_R_2223": 0.201,
+   "stop_pct": 13.6,
+   "hold": 15.0,
+   "avgW": 1.61,
+   "avgL": -0.59,
+   "big": 2.3,
+   "years": {
+    "2019": {
+     "trades": 112,
+     "win": 28.6,
+     "avgR": -0.23,
+     "ret": -7.9,
+     "mdd": 23.1,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 122,
+     "win": 36.9,
+     "avgR": 0.53,
+     "ret": 65.7,
+     "mdd": 17.4,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 132,
+     "win": 46.2,
+     "avgR": 0.65,
+     "ret": 142.7,
+     "mdd": 13.1,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 172,
+     "win": 27.9,
+     "avgR": 0.01,
+     "ret": -29.0,
+     "mdd": 41.1,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 157,
+     "win": 36.3,
+     "avgR": 0.17,
+     "ret": 28.1,
+     "mdd": 17.2,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "5-day low",
+   "exit": "Full, 50 DMA close",
+   "entry": "Buy-stop",
+   "trades": 386,
+   "win": 34.7,
+   "avgR": 0.278,
+   "se": 0.104,
+   "pf": 1.43,
+   "ret": 121.9,
+   "mdd": 42.6,
+   "sig_n": 7456,
+   "sig_win": 41.3,
+   "sig_R": 0.507,
+   "sig_se": 0.029,
+   "sig_Rgross": 0.556,
+   "sig_cost": 0.049,
+   "sig_R_1921": 0.558,
+   "sig_R_2223": 0.455,
+   "stop_pct": 14.7,
+   "hold": 33.0,
+   "avgW": 2.27,
+   "avgL": -0.73,
+   "big": 4.9,
+   "years": {
+    "2019": {
+     "trades": 60,
+     "win": 20.0,
+     "avgR": -0.46,
+     "ret": -12.3,
+     "mdd": 20.5,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 64,
+     "win": 42.2,
+     "avgR": 0.78,
+     "ret": 69.3,
+     "mdd": 21.8,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 63,
+     "win": 55.6,
+     "avgR": 1.04,
+     "ret": 83.2,
+     "mdd": 13.3,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 111,
+     "win": 27.0,
+     "avgR": -0.05,
+     "ret": -30.1,
+     "mdd": 36.2,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 88,
+     "win": 34.1,
+     "avgR": 0.28,
+     "ret": 16.7,
+     "mdd": 11.9,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "5-day low",
+   "exit": "Full, 50 DMA close",
+   "entry": "Next open",
+   "trades": 398,
+   "win": 34.2,
+   "avgR": 0.38,
+   "se": 0.125,
+   "pf": 1.57,
+   "ret": 194.4,
+   "mdd": 48.3,
+   "sig_n": 11253,
+   "sig_win": 39.7,
+   "sig_R": 0.478,
+   "sig_se": 0.024,
+   "sig_Rgross": 0.531,
+   "sig_cost": 0.053,
+   "sig_R_1921": 0.52,
+   "sig_R_2223": 0.436,
+   "stop_pct": 13.6,
+   "hold": 31.0,
+   "avgW": 2.34,
+   "avgL": -0.75,
+   "big": 5.0,
+   "years": {
+    "2019": {
+     "trades": 72,
+     "win": 19.4,
+     "avgR": -0.33,
+     "ret": -8.3,
+     "mdd": 23.3,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 67,
+     "win": 49.3,
+     "avgR": 0.99,
+     "ret": 82.5,
+     "mdd": 21.9,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 70,
+     "win": 50.0,
+     "avgR": 1.18,
+     "ret": 103.0,
+     "mdd": 15.9,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 111,
+     "win": 23.4,
+     "avgR": -0.16,
+     "ret": -36.8,
+     "mdd": 41.6,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 78,
+     "win": 35.9,
+     "avgR": 0.56,
+     "ret": 37.2,
+     "mdd": 13.4,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "1.5x ATR",
+   "exit": "1/3 at 2R + 21 EMA",
+   "entry": "Buy-stop",
+   "trades": 759,
+   "win": 31.9,
+   "avgR": 0.091,
+   "se": 0.086,
+   "pf": 1.02,
+   "ret": 14.2,
+   "mdd": 57.0,
+   "sig_n": 7009,
+   "sig_win": 34.4,
+   "sig_R": 0.154,
+   "sig_se": 0.029,
+   "sig_Rgross": 0.252,
+   "sig_cost": 0.098,
+   "sig_R_1921": 0.15,
+   "sig_R_2223": 0.157,
+   "stop_pct": 6.3,
+   "hold": 7.0,
+   "avgW": 2.36,
+   "avgL": -1.0,
+   "big": 3.7,
+   "years": {
+    "2019": {
+     "trades": 110,
+     "win": 26.4,
+     "avgR": -0.28,
+     "ret": -5.5,
+     "mdd": 23.5,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 117,
+     "win": 35.9,
+     "avgR": 0.6,
+     "ret": 45.9,
+     "mdd": 24.6,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 171,
+     "win": 36.8,
+     "avgR": 0.27,
+     "ret": 66.8,
+     "mdd": 16.2,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 194,
+     "win": 27.3,
+     "avgR": -0.14,
+     "ret": -44.5,
+     "mdd": 50.5,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 167,
+     "win": 32.9,
+     "avgR": 0.06,
+     "ret": -10.6,
+     "mdd": 21.5,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "1.5x ATR",
+   "exit": "1/3 at 2R + 21 EMA",
+   "entry": "Next open",
+   "trades": 821,
+   "win": 31.4,
+   "avgR": 0.073,
+   "se": 0.084,
+   "pf": 0.99,
+   "ret": -6.7,
+   "mdd": 62.6,
+   "sig_n": 10605,
+   "sig_win": 34.4,
+   "sig_R": 0.155,
+   "sig_se": 0.023,
+   "sig_Rgross": 0.252,
+   "sig_cost": 0.097,
+   "sig_R_1921": 0.14,
+   "sig_R_2223": 0.17,
+   "stop_pct": 6.4,
+   "hold": 8.0,
+   "avgW": 2.33,
+   "avgL": -0.99,
+   "big": 3.6,
+   "years": {
+    "2019": {
+     "trades": 132,
+     "win": 25.8,
+     "avgR": -0.29,
+     "ret": -18.7,
+     "mdd": 28.1,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 153,
+     "win": 33.3,
+     "avgR": 0.3,
+     "ret": 29.6,
+     "mdd": 20.7,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 187,
+     "win": 38.5,
+     "avgR": 0.2,
+     "ret": 48.8,
+     "mdd": 20.8,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 195,
+     "win": 26.2,
+     "avgR": -0.22,
+     "ret": -48.7,
+     "mdd": 54.7,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 154,
+     "win": 32.5,
+     "avgR": 0.37,
+     "ret": 16.1,
+     "mdd": 20.3,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "1.5x ATR",
+   "exit": "Full, 20 EMA close",
+   "entry": "Buy-stop",
+   "trades": 591,
+   "win": 24.0,
+   "avgR": 0.132,
+   "se": 0.139,
+   "pf": 1.15,
+   "ret": 71.9,
+   "mdd": 54.9,
+   "sig_n": 7009,
+   "sig_win": 27.9,
+   "sig_R": 0.248,
+   "sig_se": 0.04,
+   "sig_Rgross": 0.349,
+   "sig_cost": 0.101,
+   "sig_R_1921": 0.265,
+   "sig_R_2223": 0.232,
+   "stop_pct": 6.3,
+   "hold": 7.0,
+   "avgW": 3.41,
+   "avgL": -0.98,
+   "big": 5.8,
+   "years": {
+    "2019": {
+     "trades": 86,
+     "win": 18.6,
+     "avgR": -0.29,
+     "ret": -3.0,
+     "mdd": 28.8,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 118,
+     "win": 22.9,
+     "avgR": 0.46,
+     "ret": 19.0,
+     "mdd": 27.1,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 113,
+     "win": 34.5,
+     "avgR": 0.34,
+     "ret": 78.5,
+     "mdd": 15.6,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 150,
+     "win": 19.3,
+     "avgR": -0.1,
+     "ret": -35.8,
+     "mdd": 46.6,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 124,
+     "win": 25.0,
+     "avgR": 0.2,
+     "ret": 29.9,
+     "mdd": 16.9,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "1.5x ATR",
+   "exit": "Full, 20 EMA close",
+   "entry": "Next open",
+   "trades": 652,
+   "win": 24.2,
+   "avgR": -0.008,
+   "se": 0.107,
+   "pf": 0.91,
+   "ret": -39.2,
+   "mdd": 69.4,
+   "sig_n": 10605,
+   "sig_win": 29.1,
+   "sig_R": 0.252,
+   "sig_se": 0.031,
+   "sig_Rgross": 0.352,
+   "sig_cost": 0.1,
+   "sig_R_1921": 0.258,
+   "sig_R_2223": 0.246,
+   "stop_pct": 6.4,
+   "hold": 8.0,
+   "avgW": 3.21,
+   "avgL": -0.96,
+   "big": 5.7,
+   "years": {
+    "2019": {
+     "trades": 96,
+     "win": 27.1,
+     "avgR": -0.27,
+     "ret": -4.4,
+     "mdd": 27.3,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 115,
+     "win": 29.6,
+     "avgR": 0.57,
+     "ret": 34.9,
+     "mdd": 20.2,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 128,
+     "win": 30.5,
+     "avgR": 0.08,
+     "ret": 24.3,
+     "mdd": 22.1,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 170,
+     "win": 16.5,
+     "avgR": -0.28,
+     "ret": -55.8,
+     "mdd": 62.9,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 143,
+     "win": 21.7,
+     "avgR": -0.06,
+     "ret": -14.2,
+     "mdd": 19.1,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "1.5x ATR",
+   "exit": "Full, 50 DMA close",
+   "entry": "Buy-stop",
+   "trades": 324,
+   "win": 23.1,
+   "avgR": 0.184,
+   "se": 0.164,
+   "pf": 1.14,
+   "ret": 35.0,
+   "mdd": 52.2,
+   "sig_n": 7009,
+   "sig_win": 24.8,
+   "sig_R": 0.509,
+   "sig_se": 0.055,
+   "sig_Rgross": 0.617,
+   "sig_cost": 0.108,
+   "sig_R_1921": 0.491,
+   "sig_R_2223": 0.527,
+   "stop_pct": 6.3,
+   "hold": 7.0,
+   "avgW": 5.22,
+   "avgL": -1.04,
+   "big": 8.2,
+   "years": {
+    "2019": {
+     "trades": 55,
+     "win": 14.5,
+     "avgR": -0.67,
+     "ret": 2.2,
+     "mdd": 26.9,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 65,
+     "win": 29.2,
+     "avgR": 0.88,
+     "ret": 38.2,
+     "mdd": 26.2,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 64,
+     "win": 29.7,
+     "avgR": 0.48,
+     "ret": 25.4,
+     "mdd": 19.9,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 85,
+     "win": 16.5,
+     "avgR": -0.3,
+     "ret": -38.7,
+     "mdd": 46.7,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 55,
+     "win": 27.3,
+     "avgR": 0.62,
+     "ret": 24.4,
+     "mdd": 12.4,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "1.5x ATR",
+   "exit": "Full, 50 DMA close",
+   "entry": "Next open",
+   "trades": 425,
+   "win": 21.6,
+   "avgR": 0.161,
+   "se": 0.178,
+   "pf": 1.05,
+   "ret": 14.5,
+   "mdd": 58.9,
+   "sig_n": 10605,
+   "sig_win": 25.7,
+   "sig_R": 0.515,
+   "sig_se": 0.042,
+   "sig_Rgross": 0.621,
+   "sig_cost": 0.107,
+   "sig_R_1921": 0.49,
+   "sig_R_2223": 0.538,
+   "stop_pct": 6.4,
+   "hold": 8.0,
+   "avgW": 4.99,
+   "avgL": -1.03,
+   "big": 8.0,
+   "years": {
+    "2019": {
+     "trades": 73,
+     "win": 12.3,
+     "avgR": -0.71,
+     "ret": -23.6,
+     "mdd": 29.2,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 70,
+     "win": 28.6,
+     "avgR": 0.71,
+     "ret": 52.2,
+     "mdd": 25.2,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 81,
+     "win": 32.1,
+     "avgR": 0.97,
+     "ret": 51.0,
+     "mdd": 13.7,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 116,
+     "win": 16.4,
+     "avgR": -0.42,
+     "ret": -49.5,
+     "mdd": 53.1,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 85,
+     "win": 21.2,
+     "avgR": 0.48,
+     "ret": 29.1,
+     "mdd": 14.1,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "2x ATR",
+   "exit": "1/3 at 2R + 21 EMA",
+   "entry": "Buy-stop",
+   "trades": 712,
+   "win": 34.6,
+   "avgR": 0.142,
+   "se": 0.085,
+   "pf": 1.12,
+   "ret": 59.8,
+   "mdd": 50.2,
+   "sig_n": 7291,
+   "sig_win": 37.3,
+   "sig_R": 0.213,
+   "sig_se": 0.025,
+   "sig_Rgross": 0.288,
+   "sig_cost": 0.075,
+   "sig_R_1921": 0.208,
+   "sig_R_2223": 0.218,
+   "stop_pct": 8.4,
+   "hold": 12.0,
+   "avgW": 2.07,
+   "avgL": -0.89,
+   "big": 2.9,
+   "years": {
+    "2019": {
+     "trades": 99,
+     "win": 26.3,
+     "avgR": -0.24,
+     "ret": -12.0,
+     "mdd": 25.8,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 123,
+     "win": 32.5,
+     "avgR": 0.35,
+     "ret": 28.4,
+     "mdd": 21.1,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 154,
+     "win": 44.8,
+     "avgR": 0.38,
+     "ret": 80.4,
+     "mdd": 15.4,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 176,
+     "win": 27.8,
+     "avgR": -0.1,
+     "ret": -37.6,
+     "mdd": 45.1,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 160,
+     "win": 38.8,
+     "avgR": 0.25,
+     "ret": 25.5,
+     "mdd": 12.1,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "2x ATR",
+   "exit": "1/3 at 2R + 21 EMA",
+   "entry": "Next open",
+   "trades": 716,
+   "win": 33.1,
+   "avgR": 0.138,
+   "se": 0.082,
+   "pf": 1.11,
+   "ret": 55.7,
+   "mdd": 53.7,
+   "sig_n": 11001,
+   "sig_win": 36.8,
+   "sig_R": 0.203,
+   "sig_se": 0.019,
+   "sig_Rgross": 0.277,
+   "sig_cost": 0.074,
+   "sig_R_1921": 0.194,
+   "sig_R_2223": 0.211,
+   "stop_pct": 8.5,
+   "hold": 12.0,
+   "avgW": 2.03,
+   "avgL": -0.86,
+   "big": 2.6,
+   "years": {
+    "2019": {
+     "trades": 117,
+     "win": 28.2,
+     "avgR": -0.17,
+     "ret": -3.7,
+     "mdd": 22.9,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 128,
+     "win": 38.3,
+     "avgR": 0.71,
+     "ret": 62.2,
+     "mdd": 16.2,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 164,
+     "win": 37.2,
+     "avgR": 0.13,
+     "ret": 48.1,
+     "mdd": 17.0,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 168,
+     "win": 23.8,
+     "avgR": -0.19,
+     "ret": -45.1,
+     "mdd": 50.2,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 139,
+     "win": 38.8,
+     "avgR": 0.28,
+     "ret": 22.5,
+     "mdd": 12.6,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "2x ATR",
+   "exit": "Full, 20 EMA close",
+   "entry": "Buy-stop",
+   "trades": 610,
+   "win": 31.1,
+   "avgR": 0.146,
+   "se": 0.103,
+   "pf": 1.15,
+   "ret": 74.1,
+   "mdd": 50.8,
+   "sig_n": 7291,
+   "sig_win": 33.4,
+   "sig_R": 0.272,
+   "sig_se": 0.032,
+   "sig_Rgross": 0.348,
+   "sig_cost": 0.076,
+   "sig_R_1921": 0.286,
+   "sig_R_2223": 0.258,
+   "stop_pct": 8.4,
+   "hold": 12.0,
+   "avgW": 2.56,
+   "avgL": -0.87,
+   "big": 4.4,
+   "years": {
+    "2019": {
+     "trades": 82,
+     "win": 24.4,
+     "avgR": -0.23,
+     "ret": -2.4,
+     "mdd": 23.5,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 108,
+     "win": 34.3,
+     "avgR": 0.5,
+     "ret": 49.6,
+     "mdd": 19.8,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 132,
+     "win": 37.1,
+     "avgR": 0.21,
+     "ret": 43.9,
+     "mdd": 17.4,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 154,
+     "win": 24.0,
+     "avgR": -0.13,
+     "ret": -36.2,
+     "mdd": 44.3,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 134,
+     "win": 35.1,
+     "avgR": 0.34,
+     "ret": 29.9,
+     "mdd": 12.8,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "2x ATR",
+   "exit": "Full, 20 EMA close",
+   "entry": "Next open",
+   "trades": 644,
+   "win": 30.3,
+   "avgR": 0.154,
+   "se": 0.096,
+   "pf": 1.14,
+   "ret": 79.7,
+   "mdd": 62.0,
+   "sig_n": 11001,
+   "sig_win": 33.9,
+   "sig_R": 0.261,
+   "sig_se": 0.025,
+   "sig_Rgross": 0.336,
+   "sig_cost": 0.075,
+   "sig_R_1921": 0.27,
+   "sig_R_2223": 0.252,
+   "stop_pct": 8.5,
+   "hold": 13.0,
+   "avgW": 2.42,
+   "avgL": -0.84,
+   "big": 4.1,
+   "years": {
+    "2019": {
+     "trades": 99,
+     "win": 27.3,
+     "avgR": -0.26,
+     "ret": -2.2,
+     "mdd": 24.3,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 109,
+     "win": 34.9,
+     "avgR": 0.8,
+     "ret": 80.2,
+     "mdd": 17.9,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 135,
+     "win": 37.0,
+     "avgR": 0.18,
+     "ret": 53.7,
+     "mdd": 18.3,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 164,
+     "win": 21.3,
+     "avgR": -0.09,
+     "ret": -46.3,
+     "mdd": 53.6,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 137,
+     "win": 32.8,
+     "avgR": 0.2,
+     "ret": 23.5,
+     "mdd": 18.9,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "2x ATR",
+   "exit": "Full, 50 DMA close",
+   "entry": "Buy-stop",
+   "trades": 364,
+   "win": 28.0,
+   "avgR": 0.329,
+   "se": 0.176,
+   "pf": 1.33,
+   "ret": 105.6,
+   "mdd": 53.0,
+   "sig_n": 7291,
+   "sig_win": 31.3,
+   "sig_R": 0.54,
+   "sig_se": 0.045,
+   "sig_Rgross": 0.622,
+   "sig_cost": 0.082,
+   "sig_R_1921": 0.529,
+   "sig_R_2223": 0.551,
+   "stop_pct": 8.4,
+   "hold": 15.0,
+   "avgW": 3.88,
+   "avgL": -0.98,
+   "big": 7.5,
+   "years": {
+    "2019": {
+     "trades": 58,
+     "win": 15.5,
+     "avgR": -0.53,
+     "ret": -3.0,
+     "mdd": 24.5,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 61,
+     "win": 37.7,
+     "avgR": 0.96,
+     "ret": 65.7,
+     "mdd": 24.2,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 74,
+     "win": 43.2,
+     "avgR": 0.71,
+     "ret": 34.8,
+     "mdd": 16.1,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 98,
+     "win": 19.4,
+     "avgR": -0.26,
+     "ret": -38.5,
+     "mdd": 45.6,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 73,
+     "win": 26.0,
+     "avgR": 0.88,
+     "ret": 54.4,
+     "mdd": 14.7,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "2x ATR",
+   "exit": "Full, 50 DMA close",
+   "entry": "Next open",
+   "trades": 387,
+   "win": 27.9,
+   "avgR": 0.263,
+   "se": 0.137,
+   "pf": 1.23,
+   "ret": 72.0,
+   "mdd": 52.4,
+   "sig_n": 11001,
+   "sig_win": 31.7,
+   "sig_R": 0.505,
+   "sig_se": 0.034,
+   "sig_Rgross": 0.585,
+   "sig_cost": 0.08,
+   "sig_R_1921": 0.497,
+   "sig_R_2223": 0.514,
+   "stop_pct": 8.5,
+   "hold": 16.0,
+   "avgW": 3.66,
+   "avgL": -0.96,
+   "big": 7.1,
+   "years": {
+    "2019": {
+     "trades": 66,
+     "win": 16.7,
+     "avgR": -0.42,
+     "ret": -10.0,
+     "mdd": 23.4,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 69,
+     "win": 39.1,
+     "avgR": 0.62,
+     "ret": 43.7,
+     "mdd": 20.9,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 75,
+     "win": 40.0,
+     "avgR": 0.95,
+     "ret": 64.3,
+     "mdd": 15.6,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 100,
+     "win": 23.0,
+     "avgR": -0.16,
+     "ret": -35.2,
+     "mdd": 45.0,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 77,
+     "win": 22.1,
+     "avgR": 0.4,
+     "ret": 24.9,
+     "mdd": 18.5,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "6% fixed",
+   "exit": "1/3 at 2R + 21 EMA",
+   "entry": "Buy-stop",
+   "trades": 788,
+   "win": 29.9,
+   "avgR": -0.023,
+   "se": 0.093,
+   "pf": 0.9,
+   "ret": -41.1,
+   "mdd": 65.5,
+   "sig_n": 6910,
+   "sig_win": 34.2,
+   "sig_R": 0.13,
+   "sig_se": 0.029,
+   "sig_Rgross": 0.223,
+   "sig_cost": 0.093,
+   "sig_R_1921": 0.11,
+   "sig_R_2223": 0.151,
+   "stop_pct": 6.1,
+   "hold": 7.0,
+   "avgW": 2.27,
+   "avgL": -0.98,
+   "big": 3.1,
+   "years": {
+    "2019": {
+     "trades": 110,
+     "win": 29.1,
+     "avgR": -0.27,
+     "ret": -8.0,
+     "mdd": 29.7,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 136,
+     "win": 30.1,
+     "avgR": 0.4,
+     "ret": 34.8,
+     "mdd": 23.2,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 190,
+     "win": 34.2,
+     "avgR": 0.05,
+     "ret": 24.9,
+     "mdd": 19.7,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 194,
+     "win": 23.2,
+     "avgR": -0.34,
+     "ret": -57.9,
+     "mdd": 61.5,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 158,
+     "win": 33.5,
+     "avgR": 0.1,
+     "ret": -9.7,
+     "mdd": 18.4,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "6% fixed",
+   "exit": "1/3 at 2R + 21 EMA",
+   "entry": "Next open",
+   "trades": 825,
+   "win": 28.8,
+   "avgR": -0.037,
+   "se": 0.091,
+   "pf": 0.89,
+   "ret": -52.7,
+   "mdd": 75.3,
+   "sig_n": 10413,
+   "sig_win": 34.6,
+   "sig_R": 0.142,
+   "sig_se": 0.023,
+   "sig_Rgross": 0.235,
+   "sig_cost": 0.093,
+   "sig_R_1921": 0.121,
+   "sig_R_2223": 0.161,
+   "stop_pct": 6.1,
+   "hold": 7.0,
+   "avgW": 2.24,
+   "avgL": -0.97,
+   "big": 3.2,
+   "years": {
+    "2019": {
+     "trades": 118,
+     "win": 30.5,
+     "avgR": -0.21,
+     "ret": -6.3,
+     "mdd": 25.5,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 137,
+     "win": 34.3,
+     "avgR": 0.53,
+     "ret": 56.4,
+     "mdd": 18.2,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 202,
+     "win": 31.2,
+     "avgR": -0.01,
+     "ret": -6.5,
+     "mdd": 36.0,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 211,
+     "win": 22.7,
+     "avgR": -0.38,
+     "ret": -61.8,
+     "mdd": 65.3,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 157,
+     "win": 28.0,
+     "avgR": 0.03,
+     "ret": -9.7,
+     "mdd": 22.6,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "6% fixed",
+   "exit": "Full, 20 EMA close",
+   "entry": "Buy-stop",
+   "trades": 574,
+   "win": 22.1,
+   "avgR": 0.144,
+   "se": 0.159,
+   "pf": 1.07,
+   "ret": 38.9,
+   "mdd": 62.4,
+   "sig_n": 6910,
+   "sig_win": 27.9,
+   "sig_R": 0.213,
+   "sig_se": 0.04,
+   "sig_Rgross": 0.308,
+   "sig_cost": 0.095,
+   "sig_R_1921": 0.214,
+   "sig_R_2223": 0.213,
+   "stop_pct": 6.1,
+   "hold": 7.0,
+   "avgW": 3.26,
+   "avgL": -0.96,
+   "big": 5.2,
+   "years": {
+    "2019": {
+     "trades": 88,
+     "win": 20.5,
+     "avgR": -0.36,
+     "ret": -10.8,
+     "mdd": 33.5,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 88,
+     "win": 26.1,
+     "avgR": 1.23,
+     "ret": 88.5,
+     "mdd": 20.5,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 120,
+     "win": 28.3,
+     "avgR": 0.19,
+     "ret": 32.2,
+     "mdd": 18.6,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 150,
+     "win": 15.3,
+     "avgR": -0.22,
+     "ret": -43.9,
+     "mdd": 53.1,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 128,
+     "win": 22.7,
+     "avgR": 0.12,
+     "ret": 11.4,
+     "mdd": 22.4,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "6% fixed",
+   "exit": "Full, 20 EMA close",
+   "entry": "Next open",
+   "trades": 600,
+   "win": 21.8,
+   "avgR": 0.027,
+   "se": 0.142,
+   "pf": 0.96,
+   "ret": -18.9,
+   "mdd": 73.3,
+   "sig_n": 10413,
+   "sig_win": 29.0,
+   "sig_R": 0.222,
+   "sig_se": 0.031,
+   "sig_Rgross": 0.317,
+   "sig_cost": 0.095,
+   "sig_R_1921": 0.231,
+   "sig_R_2223": 0.213,
+   "stop_pct": 6.1,
+   "hold": 8.0,
+   "avgW": 3.09,
+   "avgL": -0.95,
+   "big": 5.1,
+   "years": {
+    "2019": {
+     "trades": 92,
+     "win": 27.2,
+     "avgR": -0.31,
+     "ret": -0.4,
+     "mdd": 29.8,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 87,
+     "win": 31.0,
+     "avgR": 1.2,
+     "ret": 69.3,
+     "mdd": 19.8,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 141,
+     "win": 24.8,
+     "avgR": 0.04,
+     "ret": 13.3,
+     "mdd": 24.5,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 154,
+     "win": 11.0,
+     "avgR": -0.53,
+     "ret": -58.3,
+     "mdd": 61.6,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 126,
+     "win": 21.4,
+     "avgR": 0.13,
+     "ret": 1.9,
+     "mdd": 21.0,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "6% fixed",
+   "exit": "Full, 50 DMA close",
+   "entry": "Buy-stop",
+   "trades": 323,
+   "win": 20.1,
+   "avgR": 0.165,
+   "se": 0.239,
+   "pf": 1.1,
+   "ret": 33.2,
+   "mdd": 59.7,
+   "sig_n": 6910,
+   "sig_win": 25.0,
+   "sig_R": 0.454,
+   "sig_se": 0.054,
+   "sig_Rgross": 0.555,
+   "sig_cost": 0.101,
+   "sig_R_1921": 0.401,
+   "sig_R_2223": 0.506,
+   "stop_pct": 6.1,
+   "hold": 7.0,
+   "avgW": 4.93,
+   "avgL": -1.04,
+   "big": 7.4,
+   "years": {
+    "2019": {
+     "trades": 55,
+     "win": 16.4,
+     "avgR": -0.65,
+     "ret": -4.4,
+     "mdd": 26.8,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 42,
+     "win": 38.1,
+     "avgR": 1.53,
+     "ret": 119.9,
+     "mdd": 22.6,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 67,
+     "win": 26.9,
+     "avgR": 0.95,
+     "ret": 16.7,
+     "mdd": 30.9,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 87,
+     "win": 12.6,
+     "avgR": -0.48,
+     "ret": -43.1,
+     "mdd": 51.4,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 72,
+     "win": 15.3,
+     "avgR": 0.04,
+     "ret": -4.6,
+     "mdd": 23.3,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "6% fixed",
+   "exit": "Full, 50 DMA close",
+   "entry": "Next open",
+   "trades": 374,
+   "win": 19.3,
+   "avgR": 0.153,
+   "se": 0.205,
+   "pf": 1.02,
+   "ret": 7.1,
+   "mdd": 67.4,
+   "sig_n": 10413,
+   "sig_win": 25.8,
+   "sig_R": 0.474,
+   "sig_se": 0.042,
+   "sig_Rgross": 0.576,
+   "sig_cost": 0.102,
+   "sig_R_1921": 0.448,
+   "sig_R_2223": 0.498,
+   "stop_pct": 6.1,
+   "hold": 8.0,
+   "avgW": 4.77,
+   "avgL": -1.02,
+   "big": 7.5,
+   "years": {
+    "2019": {
+     "trades": 62,
+     "win": 16.1,
+     "avgR": -0.53,
+     "ret": -2.9,
+     "mdd": 29.9,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 63,
+     "win": 22.2,
+     "avgR": 0.47,
+     "ret": 19.3,
+     "mdd": 25.7,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 79,
+     "win": 25.3,
+     "avgR": 0.86,
+     "ret": 50.1,
+     "mdd": 19.5,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 104,
+     "win": 13.5,
+     "avgR": -0.54,
+     "ret": -55.1,
+     "mdd": 61.3,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 66,
+     "win": 21.2,
+     "avgR": 0.74,
+     "ret": 37.2,
+     "mdd": 18.9,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "8% fixed",
+   "exit": "1/3 at 2R + 21 EMA",
+   "entry": "Buy-stop",
+   "trades": 719,
+   "win": 33.7,
+   "avgR": 0.09,
+   "se": 0.082,
+   "pf": 1.08,
+   "ret": 35.4,
+   "mdd": 54.7,
+   "sig_n": 7129,
+   "sig_win": 36.2,
+   "sig_R": 0.16,
+   "sig_se": 0.025,
+   "sig_Rgross": 0.23,
+   "sig_cost": 0.07,
+   "sig_R_1921": 0.145,
+   "sig_R_2223": 0.175,
+   "stop_pct": 8.1,
+   "hold": 11.0,
+   "avgW": 1.99,
+   "avgL": -0.88,
+   "big": 2.4,
+   "years": {
+    "2019": {
+     "trades": 107,
+     "win": 26.2,
+     "avgR": -0.23,
+     "ret": -6.1,
+     "mdd": 26.1,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 122,
+     "win": 35.2,
+     "avgR": 0.42,
+     "ret": 30.4,
+     "mdd": 20.1,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 158,
+     "win": 39.2,
+     "avgR": 0.2,
+     "ret": 45.0,
+     "mdd": 12.0,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 180,
+     "win": 26.7,
+     "avgR": -0.22,
+     "ret": -44.2,
+     "mdd": 50.3,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 152,
+     "win": 40.1,
+     "avgR": 0.3,
+     "ret": 36.6,
+     "mdd": 14.0,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "8% fixed",
+   "exit": "1/3 at 2R + 21 EMA",
+   "entry": "Next open",
+   "trades": 770,
+   "win": 32.6,
+   "avgR": 0.072,
+   "se": 0.075,
+   "pf": 1.03,
+   "ret": 17.9,
+   "mdd": 62.9,
+   "sig_n": 10811,
+   "sig_win": 36.3,
+   "sig_R": 0.167,
+   "sig_se": 0.019,
+   "sig_Rgross": 0.238,
+   "sig_cost": 0.071,
+   "sig_R_1921": 0.156,
+   "sig_R_2223": 0.178,
+   "stop_pct": 8.1,
+   "hold": 11.0,
+   "avgW": 1.97,
+   "avgL": -0.86,
+   "big": 2.3,
+   "years": {
+    "2019": {
+     "trades": 118,
+     "win": 27.1,
+     "avgR": -0.2,
+     "ret": -5.8,
+     "mdd": 24.9,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 124,
+     "win": 37.9,
+     "avgR": 0.59,
+     "ret": 48.0,
+     "mdd": 21.8,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 165,
+     "win": 37.6,
+     "avgR": 0.19,
+     "ret": 48.9,
+     "mdd": 13.5,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 200,
+     "win": 26.0,
+     "avgR": -0.27,
+     "ret": -54.0,
+     "mdd": 57.9,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 163,
+     "win": 35.6,
+     "avgR": 0.18,
+     "ret": 23.2,
+     "mdd": 16.6,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "8% fixed",
+   "exit": "Full, 20 EMA close",
+   "entry": "Buy-stop",
+   "trades": 576,
+   "win": 29.5,
+   "avgR": 0.096,
+   "se": 0.103,
+   "pf": 1.09,
+   "ret": 38.7,
+   "mdd": 53.4,
+   "sig_n": 7129,
+   "sig_win": 32.3,
+   "sig_R": 0.215,
+   "sig_se": 0.033,
+   "sig_Rgross": 0.287,
+   "sig_cost": 0.072,
+   "sig_R_1921": 0.23,
+   "sig_R_2223": 0.201,
+   "stop_pct": 8.1,
+   "hold": 12.0,
+   "avgW": 2.48,
+   "avgL": -0.87,
+   "big": 3.8,
+   "years": {
+    "2019": {
+     "trades": 99,
+     "win": 23.2,
+     "avgR": -0.28,
+     "ret": -6.1,
+     "mdd": 27.7,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 103,
+     "win": 28.2,
+     "avgR": 0.54,
+     "ret": 36.2,
+     "mdd": 20.9,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 122,
+     "win": 38.5,
+     "avgR": 0.19,
+     "ret": 40.9,
+     "mdd": 14.7,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 143,
+     "win": 22.4,
+     "avgR": -0.18,
+     "ret": -40.2,
+     "mdd": 48.5,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 109,
+     "win": 35.8,
+     "avgR": 0.28,
+     "ret": 28.6,
+     "mdd": 11.2,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "8% fixed",
+   "exit": "Full, 20 EMA close",
+   "entry": "Next open",
+   "trades": 627,
+   "win": 28.2,
+   "avgR": 0.123,
+   "se": 0.106,
+   "pf": 1.1,
+   "ret": 47.5,
+   "mdd": 64.4,
+   "sig_n": 10811,
+   "sig_win": 33.1,
+   "sig_R": 0.221,
+   "sig_se": 0.025,
+   "sig_Rgross": 0.293,
+   "sig_cost": 0.072,
+   "sig_R_1921": 0.242,
+   "sig_R_2223": 0.2,
+   "stop_pct": 8.1,
+   "hold": 12.0,
+   "avgW": 2.38,
+   "avgL": -0.85,
+   "big": 3.7,
+   "years": {
+    "2019": {
+     "trades": 108,
+     "win": 27.8,
+     "avgR": -0.25,
+     "ret": -3.9,
+     "mdd": 27.7,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 109,
+     "win": 27.5,
+     "avgR": 0.67,
+     "ret": 40.6,
+     "mdd": 21.9,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 126,
+     "win": 38.1,
+     "avgR": 0.24,
+     "ret": 54.4,
+     "mdd": 19.6,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 157,
+     "win": 19.7,
+     "avgR": -0.25,
+     "ret": -46.9,
+     "mdd": 55.0,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 127,
+     "win": 29.9,
+     "avgR": 0.31,
+     "ret": 33.2,
+     "mdd": 23.6,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "8% fixed",
+   "exit": "Full, 50 DMA close",
+   "entry": "Buy-stop",
+   "trades": 354,
+   "win": 25.1,
+   "avgR": 0.06,
+   "se": 0.135,
+   "pf": 1.03,
+   "ret": 9.0,
+   "mdd": 57.0,
+   "sig_n": 7129,
+   "sig_win": 30.7,
+   "sig_R": 0.474,
+   "sig_se": 0.045,
+   "sig_Rgross": 0.551,
+   "sig_cost": 0.077,
+   "sig_R_1921": 0.463,
+   "sig_R_2223": 0.485,
+   "stop_pct": 8.1,
+   "hold": 14.0,
+   "avgW": 3.74,
+   "avgL": -0.98,
+   "big": 6.8,
+   "years": {
+    "2019": {
+     "trades": 58,
+     "win": 24.1,
+     "avgR": -0.38,
+     "ret": 0.5,
+     "mdd": 18.4,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 67,
+     "win": 28.4,
+     "avgR": 0.53,
+     "ret": 35.6,
+     "mdd": 23.7,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 69,
+     "win": 36.2,
+     "avgR": 0.3,
+     "ret": 15.7,
+     "mdd": 18.6,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 98,
+     "win": 16.3,
+     "avgR": -0.41,
+     "ret": -46.6,
+     "mdd": 52.4,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 62,
+     "win": 24.2,
+     "avgR": 0.44,
+     "ret": 29.4,
+     "mdd": 11.3,
+     "market": 52.0
+    }
+   }
+  },
+  {
+   "stop": "8% fixed",
+   "exit": "Full, 50 DMA close",
+   "entry": "Next open",
+   "trades": 402,
+   "win": 25.4,
+   "avgR": 0.187,
+   "se": 0.155,
+   "pf": 1.16,
+   "ret": 54.7,
+   "mdd": 62.0,
+   "sig_n": 10811,
+   "sig_win": 31.2,
+   "sig_R": 0.466,
+   "sig_se": 0.034,
+   "sig_Rgross": 0.543,
+   "sig_cost": 0.077,
+   "sig_R_1921": 0.459,
+   "sig_R_2223": 0.473,
+   "stop_pct": 8.1,
+   "hold": 15.0,
+   "avgW": 3.6,
+   "avgL": -0.95,
+   "big": 6.7,
+   "years": {
+    "2019": {
+     "trades": 63,
+     "win": 22.2,
+     "avgR": -0.26,
+     "ret": -0.8,
+     "mdd": 19.7,
+     "market": -7.3
+    },
+    "2020": {
+     "trades": 76,
+     "win": 27.6,
+     "avgR": 0.23,
+     "ret": 43.0,
+     "mdd": 24.8,
+     "market": 24.3
+    },
+    "2021": {
+     "trades": 76,
+     "win": 35.5,
+     "avgR": 0.84,
+     "ret": 50.9,
+     "mdd": 18.1,
+     "market": 55.5
+    },
+    "2022": {
+     "trades": 114,
+     "win": 18.4,
+     "avgR": -0.42,
+     "ret": -49.1,
+     "mdd": 55.2,
+     "market": 3.0
+    },
+    "2023": {
+     "trades": 73,
+     "win": 26.0,
+     "avgR": 0.8,
+     "ret": 42.0,
+     "mdd": 18.2,
+     "market": 52.0
+    }
+   }
+  }
+ ]
+}
