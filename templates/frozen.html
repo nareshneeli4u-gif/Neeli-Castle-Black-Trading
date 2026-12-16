@@ -1,0 +1,40 @@
+<section class="sec" id="fzhead" style="--acc:var(--b);--ic:'🔒'">
+  <div class="sh"><h2>Frozen System: forward test <span class="cnt" id="fzasof"></span></h2></div>
+  <p class="lede">One fixed set of rules, tested honestly on 2019–2023 and then <b>once</b> on 2024–2026 (after full costs: +24.5%, profit factor 1.34, worst fall 25.7%). Nothing here will be tuned. Every evening it lists tomorrow's buy-stops and keeps a <b>paper account</b> of ₹10 lakh from 16 Dec 2026, so you can see how it does from here on, before risking real money.</p>
+  <div id="fzswitch"><p class="empty">Builds in the evening update.</p></div>
+  <details class="fzrules"><summary>The rules (frozen)</summary>
+    <ol class="fine" style="margin:6px 0 0;padding-left:20px">
+      <li><b>Stock:</b> liquid that day (₹5 Cr+ a day over 20 days, traded every one of the last 3 sessions, price ₹20+), RS 80 or more, Stage 2 uptrend.</li>
+      <li><b>Signal:</b> closes above its highest high of the previous 20 days, on an up day, from a clean base: the close is 1.5%–10% above its 5-day low.</li>
+      <li><b>Market switch:</b> no new buys when the equal-weight index of liquid stocks closes below its 50-day average. Stocks already held keep their own exits.</li>
+      <li><b>Entry:</b> buy-stop tomorrow at today's high + 0.2%. If the stock opens above "Don't buy above" (entry + half the planned risk), skip it.</li>
+      <li><b>Stop:</b> your actual fill minus 2 × ATR (the "2×ATR" column). Never moved.</li>
+      <li><b>Exit:</b> sell the whole position at the next open after a close below the 50-day average. No partial profits.</li>
+      <li><b>Size:</b> 0.5% of the account at risk, at most 12.5% of the account in one stock. If there are more signals than cash, the tightest base (smallest "Base" %) goes first.</li>
+    </ol>
+    <p class="fine">What to expect from the test: long flat spells, a win rate near 30% (most trades are small losses, a few are big winners), and falls of 25–30% are possible. In 2024 the market rose 27% while this made 1.5%. Price-band warnings are shown for information only: the rules don't use them.</p>
+  </details>
+</section>
+
+<section class="sec" id="fztonight" style="--acc:var(--g);--ic:'↑'">
+  <div class="sh"><h2>Tonight's signals: buy-stops for tomorrow <span class="cnt" id="fzn"></span></h2></div>
+  <p class="desc" id="fzsay"></p>
+  <div id="fzsig"></div>
+</section>
+
+<section class="sec" id="fzopen" style="--acc:var(--y);--ic:'▣'">
+  <div class="sh"><h2>Paper account: open positions <span class="cnt" id="fzon"></span></h2></div>
+  <div id="fzpos"></div>
+</section>
+
+<section class="sec" id="fzacct" style="--acc:var(--c);--ic:'₹'">
+  <div class="sh"><h2>Paper account: results since the start</h2></div>
+  <div class="kpis" id="fzk"></div>
+  <div id="fzcurve" style="margin-top:10px"></div>
+  <p class="fine" id="fzcmp"></p>
+</section>
+
+<section class="sec" id="fzclosed" style="--acc:var(--l);--ic:'≡'">
+  <div class="sh"><h2>Closed paper trades <span class="cnt" id="fzcn"></span></h2></div>
+  <div id="fzcl"></div>
+</section>

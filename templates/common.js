@@ -163,7 +163,7 @@ async function loadIndex() {
   try { const r = await fetch("data/index.json", {cache: "no-cache"}); SIDX = await r.json(); } catch (e) { SIDX = {stocks: [], scans: []}; }
   return SIDX;
 }
-const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Screener", "screener.html"], ["Confluence map", "confluence.html"], ["Chart study", "study.html"], ["Momentum tracker", "momentum.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
+const PAGES_ = [["A+ Today", "index.html"], ["Frozen System (forward test)", "forward.html"], ["Scans", "scans.html"], ["Screener", "screener.html"], ["Confluence map", "confluence.html"], ["Chart study", "study.html"], ["Momentum tracker", "momentum.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
   ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"],
   ["New IPOs", "ipos.html"], ["Fundamentals & news", "fundamentals.html"], ["Journal", "journal.html"]];
 
@@ -836,7 +836,7 @@ const QUOTES = [
 fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => {
   const p = document.getElementById("pills"); if (!p || isFail(R) || R.level == null) return;
   const L = R.final ?? R.level, lab = R.final_label || R.label, c = L === 100 ? "up" : L === 50 ? "" : "dn";
-  p.insertAdjacentHTML("afterbegin", `<a class="pill rgpill ${c}" href="market.html#trade" title="${esc(R.final_why || R.why)}">Exposure: <b>${esc(lab)}</b> (${L}%)</a>`);
+  p.insertAdjacentHTML("afterbegin", `<a class="pill rgpill ${c}" href="market.html#trade" title="Unproven: this exposure ladder did not hold up in honest testing. For study only, not for sizing. ${esc(R.final_why || R.why)}">Exposure: <b>${esc(lab)}</b> (${L}%) <small>· unproven</small></a>`);
 }).catch(() => {});
 
 // ================= data health: a failed part says so; stale or partial data shows a banner on every page

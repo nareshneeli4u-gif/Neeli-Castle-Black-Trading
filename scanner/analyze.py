@@ -40,6 +40,9 @@ def r1(x, d=1):
 
 # ---------------------------------------------------------------- panels
 
+GAPFIX = {"n": 0}          # bonus / split days fixed by the opening-gap rule in the last build_panels call
+
+
 def build_panels(bhav):
     b = bhav.copy()
     b["_eq"] = (b["series"] == "EQ").astype(int)
@@ -58,6 +61,23 @@ def build_panels(bhav):
     for k in ["open", "high", "low", "close"]:
         P[k] = (P[k] * F).ffill(limit=5)
     P["vol"] = (P["vol"] / F).fillna(0)
+    # NSE's "previous close" is often NOT adjusted for a bonus or split, so the step above misses many. The price itself
+    # gives them away: the whole jump is already there at the open (>30% down or >45% up from the last close, beyond any
+    # normal price band) and the day then trades normally. A real crash opens near the old price and falls during the
+    # day, so it is left alone. (Same rule as the research data; found 248 missed actions in liquid stocks, Dec 2026.)
+    c = P["close"]
+    pc = c.ffill().shift(1)
+    og, cg = P["open"] / pc, c / pc
+    near = pd.Series(c.index, index=c.index).diff().dt.days.fillna(99).values[:, None] <= 6
+    with np.errstate(invalid="ignore", divide="ignore"):
+        hit = (((og < 0.70) & (cg < 0.75)) | ((og > 1.45) & (cg > 1.35))) & (np.log(cg / og).abs() < 0.25) & near
+    G = og.where(hit.fillna(False)).fillna(1.0)
+    if (G != 1.0).any().any():
+        G = G.iloc[::-1].cumprod().iloc[::-1].shift(-1).fillna(1.0)
+        for k in ["open", "high", "low", "close"]:
+            P[k] = P[k] * G
+        P["vol"] = P["vol"] / G
+    GAPFIX["n"] = int(hit.fillna(False).values.sum())
     # NSE files before Sep 2025 carry no turnover column: rebuild it as price x volume (matches NSE within ~1%)
     est = P["close"] * P["vol"] / 1e7
     P["val_cr"] = P["val_cr"].where(P["val_cr"] > 0, est).fillna(0)

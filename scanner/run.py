@@ -11,7 +11,7 @@ import os
 import sys
 import time
 
-from . import accum, analyze, momo, regime, confluence, study, fetch, industry, mailer, news, render
+from . import accum, analyze, frozen, momo, regime, confluence, study, fetch, industry, mailer, news, render
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -98,8 +98,9 @@ def main():
         MODS["regime"] = f"{type(e).__name__}: {e}"[:200]
         _fail_file(a.out, "regime.json", e, str(bhav["date"].max())[:10])
     fno_set = fetch.load_fno(data_dir)
+    bands = fetch.load_bands(data_dir)
     D = analyze.analyze(bhav, idx, uni, industry.load(data_dir), industry.load_themes(data_dir), fetch.load_size(data_dir),
-                        fetch.load_bands(data_dir), fno_set)
+                        bands, fno_set)
     D["locked_dropped"] = analyze.drop_locked(D, {x["sym"] for x in D.get("circuit") or []})
     try:                                        # price bands for the badges on every page
         os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
@@ -189,6 +190,16 @@ def main():
         print("[study] skipped:", type(e).__name__, e, flush=True)
         MODS["study"] = f"{type(e).__name__}: {e}"[:200]
         _fail_file(a.out, "study.json", e, str(bhav["date"].max())[:10])
+    try:                                        # Frozen System forward test: tonight's signals + the paper account
+        fz = frozen.build(bhav, D, a.out, bands, fno_set, analyze.is_etf, analyze.build_panels)
+        print(f"[frozen] switch {'ON' if fz['switch']['on'] else 'OFF'}, {len(fz['tonight'])} signals tonight, {len(fz['open'])} open, "
+              f"{len(fz['closed'])} closed, paper equity ₹{fz['account']['equity']:,}", flush=True)
+        MODS["frozen"] = "ok"
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        MODS["frozen"] = f"{type(e).__name__}: {e}"[:200]
+        _fail_file(a.out, "frozen.json", e, str(bhav["date"].max())[:10])
     D["built"] = dt.datetime.now(fetch.IST).strftime("%Y-%m-%dT%H:%M")
     D["built_txt"] = dt.datetime.now(fetch.IST).strftime("%d %b %Y, %I:%M %p")
     render.write_all(D, a.out)
