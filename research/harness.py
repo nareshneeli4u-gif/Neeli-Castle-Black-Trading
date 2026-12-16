@@ -23,10 +23,56 @@ DP = 15.93
 SLIP = 0.0015
 
 
-def load():
+def drop_holiday_copies(bhav):
+    """NSE's archive serves the previous day's file on holidays. Drop any day whose closes are >95% identical
+    to the previous day's (a real session never is)."""
+    bhav = bhav.sort_values("date")
+    days = sorted(bhav["date"].unique())
+    prev, drop = None, []
+    for d in days:
+        s = bhav.loc[bhav["date"] == d].drop_duplicates("symbol").set_index("symbol")["close"]
+        if prev is not None:
+            com = s.index.intersection(prev.index)
+            if len(com) > 500 and (s[com] == prev[com]).mean() > 0.95:
+                drop.append(d)
+                continue
+        prev = s
+    return bhav[~bhav["date"].isin(drop)], drop
+
+
+def load_history(hist_dir):
+    parts = []
+    bdir = os.path.join(hist_dir, "bhav")
+    for f in sorted(os.listdir(bdir)):
+        if f.endswith(".csv.gz"):
+            d = pd.read_csv(os.path.join(bdir, f))
+            d["date"] = pd.Timestamp(f[:8])
+            parts.append(d)
+    h = pd.concat(parts, ignore_index=True)
+    h = h[h["series"].isin(["EQ", "BE"])]
+    return h
+
+
+def load(hist_dir=None):
     bhav, idx, uni = fetch.load(os.path.join(ROOT, "data"))
+    if hist_dir:
+        h = load_history(hist_dir)
+        h = h[h["date"] < bhav["date"].min()]
+        bhav = pd.concat([h, bhav], ignore_index=True)
+    bhav, dropped = drop_holiday_copies(bhav)
+    load.dropped = dropped
     syms = [s for s in bhav["symbol"].unique() if not analyze.is_etf(s)]
-    P = analyze.build_panels(bhav[bhav["symbol"].isin(syms)])
+    b = bhav[bhav["symbol"].isin(syms)]
+    raw = b.sort_values(["date", "symbol"]).drop_duplicates(["date", "symbol"]).pivot(index="date", columns="symbol", values="close").sort_index()
+    rprev = b.sort_values(["date", "symbol"]).drop_duplicates(["date", "symbol"]).pivot(index="date", columns="symbol", values="prev").sort_index()
+    ratio = rprev / raw.ffill().shift(1)
+    P = analyze.build_panels(b)
+    P["_raw_close"] = raw.reindex(index=P["close"].index, columns=P["close"].columns)
+    P["_prev_flag"] = ((ratio - 1).abs() > 0.03).reindex(index=P["close"].index, columns=P["close"].columns).fillna(False)
+    ca = os.path.join(hist_dir or "", "corp_actions.json")
+    load.ca = (0, 0)
+    if hist_dir and os.path.exists(ca):
+        load.ca = adjust_panels(P, corp_factors(ca))
     ind = pd.read_csv(os.path.join(ROOT, "data", "industry.csv"), dtype=str).fillna("")
     grp = dict(zip(ind["symbol"], ind["industry"]))
     return P, grp
@@ -173,3 +219,111 @@ def candidates(X, start):
                 "liqsmooth": bool(A["turn"][t, j] >= 10 and A["r2"][t, j] >= 0.6),
             }, float(A["rs"][t, j]) if not np.isnan(A["rs"][t, j]) else 0.0))
     return out
+
+def corp_factors(path):
+    """NSE corporate actions -> {(symbol, ex-date): price factor for days BEFORE the ex-date}.
+    Bonus a:b -> b/(a+b). Face value split / consolidation From X To Y -> Y/X. Demerger / capital reduction /
+    spin-off: no ratio in the text, so they are marked and sized from the ex-date price move."""
+    import json, re
+    rows = json.load(open(path))["rows"]
+    out, seen = {}, {}
+    num = r"(\d+(?:\.\d+)?)"
+    for r in rows:
+        s = " ".join((r.get("subject") or "").split())
+        sl = s.lower()
+        sym, ex = r.get("symbol"), r.get("exDate")
+        if not sym or not ex or ex == "-":
+            continue
+        try:
+            exd = pd.Timestamp(pd.to_datetime(ex, format="%d-%b-%Y"))
+        except Exception:
+            continue
+        f = None
+        m = re.search(r"bonus\s*" + num + r"\s*:\s*" + num, sl)
+        if m:
+            a, b = float(m.group(1)), float(m.group(2))
+            f = b / (a + b)
+        elif "split" in sl or "sub-division" in sl or "sub division" in sl or "consolidat" in sl:
+            m = re.findall(r"(?:rs\.?|re\.?)\s*" + num, sl)
+            if len(m) >= 2:
+                x, y = float(m[-2]), float(m[-1])
+                if "consolidat" in sl and "capital reduction" in sl and len(m) >= 3:
+                    x, y = float(m[0]), float(m[-1])
+                if x > 0 and y > 0:
+                    f = y / x
+        elif any(k in sl for k in ("demerger", "spin", "scheme of arrangement", "capital reduction", "return of capital")):
+            f = "move"
+        if f is not None and (f == "move" or abs(f - 1) > 0.01):
+            k = (sym, exd)
+            if k in out and out[k] != "move" and f != "move":
+                if s not in seen.get(k, set()):
+                    out[k] = out[k] * f          # split and bonus on the same day: both apply
+            elif k not in out or out[k] == "move":
+                out[k] = f
+            seen.setdefault(k, set()).add(s)
+    return out
+
+
+def adjust_panels(P, factors):
+    """Re-do the split / bonus adjustment with NSE's corporate actions: for each action, the first trading day on or
+    after the ex-date (within 3 days) gets its factor; earlier prices are multiplied by it, volume divided.
+    If the panels' own adjustment (from NSE's previous close) already caught that day, it is not applied twice."""
+    c = P["close"]
+    dates = c.index
+    raw_c = P["_raw_close"]
+    F = pd.DataFrame(1.0, index=dates, columns=c.columns)
+    already = P["_prev_flag"]
+    n_applied, n_skip = 0, 0
+    rawchg = raw_c / raw_c.ffill().shift(1)
+    for (sym, exd), f in factors.items():
+        if sym not in c.columns:
+            continue
+        pos = dates.searchsorted(exd)
+        if pos <= 0 or pos >= len(dates):
+            continue
+        # NSE's ex-date and the day the price actually adjusted can differ by a few days: use the day, within
+        # 7 calendar days either side, with the biggest drop (if the action should cut the price)
+        lo_, hi_ = dates.searchsorted(exd - pd.Timedelta(days=7)), dates.searchsorted(exd + pd.Timedelta(days=7), side="right")
+        win = rawchg[sym].iloc[max(1, lo_):hi_]
+        expect_drop = f == "move" or f < 0.95
+        if expect_drop and win.notna().any() and win.min() < 0.8:
+            pos = dates.get_loc(win.idxmin())
+        elif (dates[pos] - exd).days > 4:
+            continue
+        if already.iloc[pos][sym]:
+            n_skip += 1
+            continue
+        prev_c = raw_c[sym].iloc[:pos].dropna()
+        cur = raw_c[sym].iloc[pos]
+        if not len(prev_c) or pd.isna(cur):
+            continue
+        move = cur / prev_c.iloc[-1]
+        if f != "move" and move < 0.8 and abs(move / f - 1) > 0.12:
+            f = move                             # the stated ratio and the real price move disagree (two actions, rights...): trust the move
+        if f == "move":
+            if move < 0.8:                       # a demerger that visibly cut the price
+                f = move
+            else:
+                continue
+        F.iloc[pos, F.columns.get_loc(sym)] = f
+        n_applied += 1
+    # Actions NSE's list does not carry (old symbols, demergers, capital returns). The price itself gives them away:
+    # the whole jump is already there at the open (>30% down or >45% up, beyond any normal price band) and the
+    # day then trades normally. A real crash (YESBANK, DHFL, JETAIRWAYS) opens near the old price and falls
+    # during the day, so it is left alone.
+    raw_o = raw_c * (P["open"] / P["close"])
+    pc = raw_c.ffill().shift(1)
+    og, cg = raw_o / pc, raw_c / pc
+    gapday = pd.Series(dates, index=dates).diff().dt.days.fillna(99).values[:, None] <= 6
+    hit = (((og < 0.70) & (cg < 0.75)) | ((og > 1.45) & (cg > 1.35))) & ((np.log(cg / og)).abs() < 0.25)
+    hit &= gapday & (F == 1.0) & ~already
+    n_gap = 0
+    for i, j in zip(*np.where(hit.fillna(False).values)):
+        F.iat[i, j] = og.iat[i, j]
+        n_gap += 1
+    adjust_panels.gap = n_gap
+    cum = F.iloc[::-1].cumprod().iloc[::-1].shift(-1).fillna(1.0)
+    for k in ("open", "high", "low", "close"):
+        P[k] = P[k] * cum
+    P["vol"] = P["vol"] / cum
+    return n_applied, n_skip
