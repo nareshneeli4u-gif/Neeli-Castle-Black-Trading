@@ -20,7 +20,7 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/abb-india-ltd/abb/500002/",
    "Issuer_Name": "ABB India Limited",
-   "Mktcap": "157681.02"
+   "Mktcap": "157762.61"
   },
   {
    "SCRIP_CD": "500003",
@@ -37,14 +37,14 @@
    "Mktcap": "51280.46"
   }
  ],
- "bse_matched_codes": 153,
+ "bse_matched_codes": 148,
  "bse_quote_sample": {
-  "SecurityId": "INCRDFIN",
+  "SecurityId": "SBIBANKNIF",
   "Grp_Index": "B",
   "FaceVal": "10.00",
-  "SecurityCode": "545063",
-  "ISIN": "INE732W01014",
-  "Industry": "Holding Company",
+  "SecurityCode": "590137",
+  "ISIN": "INF200KA1580",
+  "Industry": "-",
   "Group": "B",
   "Index": "",
   "PAIDUP_VALUE": "",
@@ -55,11 +55,11 @@
   "NPM": "-",
   "PB": "-",
   "ROE": "-",
-  "Sector": "Financial Services",
-  "IndustryNew": "Financial Services",
-  "IGroup": "Finance",
-  "ISubGroup": "Holding Company",
-  "IShow": "1",
+  "Sector": "",
+  "IndustryNew": "",
+  "IGroup": "",
+  "ISubGroup": "",
+  "IShow": "0",
   "SetlType": "T+1",
   "COName": "",
   "Contact": "",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 5 stocks from BSE stock pages"
+ "bse": "classified 0 stocks from BSE stock pages"
 }
