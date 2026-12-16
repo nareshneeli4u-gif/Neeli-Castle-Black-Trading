@@ -1,0 +1,32 @@
+{
+ "files": 1299,
+ "first": "20180101",
+ "last": "20230131",
+ "by_year": {
+  "2018": 246,
+  "2019": 250,
+  "2020": 261,
+  "2021": 261,
+  "2022": 259,
+  "2023": 22
+ },
+ "holidays_or_missing": 28,
+ "small_files": [],
+ "rows_median": 1662,
+ "probe": {
+  "20180101": {
+   "RELIANCE": true,
+   "TCS": true,
+   "HDFCBANK": true,
+   "INFY": true,
+   "SBIN": true
+  },
+  "20230131": {
+   "RELIANCE": true,
+   "TCS": true,
+   "HDFCBANK": true,
+   "INFY": true,
+   "SBIN": true
+  }
+ }
+}
