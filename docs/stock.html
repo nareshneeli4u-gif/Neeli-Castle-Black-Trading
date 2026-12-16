@@ -844,6 +844,13 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 /* data health banner */
 .tout .fillbad b{color:var(--cd)}.dbanner{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid;font-size:14px}.dbanner ul{margin:4px 0;padding-left:18px}
 .dbanner.warn{background:#fff6dc;border-color:#e8c766;color:#5a4300}.dbanner.bad{background:#fde5e2;border-color:#e59a90;color:#7a1d12}
+.unproven{margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px dashed #d9b75c;background:#fffaeb;color:#5a4300;font-size:13.5px;line-height:1.45}
+[data-theme=dark] .unproven{background:#2e2710;color:#f0dca0;border-color:#8a7330}
+.fzsw{border:1px solid var(--rule2);border-radius:12px;padding:10px 14px;margin:8px 0;display:flex;flex-direction:column;gap:3px}
+.fzsw.on{background:#e7f5ea;border-color:#9ccfa8}.fzsw.off{background:#fde5e2;border-color:#e59a90}
+[data-theme=dark] .fzsw.on{background:#14301c}[data-theme=dark] .fzsw.off{background:#3d1815}
+.fzsw span{font-size:13px;color:var(--ink2)}.fzdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 2px;vertical-align:-1px}
+.fzdot.on{background:#2e9e4f}.fzdot.off{background:#d0553f}.fzoff{opacity:.6}.fzrules{margin-top:6px}.fzrules summary{cursor:pointer;font-weight:700}
 .bandb{display:inline-block;margin-left:5px;padding:0 6px;border-radius:8px;font-size:11px;line-height:17px;vertical-align:1px;border:1px solid var(--line);color:var(--mut);white-space:nowrap;font-weight:500}
 .bandb.warn{background:#fff6dc;border-color:#e8c766;color:#5a4300}.bandb.bad{background:#fde5e2;border-color:#e59a90;color:#7a1d12}
 [data-theme=dark] .bandb.warn{background:#3a3010;color:#f3dc9a}[data-theme=dark] .bandb.bad{background:#3d1815;color:#f6b8ae}
@@ -855,6 +862,7 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
   <div class="side-top"><a class="brand" href="index.html"><i class="logo" aria-hidden="true"><svg width="40" height="40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#111315"/><path d="M12 15h5v4h3v-4h6v4h3v-4h5v10h-2v29H14V25h-2z" fill="#d0d5dd"/><path d="M20 54v-7a3 3 0 0 1 6 0v7z" fill="#111315"/><rect x="21.5" y="30" width="3" height="6" rx="1.5" fill="#111315"/><g fill="#d6a82e" stroke="#d6a82e" stroke-width="1.6" stroke-linecap="round"><path d="M41 38v15"/><rect x="38.5" y="41" width="5" height="9" rx="1" stroke="none"/><path d="M48.5 29v17"/><rect x="46" y="32" width="5" height="10" rx="1" stroke="none"/><path d="M56 17v19"/><rect x="53.5" y="20" width="5" height="12" rx="1" stroke="none"/></g></svg></i><span class="bn">Naresh Neeli<small>Castle Black Trading</small></span></a><button type="button" class="side-x" id="sidex" aria-label="Close menu">✕</button></div>
   <p class="side-h">Pages</p>
   <a class="sl" href="index.html" data-p="aplus"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 3 14.8 9 21 9.6 16.3 13.8 17.7 20 12 16.8 6.3 20 7.7 13.8 3 9.6 9.2 9"/></svg>Today's A+</a>
+  <a class="sl" href="forward.html" data-p="frozen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>Frozen System (forward test)</a>
   <a class="sl" href="market.html" data-p="market"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Market &amp; sectors</a>
   <a class="sl" href="scans.html" data-p="scans"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><line x1="16" y1="16" x2="21" y2="21"/><line x1="8" y1="11" x2="14" y2="11"/></svg>Scans</a>
   <a class="sl" href="screener.html" data-p="screener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Screener</a>
@@ -968,7 +976,7 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"n":1160,"xmode":"half","built_txt":"16 Dec 2026, 11:05 PM","asof":"2026-12-16","read":"mixed","note":"","built":"2026-12-16T23:05","verdict":{"now":"half","last":["half","half","half","half","full","half","half","half","half","half"]},"swing_counts":{"ready":50,"pullback":10,"breakout":7},"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Fast Moving Consumer Goods","Oil Gas & Consumable Fuels"],"asof_txt":"16 Dec 2026","counts":{"stage2":229,"leaders":206},"mode":"half"}</script>
+<script id="data" type="application/json">{"swing_counts":{"ready":58,"pullback":11,"breakout":8},"n":1160,"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Fast Moving Consumer Goods","Information Technology"],"counts":{"stage2":244,"leaders":217},"read":"mixed","xmode":"half","asof_txt":"16 Dec 2026","verdict":{"now":"half","last":["half","half","half","half","full","half","half","half","half","half"]},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"built_txt":"16 Dec 2026, 11:12 PM","asof":"2026-12-16","note":"","built":"2026-12-16T23:12","mode":"half"}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -1136,7 +1144,7 @@ async function loadIndex() {
   try { const r = await fetch("data/index.json", {cache: "no-cache"}); SIDX = await r.json(); } catch (e) { SIDX = {stocks: [], scans: []}; }
   return SIDX;
 }
-const PAGES_ = [["A+ Today", "index.html"], ["Scans", "scans.html"], ["Screener", "screener.html"], ["Confluence map", "confluence.html"], ["Chart study", "study.html"], ["Momentum tracker", "momentum.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
+const PAGES_ = [["A+ Today", "index.html"], ["Frozen System (forward test)", "forward.html"], ["Scans", "scans.html"], ["Screener", "screener.html"], ["Confluence map", "confluence.html"], ["Chart study", "study.html"], ["Momentum tracker", "momentum.html"], ["Market & sectors", "market.html"], ["Pattern guide", "scans.html#guide"],
   ["Positional (weekly)", "positional.html"], ["Investment (monthly)", "invest.html"],
   ["New IPOs", "ipos.html"], ["Fundamentals & news", "fundamentals.html"], ["Journal", "journal.html"]];
 
@@ -1809,7 +1817,7 @@ const QUOTES = [
 fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => {
   const p = document.getElementById("pills"); if (!p || isFail(R) || R.level == null) return;
   const L = R.final ?? R.level, lab = R.final_label || R.label, c = L === 100 ? "up" : L === 50 ? "" : "dn";
-  p.insertAdjacentHTML("afterbegin", `<a class="pill rgpill ${c}" href="market.html#trade" title="${esc(R.final_why || R.why)}">Exposure: <b>${esc(lab)}</b> (${L}%)</a>`);
+  p.insertAdjacentHTML("afterbegin", `<a class="pill rgpill ${c}" href="market.html#trade" title="Unproven: this exposure ladder did not hold up in honest testing. For study only, not for sizing. ${esc(R.final_why || R.why)}">Exposure: <b>${esc(lab)}</b> (${L}%) <small>· unproven</small></a>`);
 }).catch(() => {});
 
 // ================= data health: a failed part says so; stale or partial data shows a banner on every page

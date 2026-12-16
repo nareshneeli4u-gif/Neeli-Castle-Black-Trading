@@ -25,6 +25,7 @@
     "DCW",
     "ADFFOODS",
     "MMFL",
+    "SPAL",
     "STUDDS",
     "AARTIPHARM",
     "TATACOMM",
@@ -39,117 +40,13 @@
     "BANCOINDIA",
     "MOBIKWIK"
    ],
-   "live_total": 32,
+   "live_total": 33,
    "live_matched": []
   },
   {
-   "f1": 0.435,
+   "f1": 0.432,
    "rules": {
     "trend": "t_10_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": null,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 10,
-     "of": 15,
-     "total": 29,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "INDNIPPON",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 11,
-     "of": 20,
-     "total": 33,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.431,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": null,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 30
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 10,
-     "of": 15,
-     "total": 29,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "INDNIPPON",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 11,
-     "of": 20,
-     "total": 34,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.417,
-   "rules": {
-    "trend": "t_20_50",
     "t200": true,
     "bo": "candle5",
     "bowin": 5,
@@ -179,155 +76,7 @@
      ]
     },
     "2026-12-09": {
-     "matched": 11,
-     "of": 20,
-     "total": 35,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.416,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": -3.0,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 8,
-     "of": 15,
-     "total": 22,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 9,
-     "of": 20,
-     "total": 25,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.416,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": -3.0,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 8,
-     "of": 15,
-     "total": 22,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 9,
-     "of": 20,
-     "total": 25,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.414,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": null,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 30
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 10,
-     "of": 15,
-     "total": 31,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "INDNIPPON",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 11,
+     "matched": 12,
      "of": 20,
      "total": 36,
      "names": [
@@ -341,13 +90,67 @@
       "RAYMOND",
       "SANATHAN",
       "SYNCOMF",
+      "TRIVENI",
       "URBANCO"
      ]
     }
    }
   },
   {
-   "f1": 0.412,
+   "f1": 0.428,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "50",
+    "f20": 30
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 10,
+     "of": 15,
+     "total": 31,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "INDNIPPON",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF",
+      "URBANCO"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 12,
+     "of": 20,
+     "total": 37,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "SANATHAN",
+      "SYNCOMF",
+      "TRIVENI",
+      "URBANCO"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.419,
    "rules": {
     "trend": "t_10_20_50",
     "t200": true,
@@ -358,13 +161,13 @@
     "bovol": 2.0,
     "v19": 1.15,
     "rsi": "50",
-    "f20": 30
+    "f20": 21
    },
    "days": {
     "2026-12-08": {
      "matched": 8,
      "of": 15,
-     "total": 22,
+     "total": 23,
      "names": [
       "ANDHRSUGAR",
       "DWARKESH",
@@ -377,9 +180,9 @@
      ]
     },
     "2026-12-09": {
-     "matched": 9,
+     "matched": 10,
      "of": 20,
-     "total": 26,
+     "total": 28,
      "names": [
       "GMMPFAUDLR",
       "HEGAM",
@@ -389,13 +192,14 @@
       "PARAGMILK",
       "RACLGEAR",
       "RAYMOND",
-      "SANATHAN"
+      "SANATHAN",
+      "TRIVENI"
      ]
     }
    }
   },
   {
-   "f1": 0.412,
+   "f1": 0.419,
    "rules": {
     "trend": "t_20_50",
     "t200": true,
@@ -406,13 +210,13 @@
     "bovol": 2.0,
     "v19": 1.15,
     "rsi": "50",
-    "f20": 30
+    "f20": 21
    },
    "days": {
     "2026-12-08": {
      "matched": 8,
      "of": 15,
-     "total": 22,
+     "total": 23,
      "names": [
       "ANDHRSUGAR",
       "DWARKESH",
@@ -425,9 +229,9 @@
      ]
     },
     "2026-12-09": {
-     "matched": 9,
+     "matched": 10,
      "of": 20,
-     "total": 26,
+     "total": 28,
      "names": [
       "GMMPFAUDLR",
       "HEGAM",
@@ -437,107 +241,14 @@
       "PARAGMILK",
       "RACLGEAR",
       "RAYMOND",
-      "SANATHAN"
+      "SANATHAN",
+      "TRIVENI"
      ]
     }
    }
   },
   {
-   "f1": 0.408,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": -3.0,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 8,
-     "of": 15,
-     "total": 21,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 8,
-     "of": 20,
-     "total": 23,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "SANATHAN"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.408,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": -3.0,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 8,
-     "of": 15,
-     "total": 21,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 8,
-     "of": 20,
-     "total": 23,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "SANATHAN"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.408,
+   "f1": 0.417,
    "rules": {
     "trend": "t_10_20_50",
     "t200": true,
@@ -554,7 +265,7 @@
     "2026-12-08": {
      "matched": 10,
      "of": 15,
-     "total": 36,
+     "total": 38,
      "names": [
       "ANDHRSUGAR",
       "DWARKESH",
@@ -569,9 +280,9 @@
      ]
     },
     "2026-12-09": {
-     "matched": 14,
+     "matched": 16,
      "of": 20,
-     "total": 46,
+     "total": 50,
      "names": [
       "GMMPFAUDLR",
       "HEGAM",
@@ -586,7 +297,405 @@
       "REGAAL",
       "SANATHAN",
       "SYNCOMF",
+      "TECHM",
+      "TRIVENI",
       "URBANCO"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.415,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "50",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 10,
+     "of": 15,
+     "total": 33,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "INDNIPPON",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF",
+      "URBANCO"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 12,
+     "of": 20,
+     "total": 38,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "SANATHAN",
+      "SYNCOMF",
+      "TRIVENI",
+      "URBANCO"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.415,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "50",
+    "f20": 30
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 23,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 10,
+     "of": 20,
+     "total": 29,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "SANATHAN",
+      "TRIVENI"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.415,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "50",
+    "f20": 30
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 23,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 10,
+     "of": 20,
+     "total": 29,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "SANATHAN",
+      "TRIVENI"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.412,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 22,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 9,
+     "of": 20,
+     "total": 26,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "SANATHAN",
+      "TRIVENI"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.412,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 22,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 9,
+     "of": 20,
+     "total": 26,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "SANATHAN",
+      "TRIVENI"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.412,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "50",
+    "f20": 30
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 10,
+     "of": 15,
+     "total": 33,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "INDNIPPON",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF",
+      "URBANCO"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 12,
+     "of": 20,
+     "total": 39,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "SANATHAN",
+      "SYNCOMF",
+      "TRIVENI",
+      "URBANCO"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.408,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma",
+    "f20": 30
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 22,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 9,
+     "of": 20,
+     "total": 27,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "SANATHAN",
+      "TRIVENI"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.408,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "ma",
+    "f20": 30
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 22,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 9,
+     "of": 20,
+     "total": 27,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "SANATHAN",
+      "TRIVENI"
      ]
     }
    }
@@ -652,357 +761,6 @@
     "bo": "candle5",
     "bowin": 5,
     "bomin": 2,
-    "hold": -3.0,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "f20": 30
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 8,
-     "of": 15,
-     "total": 21,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 8,
-     "of": 20,
-     "total": 24,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "SANATHAN"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.404,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": -3.0,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "ma",
-    "f20": 30
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 8,
-     "of": 15,
-     "total": 21,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 8,
-     "of": 20,
-     "total": 24,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "SANATHAN"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.401,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": null,
-    "bovol": 1.5,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 10,
-     "of": 15,
-     "total": 34,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "INDNIPPON",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 12,
-     "of": 20,
-     "total": 41,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "NETWEB",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.4,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": false,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": null,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 30
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 10,
-     "of": 15,
-     "total": 35,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "INDNIPPON",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 12,
-     "of": 20,
-     "total": 40,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN",
-      "SYNCOMF",
-      "TRIVENI",
-      "URBANCO"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.4,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": false,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": -3.0,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 8,
-     "of": 15,
-     "total": 25,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 10,
-     "of": 20,
-     "total": 30,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN",
-      "TRIVENI"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.4,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": false,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": -3.0,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 8,
-     "of": 15,
-     "total": 25,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 10,
-     "of": 20,
-     "total": 30,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN",
-      "TRIVENI"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.398,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": null,
-    "bovol": 1.5,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 30
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 10,
-     "of": 15,
-     "total": 34,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "INDNIPPON",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 12,
-     "of": 20,
-     "total": 42,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "NETWEB",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.395,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
     "hold": null,
     "bovol": 2.0,
     "v19": null,
@@ -1013,7 +771,7 @@
     "2026-12-08": {
      "matched": 10,
      "of": 15,
-     "total": 37,
+     "total": 39,
      "names": [
       "ANDHRSUGAR",
       "DWARKESH",
@@ -1028,9 +786,9 @@
      ]
     },
     "2026-12-09": {
-     "matched": 14,
+     "matched": 16,
      "of": 20,
-     "total": 49,
+     "total": 53,
      "names": [
       "GMMPFAUDLR",
       "HEGAM",
@@ -1045,7 +803,276 @@
       "REGAAL",
       "SANATHAN",
       "SYNCOMF",
+      "TECHM",
+      "TRIVENI",
       "URBANCO"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.404,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 2.0,
+    "v19": null,
+    "rsi": "50",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 10,
+     "of": 15,
+     "total": 40,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "INDNIPPON",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF",
+      "URBANCO"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 16,
+     "of": 20,
+     "total": 52,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "ORCHPHARMA",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "RBA",
+      "REGAAL",
+      "SANATHAN",
+      "SYNCOMF",
+      "TECHM",
+      "TRIVENI",
+      "URBANCO"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.404,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": null,
+    "rsi": "50",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 30,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 14,
+     "of": 20,
+     "total": 42,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "ORCHPHARMA",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "RBA",
+      "REGAAL",
+      "SANATHAN",
+      "TECHM",
+      "TRIVENI"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.404,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": null,
+    "rsi": "50",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 30,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 14,
+     "of": 20,
+     "total": 42,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "ORCHPHARMA",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "RBA",
+      "REGAAL",
+      "SANATHAN",
+      "TECHM",
+      "TRIVENI"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.403,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": null,
+    "rsi": "ma",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 28,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 13,
+     "of": 20,
+     "total": 40,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "ORCHPHARMA",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RBA",
+      "REGAAL",
+      "SANATHAN",
+      "TECHM",
+      "TRIVENI"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.403,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": true,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": null,
+    "rsi": "ma",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 28,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 13,
+     "of": 20,
+     "total": 40,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "ORCHPHARMA",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RBA",
+      "REGAAL",
+      "SANATHAN",
+      "TECHM",
+      "TRIVENI"
      ]
     }
    }
@@ -1445,10 +1472,10 @@
    },
    "TRIVENI": {
     "trend": true,
-    "t200": false,
+    "t200": true,
     "f20": 6.7,
-    "rsi": 62.2,
-    "rsi_ma": 52.9,
+    "rsi": 62.3,
+    "rsi_ma": 53.1,
     "v19": 0.33,
     "bo": {
      "candle4": [
@@ -1569,15 +1596,23 @@
     }
    },
    "TECHM": {
-    "trend": false,
-    "t200": false,
-    "f20": -26.7,
-    "rsi": 21.5,
-    "rsi_ma": 34.5,
-    "v19": 1.48,
+    "trend": true,
+    "t200": true,
+    "f20": 5.0,
+    "rsi": 63.4,
+    "rsi_ma": 58.3,
+    "v19": 1.37,
     "bo": {
-     "candle4": null,
-     "candle5": null,
+     "candle4": [
+      2,
+      2.5010663733389102,
+      -0.08306941487979946
+     ],
+     "candle5": [
+      2,
+      2.5010663733389102,
+      -0.08306941487979946
+     ],
      "candle6": null
     }
    },
@@ -1734,18 +1769,18 @@
     "bo": {
      "candle4": [
       2,
-      19.264108136977743,
-      -0.6675759098413558
+      19.26410813697774,
+      -0.6675759098413669
      ],
      "candle5": [
       2,
-      19.264108136977743,
-      -0.6675759098413558
+      19.26410813697774,
+      -0.6675759098413669
      ],
      "candle6": [
       2,
-      19.264108136977743,
-      -0.6675759098413558
+      19.26410813697774,
+      -0.6675759098413669
      ]
     }
    },
