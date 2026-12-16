@@ -839,7 +839,7 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 .rgqc{border:1px solid var(--rule);border-radius:12px;padding:10px 14px;background:var(--card)}.rgqc h3{margin:0 0 4px;font-size:15px}
 .rgbars{display:flex;gap:4px;align-items:center;height:110px}.rgbars>div{flex:1;display:flex;flex-direction:column;justify-content:center;height:100%}
 .rgbars i{display:block;width:100%;border-radius:2px}.rgbars i.u{background:var(--cu);align-self:flex-end;margin-top:auto}.rgbars i.d{background:var(--cd);margin-bottom:auto}
-.rgp{font-size:13.5px;color:var(--ink2);margin:4px 0;line-height:1.5}.rgp b{color:var(--ink)}.rgk .kpi b{font-size:18px}.rgpill b{font-weight:800}.rgpill.up{color:var(--cu)}.rgpill.dn{color:var(--cd)}
+.rgp{font-size:13.5px;color:var(--ink2);margin:4px 0;line-height:1.5}.rgp b{color:var(--ink)}.rgk .kpi b{font-size:18px}.rg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.rg2>div{border:1px solid var(--rule);border-radius:10px;padding:6px 10px;font-size:13px}.rg2 b{display:block;font-size:16px}.rgpill b{font-weight:800}.rgpill.up{color:var(--cu)}.rgpill.dn{color:var(--cd)}
 </style>
 </head>
 <body>
@@ -944,7 +944,7 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"note":"","asof":"2026-12-16","counts":{"stage2":214,"leaders":197},"n":1154,"built_txt":"16 Dec 2026, 08:01 PM","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"top_secs":["Healthcare","Textiles","Realty","Automobile and Auto Components","Consumer Services","Fast Moving Consumer Goods","Services"],"swing_counts":{"ready":52,"pullback":10,"breakout":7},"asof_txt":"16 Dec 2026","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"built":"2026-12-16T20:01","read":"mixed","secrank":[["Healthcare",1,1],["Textiles",2,2],["Realty",3,7],["Automobile and Auto Components",4,6],["Consumer Services",5,8],["Fast Moving Consumer Goods",6,9],["Services",7,3],["Consumer Durables",8,14],["Information Technology",9,4],["Oil Gas & Consumable Fuels",10,11],["Media Entertainment & Publication",11,5],["Capital Goods",12,13],["Financial Services",13,10],["Chemicals",14,12],["Construction",15,16],["Construction Materials",16,17],["Telecommunication",17,15],["Power",18,18],["Metals & Mining",19,19],["Utilities",20,20]]}</script>
+<script id="data" type="application/json">{"counts":{"stage2":214,"leaders":197},"top_secs":["Healthcare","Textiles","Realty","Automobile and Auto Components","Consumer Services","Fast Moving Consumer Goods","Services"],"built":"2026-12-16T20:24","n":1154,"asof":"2026-12-16","swing_counts":{"ready":52,"pullback":10,"breakout":7},"built_txt":"16 Dec 2026, 08:24 PM","asof_txt":"16 Dec 2026","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"note":"","read":"mixed","secrank":[["Healthcare",1,1],["Textiles",2,2],["Realty",3,7],["Automobile and Auto Components",4,6],["Consumer Services",5,8],["Fast Moving Consumer Goods",6,9],["Services",7,3],["Consumer Durables",8,14],["Information Technology",9,4],["Oil Gas & Consumable Fuels",10,11],["Media Entertainment & Publication",11,5],["Capital Goods",12,13],["Financial Services",13,10],["Chemicals",14,12],["Construction",15,16],["Construction Materials",16,17],["Telecommunication",17,15],["Power",18,18],["Metals & Mining",19,19],["Utilities",20,20]]}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -1753,8 +1753,8 @@ const QUOTES = [
 // exposure pill in the page header (data/regime.json)
 fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => {
   const p = document.getElementById("pills"); if (!p || R.level == null) return;
-  const c = R.level === 100 ? "up" : R.level === 50 ? "" : "dn";
-  p.insertAdjacentHTML("afterbegin", `<a class="pill rgpill ${c}" href="market.html#trade" title="${esc(R.why)}">Exposure: <b>${esc(R.label)}</b> (${R.level}%)</a>`);
+  const L = R.final ?? R.level, lab = R.final_label || R.label, c = L === 100 ? "up" : L === 50 ? "" : "dn";
+  p.insertAdjacentHTML("afterbegin", `<a class="pill rgpill ${c}" href="market.html#trade" title="${esc(R.final_why || R.why)}">Exposure: <b>${esc(lab)}</b> (${L}%)</a>`);
 }).catch(() => {});
 
 // Screener: stack filter chips over all scanned stocks, see the answer as a grid of charts (or a table)
