@@ -14,7 +14,9 @@ $("kpis").innerHTML = `
   <div class="kpi"><b>${D.nipo}</b><span>recent IPOs, ${D.nipo_setups} in a setup</span><br><a href="ipos.html">Open →</a></div>`;
 
 // index strip
-$("ixs").innerHTML = (D.strip || []).map(s => `<span class="ix"><span>${esc(s.name)}</span><b class="${cls(s.chg)}">${pct(s.chg)}</b></span>`).join("")
+{ const sd = (D.strip || [])[0] && D.strip[0].d, stale = sd && D.asof && String(D.asof).slice(0, 10) !== sd;
+$("ixs").innerHTML = (D.strip || []).map(s => `<span class="ix"><span>${esc(s.name)}</span><b class="${cls(s.chg)}">${pct(s.chg)}</b></span>`).join("") +
+  (stale ? `<p class="fine" style="flex-basis:100%;margin:6px 0 0">NSE's index file for the latest day is not out yet: these are the moves of ${esc(sd)}. They update on the next run.</p>` : ""); }
   || '<span class="empty">Index file not available today.</span>';
 
 // history bar

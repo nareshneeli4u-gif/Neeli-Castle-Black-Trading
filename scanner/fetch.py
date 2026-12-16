@@ -169,6 +169,20 @@ def update(data_dir, today=None):
             break
         d -= dt.timedelta(days=1)
 
+    # NSE often publishes the index file later than the stock file: retry any recent day that has prices but no index file
+    have_idx = {f[:8] for f in os.listdir(idir) if f.endswith(".csv.gz")}
+    for key in sorted(have)[-10:]:
+        if key in have_idx:
+            continue
+        dd = dt.datetime.strptime(key, "%Y%m%d")
+        iraw = net.get(f"{BASE}/content/indices/ind_close_all_{dd.strftime('%d%m%Y')}.csv")
+        if iraw:
+            _write(os.path.join(idir, key + ".csv.gz"), parse_index(iraw))
+            log("saved index file (retry)", key)
+        else:
+            log("index file not published yet", key)
+        time.sleep(0.35)
+
     with open(miss_path, "w") as f:
         f.write("\n".join(sorted(missing)))
     # trim old files

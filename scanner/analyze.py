@@ -572,7 +572,8 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
             return None if len(ss) <= n else r1((ss.iloc[-1] / ss.iloc[-1 - n] - 1) * 100)
         for full, short in STRIP:
             if full in ip.columns:
-                strip.append({"name": short, "chg": iret(ip[full], 1), "r21": iret(ip[full], 21)})
+                strip.append({"name": short, "chg": iret(ip[full], 1), "r21": iret(ip[full], 21),
+                              "d": ip[full].dropna().index[-1].strftime("%Y-%m-%d") if ip[full].notna().any() else None})
         rows = []
         for name in ip.columns:
             s = ip[name].dropna()
