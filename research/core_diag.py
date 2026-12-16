@@ -192,7 +192,7 @@ def all_signals(A, sigs, stop_kind, entry_kind, exit_kind):
     return pd.DataFrame(rows, columns=["t", "d", "xd", "j", "R", "Rgross", "why", "stop_pct"])
 
 
-def portfolio(A, sigs, stop_kind, entry_kind, exit_kind, dates, gate=None, sell_all=False):
+def portfolio(A, sigs, stop_kind, entry_kind, exit_kind, dates, gate=None, sell_all=False, risk=RISK, maxpos=MAXPOS, scrap="pct5"):
     """One account of ₹10 lakh: 1% risk, max 20% per stock, buys the highest-RS signals the cash allows.
     gate: optional bool array by day; False on evening t = market switch OFF = no new buys on day t+1
     (and with sell_all, every open position is sold at the next open)."""
@@ -253,9 +253,14 @@ def portfolio(A, sigs, stop_kind, entry_kind, exit_kind, dates, gate=None, sell_
                 continue
             px, raw, st = f
             R = px - st
-            qty = int(min(e_now * RISK / R, e_now * MAXPOS / px, cash / (px * (1 + H.BUY_COST))))
-            if qty <= 0 or qty * px < 0.05 * e_now:
+            want = int(min(e_now * risk / R, e_now * maxpos / px))
+            qty = min(want, int(cash / (px * (1 + H.BUY_COST))))
+            if qty <= 0:
+                continue
+            if scrap == "pct5" and qty * px < 0.05 * e_now:
                 continue                               # no scraps: a position must be at least 5% of the account
+            if scrap == "half" and qty < 0.5 * want:
+                continue                               # no scraps: cash must cover at least half the planned position
             cash -= qty * px * (1 + H.BUY_COST)
             p = {"j": j, "d": d, "px": px, "raw": raw, "stop": st, "R": R, "qty": qty, "left": qty, "risk": qty * R, "pnl": 0.0,
                  "partial": exit_kind.startswith("1/3"), "done": False, "next": False}
