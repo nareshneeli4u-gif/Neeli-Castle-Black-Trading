@@ -108,7 +108,7 @@ function render() {
   if (P.plan) {
     const pl = P.plan, z = sizeFor(pl), sp = (pl.entry - pl.stop) / pl.entry * 100;
     $("pfrom").textContent = "From: " + pl.from;
-    $("plan").innerHTML = `<div><span>Buy above</span><b>₹${n2(pl.entry)}</b></div><div><span>Stop loss</span><b>₹${n2(pl.stop)}</b></div><div><span>Stop distance</span><b>${sp.toFixed(1)}%</b></div>
+    $("plan").innerHTML = `<div><span>Buy above</span><b>₹${n2(pl.entry)}</b></div><div><span>Don't buy above</span><b>₹${n2(maxBuy(pl))}</b></div><div><span>Stop loss</span><b>₹${n2(pl.stop)}</b></div><div><span>Stop distance</span><b>${sp.toFixed(1)}%</b></div>
       <div><span>Quantity</span><b>${z ? z.q.toLocaleString("en-IN") : "–"}</b></div><div><span>Position</span><b>${z ? z.pos.toFixed(0) + "%" : "–"}</b>${z ? `<small class="pv">${inr(z.q * pl.entry)}</small>` : ""}</div><div><span>Money at risk</span><b>${z ? inr(z.risk) : "–"}</b></div>
       <div><span>Target 2R</span><b>₹${n2(pl.t2)}</b></div><div><span>Target 3R</span><b>₹${n2(pl.t3)}</b></div>`;
     $("psize").innerHTML = z ? `Sized at ${z.rr}% risk on capital ${inr(ACC.cap)} (change it on the <a href="index.html#rules">A+ page</a>).${z.watch ? " The market is weak: watch only." : ""}${z.note ? ` <span class="warn">${esc(z.note)}</span>` : ""}` : "";

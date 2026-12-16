@@ -48,6 +48,8 @@ def build_panels(bhav):
     for k in ("val_cr", "deliv"):
         if k not in P:   # older files may not carry these columns
             P[k] = P["close"] * np.nan
+    # real trading days (before any filling): a halted or suspended stock must not look like a quiet, tight chart
+    P["traded"] = P["close"].notna() & (P["vol"].fillna(0) > 0)
     c = P["close"]
     # Split / bonus adjustment: NSE's "previous close" already reflects the change, our stored close does not.
     ratio = P["prev"] / c.ffill().shift(1)
@@ -162,10 +164,17 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
     names = dict(zip(uni["symbol"], uni["company"])) if len(uni) else {}
 
     # liquid universe (today)
-    traded = c.iloc[-3:].notna().all()
+    # liquid universe needs REAL trades: all of the last 3 sessions, and at most 1 missing day in the last 10
+    # (since listing). Forward-filled flat days from a halt or suspension are not allowed to pass as a tight setup.
+    tr = P["traded"]
+    traded = tr.iloc[-3:].all()
+    listed = tr.cumsum() > 0
+    gaps10 = (listed & ~tr).iloc[-10:].sum()
     turn20 = val.iloc[-20:].replace(0, np.nan).mean()   # days it traded (new listings have few)
-    syms = [s for s in c.columns if traded.get(s, False) and turn20.get(s, 0) >= S.MIN_TURNOVER_CR
+    syms = [s for s in c.columns if traded.get(s, False) and gaps10.get(s, 0) <= 1 and turn20.get(s, 0) >= S.MIN_TURNOVER_CR
             and c[s].iloc[-1] >= S.MIN_PRICE and (s in sec or not is_etf(s))]
+    halted = [s for s in c.columns if turn20.get(s, 0) >= S.MIN_TURNOVER_CR and not (traded.get(s, False) and gaps10.get(s, 0) <= 1)
+              and c[s].notna().iloc[-1]]
     c, h, l, o, v, val = c[syms], h[syms], l[syms], o[syms], v[syms], val[syms]
     sector = pd.Series({s: sec.get(s, "Other") for s in syms})
 
@@ -655,7 +664,7 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
         "ap": AP, "sc": SC, "flows": flows, "sessions": sess, "ghl": GH, "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
         "charts_m": LONG["charts_m"], "weeks": LONG["weeks"], "months": LONG["months"], "top10": top10, "top10_pool": len(cands), "patterns": pats,
         "asof": last.strftime("%Y-%m-%d"), "asof_txt": last.strftime("%d %b %Y"), "n": len(syms), "adv": adv, "dec": dec,
-        "read": read, "reads": READS, "lede": lede, "today": today, "yday": yday, "strip": strip,
+        "read": read, "reads": READS, "lede": lede, "today": today, "yday": yday, "strip": strip, "halted": sorted(halted)[:80],
         "hist": {"dates": [d.strftime("%d/%m/%y") for d in dates], "read": reads, "p50": [r1(x, 1) for x in p50], "n1": [r1(x, 0) for x in n1],
                  "n6": [r1(x, 0) for x in (h6 - l6)], "n52": [r1(x, 0) for x in (h52 - l52)]},
         "lead": lead_secs, "sectors": sec_rows, "indices": idx_rows, "top_secs": top_secs,

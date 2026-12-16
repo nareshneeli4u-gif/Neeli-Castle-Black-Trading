@@ -132,6 +132,7 @@ async function fBoot() {
   try {
     const [a, b] = await Promise.all([fetch("data/news.json", {cache: "no-cache"}), fetch("data/index.json", {cache: "no-cache"})]);
     N = await a.json(); I = await b.json();
+    if (isFail(N)) { $("feed").innerHTML = failNote(N); return; }
     try { PR = await (await fetch("data/stocks.json", {cache: "no-cache"})).json(); } catch (e) { PR = {}; }
   } catch (e) {
     $("feed").innerHTML = '<p class="empty">News has not been collected yet. It appears after the next evening update.</p>'; return;
@@ -173,4 +174,4 @@ function acDraw() {
   $("opout").innerHTML = AC.flags.length ? `<div class="scroll"><table class="mini"><thead><tr><th>Stock</th><th>Size</th><th class="r">RS</th><th class="r">1M</th><th>What we see</th></tr></thead><tbody>${AC.flags.map(f => `<tr><td><a href="${stockUrl(f.s)}"><b>${esc(f.s)}</b></a></td><td class="sm">${esc(f.size)}</td><td class="r">${rsb(f.rs)}</td><td class="r ${cls(f.m1)}">${pct(f.m1)}</td><td class="sm">${f.why.map(esc).join("<br>")}</td></tr>`).join("")}</tbody></table></div>` : `<p class="empty">No warning signs today.</p>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-acf]"); if (!b) return; ACF = b.dataset.acf; acDraw(); });
-fetch("data/accum.json", {cache: "no-cache"}).then(r => r.json()).then(j => { AC = j; acDraw(); }).catch(() => { $("acout").innerHTML = '<p class="empty">Builds in the evening update.</p>'; });
+fetch("data/accum.json", {cache: "no-cache"}).then(r => r.json()).then(j => { if (isFail(j)) { $("acout").innerHTML = failNote(j); $("opout").innerHTML = failNote(j); return; } AC = j; acDraw(); }).catch(() => { $("acout").innerHTML = '<p class="empty">Builds in the evening update.</p>'; });

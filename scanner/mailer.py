@@ -260,9 +260,18 @@ def maybe_send(D, data_dir):
         return "sample data: no email"
     mark = os.path.join(data_dir, "last_mailed.txt")
     last = open(mark).read().strip() if os.path.exists(mark) else ""
-    if last == D["asof"]:
+    st = D.get("status") or {}
+    complete = bool(st.get("complete")) and not any("failed" in p for p in st.get("problems", []))
+    key = D["asof"] + ("|complete" if complete else "|partial")
+    if last == key or last == D["asof"] + "|complete" or last == D["asof"]:     # (plain date = sent by the older version)
         return f"email for {D['asof']} already sent"
+    resend = last.startswith(D["asof"])          # sent earlier today with partial data: send the corrected one
     subject, body = build(D, site_url())
+    if resend:
+        subject = "Updated: " + subject
+    if not complete:
+        body = ("<p style='background:#fdedc6;padding:8px 10px;border-radius:6px'><b>Partial data:</b> "
+                + " · ".join(e(x) for x in st.get("problems", [])) + ". A corrected email follows if a later run completes it.</p>") + body
     msg = MIMEMultipart("mixed")
     msg["Subject"], msg["From"], msg["To"] = subject, user, to
     msg.attach(MIMEText(body, "html", "utf-8"))
@@ -275,5 +284,31 @@ def maybe_send(D, data_dir):
         s.login(user, pw)
         s.sendmail(user, [x.strip() for x in to.split(",") if x.strip()], msg.as_string())
     with open(mark, "w") as f:
-        f.write(D["asof"])
-    return f"email sent to {to}"
+        f.write(key)
+    return f"email sent to {to}" + (" (corrected)" if resend else "") + ("" if complete else " (partial data)")
+
+
+def maybe_send_health(ST, data_dir):
+    """A short alert when the data is stale or incomplete, or a part of the site failed. Once per problem set per day."""
+    user, pw, to = os.environ.get("MAIL_USER"), os.environ.get("MAIL_PASS"), os.environ.get("MAIL_TO")
+    probs = ST.get("problems") or []
+    if not probs:
+        return "no problems"
+    if not (user and pw and to):
+        return "problems found, but email is not set up: " + " | ".join(probs)
+    sig = ST.get("built", "")[:10] + "|" + "|".join(sorted(p.split(":")[0] for p in probs))
+    mark = os.path.join(data_dir, "last_health.txt")
+    if os.path.exists(mark) and open(mark).read().strip() == sig:
+        return "health alert already sent for these problems today"
+    body = ("<p><b>Castle Black Trading: data check found problems</b></p><ul>" + "".join(f"<li>{e(p)}</li>" for p in probs) + "</ul>"
+            + f"<p>Latest data on the site: {e(ST.get('asof'))}. Expected: {e(ST.get('expected'))}. Built {e(ST.get('built'))} IST.</p>"
+            + "<p>The site shows a warning banner until this clears. If it is a market holiday, ignore this.</p>")
+    msg = MIMEMultipart("mixed")
+    msg["Subject"], msg["From"], msg["To"] = f"⚠ Data check: {len(probs)} problem(s) ({ST.get('asof')})", user, to
+    msg.attach(MIMEText(body, "html", "utf-8"))
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
+        s.login(user, pw.replace(" ", ""))
+        s.sendmail(user, [x.strip() for x in to.split(",") if x.strip()], msg.as_string())
+    with open(mark, "w") as f:
+        f.write(sig)
+    return "health alert sent"

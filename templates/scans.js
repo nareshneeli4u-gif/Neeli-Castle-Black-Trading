@@ -91,7 +91,7 @@ let drawList = function () {
       ${r.ck ? `<div class="cks">${chips(r.ck)}</div>` : ""}
       <div class="sr4"><div><span>Price</span><b>₹${n2(x[1])} <small class="${cls(x[2])}">${pct(x[2])}</small></b></div><div><span>From high</span><b class="${cls(x[5])}">${pct(x[5])}</b></div>
         <div><span>RS</span><b>${x[3] != null ? `<i class="rsb ${x[3] >= 80 ? "hi" : x[3] >= 50 ? "mid" : "lo"}">${x[3]}</i>` : "–"}</b></div>
-        ${r.plan && r.plan.entry ? `<div class="w2"><span>Buy above · Stop</span><b>₹${n2(r.plan.entry)} · ₹${n2(r.plan.stop)}</b></div>` : `<div><span>RS Δ week</span><b class="${cls(x[4])}">${x[4] == null ? "–" : (x[4] > 0 ? "+" : "") + x[4]}</b></div>`}</div>
+        ${r.plan && r.plan.entry ? `<div class="w2"><span>Buy above · Stop · Max buy</span><b>₹${n2(r.plan.entry)} · ₹${n2(r.plan.stop)} · ₹${n2(maxBuy(r.plan))}</b></div>` : `<div><span>RS Δ week</span><b class="${cls(x[4])}">${x[4] == null ? "–" : (x[4] > 0 ? "+" : "") + x[4]}</b></div>`}</div>
       <div class="sr5"><a class="pill sm" href="${stockUrl(r.s)}">Full info</a>${watchBtn(r.s)}<a class="pill sm" href="${tvUrl(r.s)}" target="_blank" rel="noopener">TradingView</a></div>
       </div>
       ${hasC ? `<div class="fig mini" data-sym="${esc(r.s)}" data-nopv="1"${r.plan && r.plan.entry ? ` data-entry="${r.plan.entry}" data-stop="${r.plan.stop}"` : ""}></div>` : `<div class="fig mini nochart"><span>loading chart…</span></div>`}

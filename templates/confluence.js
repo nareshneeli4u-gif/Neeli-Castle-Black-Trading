@@ -90,7 +90,7 @@ function drawTables() {
 
 function setFlow(on) { document.body.classList.toggle("cfstill", !on); $("flowbtn").setAttribute("aria-pressed", String(on)); $("flowbtn").textContent = on ? "Flow on" : "Flow off"; store("msd-flow", on ? "on" : "off"); }
 async function cBoot() {
-  try { C = await (await fetch("data/confluence.json", {cache: "no-cache"})).json(); }
+  try { C = await (await fetch("data/confluence.json", {cache: "no-cache"})).json(); if (isFail(C)) { document.querySelector("main, body").insertAdjacentHTML("afterbegin", failNote(C)); return; } }
   catch (e) { $("csum").textContent = "The map appears after the next evening update."; return; }
   drawTables(); drawMap();
   setFlow(store("msd-flow") !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches);

@@ -72,6 +72,7 @@ $("stmorebtn").addEventListener("click", () => { SHOWN += 24; drawCards(); });
 (async () => {
   try {
     const [s, b] = await Promise.all([fetch("data/study.json", {cache: "no-cache"}).then(r => r.json()), fetch("data/bars.json", {cache: "no-cache"}).then(r => r.json())]);
+    if (isFail(s)) { $("stout").innerHTML = failNote(s); return; }
     ST = s; BARSX = b; ST.patterns.forEach(p => PN[p.id] = p.name);
     if (CHOPT.span > 125) await loadBarsLong();
     chipsTop(); drawCards(); drawRecent(); drawHist();

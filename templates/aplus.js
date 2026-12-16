@@ -187,7 +187,7 @@ function card(a, i, extra) {
     <p class="why">${esc(a.why || "")}</p>
     <div class="fig" data-sym="${esc(a.sym)}" data-entry="${a.entry}" data-stop="${a.stop}" data-lines='${JSON.stringify(a.lines || [])}'></div>${chartLegend}
     <div class="plan">
-      <div><span>Buy above</span><b>₹${n2(a.entry)}</b></div><div><span>Stop loss</span><b>₹${n2(a.stop)}</b></div><div><span>Stop distance</span><b>${a.stop_pct}%</b></div>
+      <div><span>Buy above</span><b>₹${n2(a.entry)}</b></div><div><span>Don't buy above</span><b>₹${n2(maxBuy(a))}</b></div><div><span>Stop loss</span><b>₹${n2(a.stop)}</b></div><div><span>Stop distance</span><b>${a.stop_pct}%</b></div>
       <div><span>Quantity</span><b>${z ? z.q.toLocaleString("en-IN") : "–"}</b></div><div><span>Position</span><b>${z ? z.pos.toFixed(0) + "% of capital" : "–"}</b>${z ? `<small class="pv">${inr(z.q * a.entry)}</small>` : ""}</div><div><span>Money at risk</span><b>${z ? inr(z.rupees) : "–"}</b></div>
       <div><span>Target 2R</span><b>₹${n2(a.t2)}</b></div><div><span>Target 3R</span><b>₹${n2(a.t3)}</b></div><div><span>Ext. from 21 EMA</span><b>${pct(a.ext21)}</b></div>
     </div>
@@ -196,7 +196,8 @@ function card(a, i, extra) {
       <p class="fine" style="margin:6px 0">${PASS.map(p => "✓ " + p).join(" · ")}</p>
       <ul class="notes"><li>No quarterly results in the next few days? (check the stock's page on NSE or TradingView)</li>
       <li>Next morning: skip it if it opens more than 2–3% above the buy price. Never chase.</li>
-      <li>Buy only if price actually trades above ₹${n2(a.entry)}. No trigger, no trade.</li></ul></details>
+      <li>Buy only if price actually trades above ₹${n2(a.entry)}. No trigger, no trade.</li>
+      <li>If it opens above ₹${n2(maxBuy(a))}, skip it or wait: the gap has made the risk too big for this plan.</li></ul></details>
     <div class="acts" style="margin:0"><a class="pill sm" href="${stockUrl(a.sym)}">Full info</a>${watchBtn(a.sym)}<a class="pill sm" href="${tvUrl(a.sym)}" target="_blank" rel="noopener">TradingView</a><a class="pill sm" href="journal.html#new" data-j="${extra ? "m" : "a"}${i}">Add to journal</a><button class="pill sm" type="button" data-plan="${extra ? "m" : "a"}${i}">Copy plan</button></div>
   </article>`;
 }
@@ -218,7 +219,7 @@ $("list").addEventListener("click", e => {
   if (j) { const a = pick(j.dataset.j), z = sizeOf(a); try { sessionStorage.setItem("msd-j", JSON.stringify({sym: a.sym, setup: a.label, entry: a.entry, stop: a.stop, qty: z ? z.q : "", mode: CY.mode, sector: a.sector})); } catch (x) {} return; }
   const b = e.target.closest("[data-plan]"); if (!b) return;
   const a = pick(b.dataset.plan), z = sizeOf(a);
-  copyText(`${a.sym} · ${a.label} · A+\nBUY above ₹${n2(a.entry)}${z ? " · Qty " + z.q + " (" + z.pos.toFixed(0) + "% of capital)" : ""}\nSL ₹${n2(a.stop)} (${a.stop_pct}%) · risk ${z ? inr(z.rupees) : "–"}\nTargets 2R ₹${n2(a.t2)} · 3R ₹${n2(a.t3)}`, "Plan copied");
+  copyText(`${a.sym} · ${a.label} · A+\nBUY above ₹${n2(a.entry)} · not above ₹${n2(maxBuy(a))}${z ? " · Qty " + z.q + " (" + z.pos.toFixed(0) + "% of capital)" : ""}\nSL ₹${n2(a.stop)} (${a.stop_pct}%) · risk ${z ? inr(z.rupees) : "–"}\nTargets 2R ₹${n2(a.t2)} · 3R ₹${n2(a.t3)}`, "Plan copied");
 });
 $("copyall").addEventListener("click", () => copyText((AP.aplus || []).map(s => "NSE:" + s.sym).join(","), "Symbols copied. Paste into a TradingView watchlist."));
 
@@ -237,5 +238,6 @@ $("rej").innerHTML = RS_.length ? RS_.map(r => `<div class="rjr"><span>${esc(r[0
   : '<p class="empty">Nothing was rejected.</p>';
 
 fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => {
+  if (isFail(R)) { $("apexp").innerHTML = failNote(R); return; }
   $("apexp").innerHTML = `<p class="rgp" style="margin:10px 0 0"><b>Exposure for the next session: ${esc(R.final_label || R.label)} (${R.final ?? R.level}%).</b> ${esc(R.final_why || R.why)} <a href="market.html#trade">Why →</a><br><span class="mut">Profit booking now: ${esc(R.final_rule || R.rule)}</span></p>`;
 }).catch(() => {});

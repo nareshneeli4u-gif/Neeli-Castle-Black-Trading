@@ -15,9 +15,9 @@ $("kpis").innerHTML = `
 
 // index strip
 { const sd = (D.strip || [])[0] && D.strip[0].d, stale = sd && D.asof && String(D.asof).slice(0, 10) !== sd;
-$("ixs").innerHTML = (D.strip || []).map(s => `<span class="ix"><span>${esc(s.name)}</span><b class="${cls(s.chg)}">${pct(s.chg)}</b></span>`).join("") +
+$("ixs").innerHTML = ((D.strip || []).map(s => `<span class="ix"><span>${esc(s.name)}</span><b class="${cls(s.chg)}">${pct(s.chg)}</b></span>`).join("")
+  || '<span class="empty">Index file not available today.</span>') +
   (stale ? `<p class="fine" style="flex-basis:100%;margin:6px 0 0">NSE's index file for the latest day is not out yet: these are the moves of ${esc(sd)}. They update on the next run.</p>` : ""); }
-  || '<span class="empty">Index file not available today.</span>';
 
 // history bar
 const H = D.hist;
@@ -218,4 +218,4 @@ function rgDraw(R) {
       ${R.tested.rows.map(r => `<tr><td><b style="color:${col(r[0])}">${esc(r[1])}</b></td><td class="r ${cls(r[2])}">${r[2] > 0 ? "+" : ""}${r[2]}R</td><td class="r ${cls(r[3])}">${r[3] > 0 ? "+" : ""}${r[3]}R</td><td class="r ${cls(r[4])}">${r[4] > 0 ? "+" : ""}${r[4]}R</td><td class="r">${r[5]}%</td><td class="r">${r[6]}</td></tr>`).join("")}</tbody></table></div>
       <p class="fine">Breakout = close above the 20-day high on 1.5× volume, above the 50-day line, RS 70+, stop at the breakout-day low (2-10% away). The level used each day was known the evening before. A plain breakout system only has a small edge even at Full size: your A+ rules, groups and stops are what add the rest.</p></details>`;
 }
-fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(rgDraw).catch(() => {});
+fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => isFail(R) ? ($("rgout").innerHTML = failNote(R)) : rgDraw(R)).catch(() => {});

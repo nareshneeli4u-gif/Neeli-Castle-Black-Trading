@@ -8,7 +8,7 @@ PAGES = {"index.html": "aplus", "scans.html": "scans", "stock.html": "stock", "m
 
 
 def _data_for(page, D):
-    keep = {"asof", "asof_txt", "n", "note", "built", "built_txt", "read", "reads", "top_secs", "counts", "swing_counts", "verdict"}
+    keep = {"asof", "asof_txt", "n", "note", "built", "built_txt", "read", "reads", "top_secs", "counts", "swing_counts", "verdict", "xmode"}
     if page in ("journal", "funda", "screener", "confluence", "study", "momentum"):
         out = {k: D[k] for k in keep}
         if page == "screener":                      # today's sector ranking, for the sector list

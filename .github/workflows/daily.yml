@@ -34,9 +34,14 @@ jobs:
               asof = str(json.load(open("docs/data/index.json")).get("asof"))[:10]
           except Exception:
               asof = ""
-          print("site has", asof, "today is", today)
+          try:      # skip only when today's data is COMPLETE (prices + index file + delivery) and nothing failed
+              st = json.load(open("docs/data/status.json"))
+              complete = bool(st.get("complete")) and st.get("asof") == today and not any(v != "ok" for v in (st.get("modules") or {}).values())
+          except Exception:
+              complete = False
+          print("site has", asof, "today is", today, "complete:", complete)
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"skip={'yes' if asof == today else 'no'}\n")
+              f.write(f"skip={'yes' if (asof == today and complete) else 'no'}\n")
           PY
       - uses: actions/setup-python@v5
         if: steps.done.outputs.skip != 'yes'

@@ -34,6 +34,7 @@ HEADERS = {
 UNIVERSE_LISTS = ["ind_niftytotalmarket_list.csv", "ind_niftymicrocap250_list.csv", "ind_nifty500list.csv"]
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+LAST = {"blocked": False, "failed": 0, "got": 0}       # what the last update() run saw (for the health check)
 
 
 def log(*a):
@@ -160,6 +161,7 @@ def update(data_dir, today=None):
                 blocked = 0 if not_there else blocked + 1
                 if blocked >= 6:
                     log("NSE is refusing downloads right now; stopping and keeping what we have")
+                    LAST["blocked"] = True
                     break
             time.sleep(0.35)
         if len(have) >= settings.LONG_DAYS and d < today - dt.timedelta(days=10):
@@ -168,6 +170,25 @@ def update(data_dir, today=None):
             log(f"downloaded {got} days this run; the rest of the history comes next run")
             break
         d -= dt.timedelta(days=1)
+
+    # NSE sometimes publishes the stock file before the delivery column is filled: re-fetch recent days with no delivery
+    for key in sorted(have)[-3:]:
+        fp = os.path.join(bdir, key + ".csv.gz")
+        try:
+            old = pd.read_csv(fp)
+            if "deliv" in old.columns and old["deliv"].notna().mean() >= 0.5:
+                continue
+        except Exception:
+            continue
+        dd = dt.datetime.strptime(key, "%Y%m%d")
+        raw = net.get(f"{BASE}/products/content/sec_bhavdata_full_{dd.strftime('%d%m%Y')}.csv")
+        df = parse_full_bhav(raw) if raw else None
+        if df is not None and not df.empty and "deliv" in df.columns and df["deliv"].notna().mean() >= 0.5:
+            _write(fp, df)
+            log("re-saved with delivery data", key)
+        else:
+            log("delivery data not published yet", key)
+        time.sleep(0.35)
 
     # NSE often publishes the index file later than the stock file: retry any recent day that has prices but no index file
     have_idx = {f[:8] for f in os.listdir(idir) if f.endswith(".csv.gz")}
@@ -210,6 +231,7 @@ def update(data_dir, today=None):
         log("extras skipped", type(e).__name__, e)
     if not keep:
         raise SystemExit("No data could be downloaded from NSE.")
+    LAST["failed"], LAST["got"] = failed, got
     return f"downloaded {got} new day(s), {failed} failed; {len(keep)} days held; universe {uni}"
 
 

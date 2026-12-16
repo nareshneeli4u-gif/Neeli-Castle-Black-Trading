@@ -31,7 +31,7 @@ function card(d, i) {
     <ul class="notes">${d.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
     <div class="fig" data-src="w" data-sym="${esc(d.sym)}" data-entry="${p.entry}" data-stop="${p.stop}"></div>${legendFor("10-week MA", "30-week MA", "26-week high")}
     <div class="plan">
-      <div><span>Buy above</span><b>₹${n2(p.entry)}</b></div><div><span>Stop loss</span><b>₹${n2(p.stop)}</b></div><div><span>Risk</span><b>${p.risk}%</b></div>
+      <div><span>Buy above</span><b>₹${n2(p.entry)}</b></div><div><span>Don't buy above</span><b>₹${n2(maxBuy(p))}</b></div><div><span>Stop loss</span><b>₹${n2(p.stop)}</b></div><div><span>Risk</span><b>${p.risk}%</b></div>
       <div><span>Quantity</span><b>${q == null ? "–" : q.toLocaleString("en-IN")}</b></div><div><span>Target 2R</span><b>₹${n2(p.t2)}</b></div><div><span>Target 3R</span><b>₹${n2(p.t3)}</b></div>
     </div>
     ${d.ext > 15 ? `<span class="warn">Stretched: ${d.ext.toFixed(0)}% above its 10-week line. Chasing here is risky; a pullback or a new tight base is a better entry.</span>` : ""}

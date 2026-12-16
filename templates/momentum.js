@@ -61,4 +61,4 @@ document.addEventListener("click", e => {
   if (t.classList.contains("motile")) setTimeout(() => { const r = document.querySelector(`.morow[data-mo="${CSS.escape(s)}"]`); r && r.scrollIntoView({behavior: "smooth", block: "center"}); }, 60);
 });
 Promise.all([fetch("data/momo.json", {cache: "no-cache"}).then(r => r.json()), fetch("data/bars.json", {cache: "no-cache"}).then(r => r.json())])
-  .then(([m, b]) => { MO = m; BARSX = b; moDraw(); }).catch(() => { $("moout").innerHTML = '<p class="empty">Builds in the evening update.</p>'; });
+  .then(([m, b]) => { if (isFail(m)) { $("moout").innerHTML = failNote(m); $("moshort").innerHTML = failNote(m); return; } MO = m; BARSX = b; moDraw(); }).catch(() => { $("moout").innerHTML = '<p class="empty">Builds in the evening update.</p>'; });
