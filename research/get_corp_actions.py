@@ -27,8 +27,11 @@ def main():
     except Exception:
         pass
     rows, report = [], {}
+    import calendar
     for y in range(a.start_year, a.end_year + 1):
-        for (m1, m2) in (("01-01", "30-06"), ("01-07", "31-12")):
+        for mo in range(1, 13):
+            m1 = f"01-{mo:02d}"
+            m2 = f"{calendar.monthrange(y, mo)[1]:02d}-{mo:02d}"
             url = (f"https://www.nseindia.com/api/corporates-corporateActions?index=equities"
                    f"&from_date={m1}-{y}&to_date={m2}-{y}")
             raw = net.get(url, tries=4)
@@ -44,7 +47,7 @@ def main():
                     print("[ca] could not read", y, m1, type(e).__name__, flush=True)
             report[f"{y} {m1}"] = {"rows": got, "status": net.status}
             print("[ca]", y, m1, "rows", got, "status", net.status, flush=True)
-            time.sleep(1.5)
+            time.sleep(1.2)
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "corp_actions.json"), "w") as f:
         json.dump({"report": report, "rows": rows}, f)
