@@ -192,8 +192,10 @@ def all_signals(A, sigs, stop_kind, entry_kind, exit_kind):
     return pd.DataFrame(rows, columns=["t", "d", "xd", "j", "R", "Rgross", "why", "stop_pct"])
 
 
-def portfolio(A, sigs, stop_kind, entry_kind, exit_kind, dates):
-    """One account of ₹10 lakh: 1% risk, max 20% per stock, buys the highest-RS signals the cash allows."""
+def portfolio(A, sigs, stop_kind, entry_kind, exit_kind, dates, gate=None, sell_all=False):
+    """One account of ₹10 lakh: 1% risk, max 20% per stock, buys the highest-RS signals the cash allows.
+    gate: optional bool array by day; False on evening t = market switch OFF = no new buys on day t+1
+    (and with sell_all, every open position is sold at the next open)."""
     last = A.n - 1
     t0 = int(np.searchsorted(dates, START))
     cash, pos, trades = float(CAP), [], []
@@ -217,10 +219,13 @@ def portfolio(A, sigs, stop_kind, entry_kind, exit_kind, dates):
 
     for d in range(t0 + 1, A.n):
         keep = []
+        off = gate is not None and not gate[d - 1]
         for p in pos:
             j = p["j"]
             if np.isnan(o[d, j]):
                 keep.append(p); continue
+            if off and sell_all:
+                sell(p, p["left"], o[d, j]); close(p, d, "market off"); continue
             if p["next"]:
                 sell(p, p["left"], o[d, j]); close(p, d, "trail"); continue
             if o[d, j] <= p["stop"]:
@@ -240,7 +245,7 @@ def portfolio(A, sigs, stop_kind, entry_kind, exit_kind, dates):
         # entries from last evening's list
         e_now = eq[d - 1] if not np.isnan(eq[d - 1]) else float(CAP)      # yesterday's account value
         held = {p["j"] for p in pos}
-        for _, j in sigs.get(d - 1, []):
+        for _, j in ([] if off else sigs.get(d - 1, [])):
             if j in held:
                 continue
             f = plan_fill(A, d - 1, j, d, stop_kind, entry_kind)
