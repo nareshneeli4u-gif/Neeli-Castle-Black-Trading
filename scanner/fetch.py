@@ -171,8 +171,11 @@ def update(data_dir, today=None):
 
     # NSE often publishes the index file later than the stock file: retry any recent day that has prices but no index file
     have_idx = {f[:8] for f in os.listdir(idir) if f.endswith(".csv.gz")}
-    for key in sorted(have)[-10:]:
-        if key in have_idx:
+    imiss_path = os.path.join(data_dir, "idx_missing.txt")
+    imiss = set(open(imiss_path).read().split()) if os.path.exists(imiss_path) else set()
+    recent_keys = sorted(have)[-settings.HISTORY_DAYS:]
+    for key in recent_keys:
+        if key in have_idx or (key in imiss and key not in recent_keys[-10:]):
             continue
         dd = dt.datetime.strptime(key, "%Y%m%d")
         iraw = net.get(f"{BASE}/content/indices/ind_close_all_{dd.strftime('%d%m%Y')}.csv")
@@ -181,7 +184,11 @@ def update(data_dir, today=None):
             log("saved index file (retry)", key)
         else:
             log("index file not published yet", key)
+            if key not in recent_keys[-10:]:
+                imiss.add(key)          # older day NSE never published: don't ask again
         time.sleep(0.35)
+    with open(imiss_path, "w") as f:
+        f.write("\n".join(sorted(imiss)))
 
     with open(miss_path, "w") as f:
         f.write("\n".join(sorted(missing)))
