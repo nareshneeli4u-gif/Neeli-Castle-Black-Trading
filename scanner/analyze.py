@@ -151,7 +151,60 @@ def _nifty500_gate(idx):
         return None
 
 
-def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
+STD_BANDS = (2.0, 5.0, 10.0, 20.0)
+
+
+def circuit_locks(bhav, bands, fno):
+    """Stocks that closed locked at their price band today: up (closed at the day's high, up by the band) or
+    down (closed at the low, down by the band). They cannot be bought (or sold) normally next morning."""
+    d = bhav["date"].max()
+    x = bhav[(bhav["date"] == d) & bhav["series"].isin(["EQ", "BE", "BZ", "SM", "ST"])].drop_duplicates("symbol")
+    out = {}
+    for r in x.itertuples():
+        if r.symbol in fno or not (r.prev and r.prev > 0 and r.close > 0):
+            continue
+        chg = (r.close / r.prev - 1) * 100
+        b = (bands.get(r.symbol) or {}).get("band")
+        if b is None and bands:
+            continue                                   # in the file with "No Band": no fixed limit
+        cand = [b] if b else list(STD_BANDS)          # no band list: match the move to the nearest standard band
+        for z in cand:                                 # the move must equal the band (within rounding to the tick)
+            if abs(abs(chg) - z) > 0.25:
+                continue
+            if chg > 0 and r.close >= r.high * 0.9995:
+                out[r.symbol] = {"side": "up", "band": z, "chg": round(chg, 2)}
+            elif chg < 0 and r.close <= r.low * 1.0005:
+                out[r.symbol] = {"side": "down", "band": z, "chg": round(chg, 2)}
+            break
+    return out
+
+
+def drop_locked(D, locked):
+    """Take circuit-locked stocks out of every buy list (search, stock pages and market breadth still see them)."""
+    if not locked:
+        return 0
+    n = 0
+    def keep(xs, key="sym"):
+        nonlocal n
+        if not isinstance(xs, list):
+            return xs
+        out = [z for z in xs if not (isinstance(z, dict) and z.get(key) in locked)]
+        n += len(xs) - len(out)
+        return out
+    for k in ("swing", "cooking", "top10", "positional", "invest", "ipos"):
+        D[k] = keep(D.get(k))
+    ap = D.get("ap") or {}
+    for k in ("aplus", "more", "near"):
+        if k in ap:
+            ap[k] = keep(ap[k])
+    for sc in (D.get("sc") or {}).get("scans") or []:
+        sc["rows"] = keep(sc.get("rows"), "s")
+        if "rest" in sc:
+            sc["rest"] = keep(sc.get("rest"), "s")
+    return n
+
+
+def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None, bands=None, fno=None):
     P_full = build_panels(bhav)
     P = {k: x.iloc[-S.HISTORY_DAYS:] for k, x in P_full.items()}   # daily work uses the last ~15 months
     c, h, l, o, v, val = P["close"], P["high"], P["low"], P["open"], P["vol"], P["val_cr"]
@@ -660,7 +713,28 @@ def analyze(bhav, idx, uni, ind=None, themes=None, size_map=None):
     VERD = {"strength": "full", "healthy": "full", "mixed": "half", "soft": "cash", "weak": "cash"}
     verdict = {"now": VERD.get(read, "half"), "last": [VERD.get(x) if x else None for x in reads[-10:]]}
 
+    # ---------- price bands (circuit limits): show the band, flag tight ones, drop locked stocks from buy lists
+    bands = bands or {}
+    try:
+        locked = {k: v_ for k, v_ in circuit_locks(bhav, bands, fno or set()).items() if k in set(syms)}
+    except Exception as e:
+        print("[bands] lock check skipped:", type(e).__name__, e, flush=True)
+        locked = {}
+    bmap = {}
+    for s_ in syms:
+        bi = bands.get(s_)
+        if bi and ((bi["band"] is not None and bi["band"] < 20) or bi["rem"]):
+            bmap[s_] = [bi["band"], bi["rem"]]
+    for s_, p_ in (SC.get("profiles") or {}).items():
+        bi = bands.get(s_)
+        p_["band"] = None if (fno and s_ in fno) else (bi or {}).get("band")
+        p_["brem"] = (bi or {}).get("rem", "")
+        if s_ in locked:
+            p_["locked"] = locked[s_]
+
     return {
+        "bands": bmap, "circuit": [{"sym": k, **v_} for k, v_ in sorted(locked.items(), key=lambda kv: -abs(kv[1]["chg"]))],
+        "bands_ok": bool(bands),
         "ap": AP, "sc": SC, "flows": flows, "sessions": sess, "ghl": GH, "verdict": verdict, "ipos": ipos, "positional": LONG["positional"], "invest": LONG["invest"], "charts_w": LONG["charts_w"],
         "charts_m": LONG["charts_m"], "weeks": LONG["weeks"], "months": LONG["months"], "top10": top10, "top10_pool": len(cands), "patterns": pats,
         "asof": last.strftime("%Y-%m-%d"), "asof_txt": last.strftime("%d %b %Y"), "n": len(syms), "adv": adv, "dec": dec,

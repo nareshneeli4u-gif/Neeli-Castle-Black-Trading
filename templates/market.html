@@ -1,4 +1,4 @@
-<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#find">Find a stock</a><a href="#read">The read</a><a href="#trade">How much to invest</a><a href="#strip">Indices today</a><a href="#flows">Money flow by size</a><a href="#lead">Top 7 sectors</a><a href="#strong">Strongest stocks</a><a href="#history">How the read changed</a><a href="#highs">Fresh highs and lows</a><a href="#ghl">Industry highs and lows</a><a href="#iponow">Recent IPOs</a><a href="#all">All sectors ranked</a><a href="#idx">NSE index ranking</a></nav>
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#find">Find a stock</a><a href="#read">The read</a><a href="#trade">How much to invest</a><a href="#strip">Indices today</a><a href="#flows">Money flow by size</a><a href="#lead">Top 7 sectors</a><a href="#strong">Strongest stocks</a><a href="#history">How the read changed</a><a href="#highs">Fresh highs and lows</a><a href="#circuit">Circuit-locked</a><a href="#ghl">Industry highs and lows</a><a href="#iponow">Recent IPOs</a><a href="#all">All sectors ranked</a><a href="#idx">NSE index ranking</a></nav>
 <section class="sec" id="find" style="--acc:var(--b);--ic:'⌕'">
   <div class="sh"><h2>Find a stock</h2></div>
   <input class="bigq" id="fq" type="search" placeholder="Type a symbol or company name, e.g. BEL or Bharat Electronics" autocomplete="off" spellcheck="false" aria-label="Find a stock">
@@ -54,6 +54,12 @@
   <div class="sh"><h2>Fresh highs against fresh lows</h2></div>
   <p class="desc">How many stocks traded above their highest (right) or below their lowest (left) price of the last 1 month, 6 months and 52 weeks.</p>
   <div class="hl" id="hl"></div>
+</section>
+
+<section class="sec" id="circuit" style="--acc:var(--r);--ic:'🔒'">
+  <div class="sh"><h2>Locked at a circuit today <span class="cnt" id="circn"></span></h2></div>
+  <p class="desc">Stocks that closed stuck at their NSE price band (circuit limit). A stock locked at the upper circuit usually cannot be bought next morning, and one locked at the lower circuit cannot be sold, so they are left out of every buy list on this site. F&amp;O stocks have no fixed band.</p>
+  <div id="circout"><p class="empty">Builds in the evening update.</p></div>
 </section>
 
 <section class="sec" id="ghl" style="--acc:var(--g);--ic:'⇅'">

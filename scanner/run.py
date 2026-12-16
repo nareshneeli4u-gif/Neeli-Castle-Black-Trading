@@ -97,7 +97,19 @@ def main():
         print("[regime] skipped:", type(e).__name__, e, flush=True)
         MODS["regime"] = f"{type(e).__name__}: {e}"[:200]
         _fail_file(a.out, "regime.json", e, str(bhav["date"].max())[:10])
-    D = analyze.analyze(bhav, idx, uni, industry.load(data_dir), industry.load_themes(data_dir), fetch.load_size(data_dir))
+    fno_set = fetch.load_fno(data_dir)
+    D = analyze.analyze(bhav, idx, uni, industry.load(data_dir), industry.load_themes(data_dir), fetch.load_size(data_dir),
+                        fetch.load_bands(data_dir), fno_set)
+    D["locked_dropped"] = analyze.drop_locked(D, {x["sym"] for x in D.get("circuit") or []})
+    try:                                        # price bands for the badges on every page
+        os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
+        with open(os.path.join(a.out, "data", "bands.json"), "w", encoding="utf-8") as f:
+            json.dump({"asof": D["asof"], "ok": bool(D.get("bands_ok")), "b": D.get("bands") or {},
+                       "lock": {x["sym"]: [x["side"], x["band"], x["chg"]] for x in D.get("circuit") or []}}, f, separators=(",", ":"))
+    except Exception as e:
+        print("[bands] file skipped:", type(e).__name__, e, flush=True)
+    print(f"[bands] {'band list loaded' if D.get('bands_ok') else 'NO band list'}; {len(D.get('circuit') or [])} stocks locked at a circuit, "
+          f"{D['locked_dropped']} list entries removed; {len(D.get('bands') or {})} liquid stocks with a band under 20% or a surveillance note", flush=True)
     if rgd:                                     # final exposure = smaller of classic condition and tested odds
         cl = {"cash": 0, "half": 50, "full": 100}.get((D.get("verdict") or {}).get("now"), 50)
         rgd = regime.finalize(rgd, cl, (D.get("read") or ""), a.out)
@@ -188,7 +200,8 @@ def main():
     now = dt.datetime.now(fetch.IST)
     ST.update({"built": now.strftime("%Y-%m-%dT%H:%M"), "expected": _expected_day(now), "modules": MODS,
                "blocked": bool(fetch.LAST.get("blocked")), "failed_days": int(fetch.LAST.get("failed", 0)),
-               "halted": len(D.get("halted") or [])})
+               "halted": len(D.get("halted") or []), "circuit": len(D.get("circuit") or []),
+               "bands": bool(D.get("bands_ok")), "holiday_copies": fetch.LAST.get("copies", [])})
     ST["stale"] = ST["asof"] < ST["expected"]
     ST["problems"] = ([f"Data is from {ST['asof']}, the latest trading day should be {ST['expected']} (NSE late, blocked, or a market holiday)"] if ST["stale"] else []) \
         + (["NSE refused downloads during this run"] if ST["blocked"] else []) \

@@ -34,7 +34,22 @@ HEADERS = {
 UNIVERSE_LISTS = ["ind_niftytotalmarket_list.csv", "ind_niftymicrocap250_list.csv", "ind_nifty500list.csv"]
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-LAST = {"blocked": False, "failed": 0, "got": 0}       # what the last update() run saw (for the health check)
+LAST = {"blocked": False, "failed": 0, "got": 0, "copies": []}   # what the last update()/load() saw (for the health check)
+
+
+def _closes(df):
+    df = df[df["series"].isin(["EQ", "BE", "BZ", "SM", "ST"])] if "series" in df.columns else df
+    return df.drop_duplicates("symbol").set_index("symbol")["close"]
+
+
+def is_holiday_copy(df, prev_df):
+    """On market holidays NSE's archive serves the previous trading day's file again under the holiday's date.
+    Such a file has (practically) every close identical to the day before. A real trading day never does."""
+    if prev_df is None or df is None or df.empty:
+        return False
+    a, b = _closes(df), _closes(prev_df)
+    com = a.index.intersection(b.index)
+    return len(com) > 500 and float((a.loc[com] == b.loc[com]).mean()) > 0.95
 
 
 def log(*a):
@@ -141,7 +156,12 @@ def update(data_dir, today=None):
                 raw = net.get(f"{BASE}/content/cm/BhavCopy_NSE_CM_0_0_0_{key}_F_0000.csv.zip")
                 df = parse_udiff(raw) if raw else None
             not_there = st1 == 404 and net.status == 404
-            if df is not None and not df.empty:
+            if df is not None and not df.empty and _copy_of_previous(bdir, key, df, have):
+                missing.add(key)             # a market holiday served as a copy of the previous day: not a trading day
+                log("holiday copy refused", key)
+                df = None
+                not_there = False
+            elif df is not None and not df.empty:
                 if d < recent:   # older days: keep only what the weekly / monthly views need
                     df = df[["symbol", "series", "open", "high", "low", "close", "prev", "vol"]]
                 _write(os.path.join(bdir, key + ".csv.gz"), df)
@@ -225,6 +245,10 @@ def update(data_dir, today=None):
             os.remove(os.path.join(idir, f))
 
     uni = update_universe(net, data_dir)
+    try:
+        uni += "; " + update_bands(net, data_dir)
+    except Exception as e:                       # the band list must never stop the daily update
+        log("price bands skipped", type(e).__name__, e)
     try:
         uni += "; " + update_extras(net, data_dir)
     except Exception as e:                       # extras must never stop the daily update
@@ -335,6 +359,46 @@ def update_extras(net, data_dir):
     return ", ".join(out) or "extras fresh"
 
 
+def update_bands(net, data_dir):
+    """NSE's price band (circuit limit) for every stock with one: 2%, 5%, 10% or 20%, plus surveillance remarks
+    (GSM / ASM stages). F&O stocks have no fixed band and are not in this file. Downloaded every evening."""
+    path = os.path.join(data_dir, "bands.csv")
+    raw = net.get(f"{BASE}/content/equities/sec_list.csv")
+    if not raw:
+        return "price bands: kept previous list" if os.path.exists(path) else "price bands: not available"
+    df = pd.read_csv(io.BytesIO(raw), dtype=str)
+    df.columns = [str(c).strip().lower().replace(" ", "_") for c in df.columns]
+    df = df.rename(columns={"security_name": "name"})
+    need = {"symbol", "series", "band"}
+    if not need <= set(df.columns) or len(df) < 500:
+        return "price bands: file not as expected, kept previous list"
+    for k in ("symbol", "series", "band", "remarks"):
+        if k in df.columns:
+            df[k] = df[k].astype(str).str.strip()
+    df["remarks"] = df["remarks"].replace({"-": "", "nan": ""}) if "remarks" in df.columns else ""
+    df[["symbol", "series", "band", "remarks"]].to_csv(path, index=False)
+    return f"price bands {len(df)}"
+
+
+def load_bands(data_dir):
+    """symbol -> {"band": 2/5/10/20 or None, "rem": surveillance remark}. EQ row preferred over BE / others."""
+    try:
+        df = pd.read_csv(os.path.join(data_dir, "bands.csv"), dtype=str).fillna("")
+    except Exception:
+        return {}
+    df["o"] = df["series"].map({"EQ": 0, "BE": 1}).fillna(2)
+    out = {}
+    for r in df.sort_values("o").itertuples():
+        if r.symbol in out:
+            continue
+        try:
+            b = float(r.band)
+        except ValueError:
+            b = None
+        out[r.symbol] = {"band": b, "rem": r.remarks, "series": r.series}
+    return out
+
+
 def load_size(data_dir):
     p = os.path.join(data_dir, "size.csv")
     try:
@@ -343,13 +407,32 @@ def load_size(data_dir):
         return {}
 
 
+def _copy_of_previous(bdir, key, df, have):
+    """Is this new file a copy of the latest held trading day before it (within 10 days)?"""
+    earlier = sorted(k for k in have if k < key)
+    if not earlier:
+        return False
+    pk = earlier[-1]
+    if (dt.datetime.strptime(key, "%Y%m%d") - dt.datetime.strptime(pk, "%Y%m%d")).days > 10:
+        return False
+    try:
+        return is_holiday_copy(df, pd.read_csv(os.path.join(bdir, pk + ".csv.gz")))
+    except Exception:
+        return False
+
+
 def load(data_dir):
-    """Read everything held locally. Returns (bhav long frame, index long frame, universe frame)."""
+    """Read everything held locally. Returns (bhav long frame, index long frame, universe frame).
+    Safety net: a day whose file is a copy of the day before (a holiday served twice by NSE) is skipped."""
     bdir, idir = os.path.join(data_dir, "bhav"), os.path.join(data_dir, "idx")
-    parts = []
+    parts, prev, LAST["copies"] = [], None, []
     for f in sorted(os.listdir(bdir)):
         if f.endswith(".csv.gz"):
             df = pd.read_csv(os.path.join(bdir, f))
+            if is_holiday_copy(df, prev):
+                LAST["copies"].append(f[:8])
+                continue
+            prev = df
             df["date"] = pd.Timestamp(f[:8])
             parts.append(df)
     bhav = pd.concat(parts, ignore_index=True)

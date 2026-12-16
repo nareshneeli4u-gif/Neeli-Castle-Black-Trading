@@ -332,6 +332,12 @@ function lookReasons(sym) {
   else if (cf && cf.o === "near") add("info", "◎", "One list away from Confluence confirmed");
   if (cf && cf.w && cf.w.length) cf.w.forEach(w => add("bad", "!", w));
   if (P.ap) add(P.ap[0] === "A+" ? "good" : "info", "A+", P.ap[0] === "A+" ? "On today's A+ list" : "A+ near miss today");
+  // NSE price band (circuit limit)
+  if (P.locked) add("bad", "🔒", `Locked at its ${P.locked.band}% ${P.locked.side === "up" ? "upper" : "lower"} circuit today (${P.locked.chg > 0 ? "+" : ""}${P.locked.chg}%): left out of the buy lists`);
+  if (P.band != null && P.band <= 5) add(P.band <= 2 ? "bad" : "warn", "⚠", `Price band only ${P.band}% a day: stops may not fill and exits can be trapped. Size small or skip.`);
+  else if (P.band != null) add("info", "⇳", `NSE price band ${P.band}% a day`);
+  else if (P.fno) add("info", "⇳", "F&O stock: no fixed price band");
+  if (P.brem) add("bad", "!", `NSE surveillance: ${P.brem}`);
   return out;
 }
 function lookBox(sym, full) {
@@ -845,4 +851,36 @@ fetch("data/status.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null)
   const html = `<div class="dbanner ${sev}" role="status"><b>${S.stale ? "⚠ Data may be out of date" : "⚠ Data check"}</b>
     <ul>${probs.map(p => `<li>${esc(p)}</li>`).join("")}</ul><span class="mut">Checked ${esc((S.built || "").replace("T", " "))} IST · latest data ${esc(S.asof)}</span></div>`;
   if (mast) mast.insertAdjacentHTML("afterend", html); else document.body.insertAdjacentHTML("afterbegin", html);
+}).catch(() => {});
+
+
+// ================= price bands (circuit limits): a badge next to every stock link (data/bands.json)
+let BANDX = null;
+const bandBadge = s => {
+  if (!BANDX) return "";
+  const lk = (BANDX.lock || {})[s], b = (BANDX.b || {})[s];
+  let h = "";
+  if (lk) h += `<span class="bandb bad" title="Locked at its ${lk[1]}% ${lk[0] === "up" ? "upper" : "lower"} circuit today (${lk[2] > 0 ? "+" : ""}${lk[2]}%). It cannot be ${lk[0] === "up" ? "bought" : "sold"} normally next morning, so it is left out of the buy lists.">${lk[0] === "up" ? "🔒 Upper circuit" : "🔒 Lower circuit"}</span>`;
+  if (b && b[0] != null && b[0] <= 5) h += `<span class="bandb ${b[0] <= 2 ? "bad" : "warn"}" title="NSE price band ${b[0]}%: the price can move only ${b[0]}% a day. Stops may not fill and exits can be trapped for days. Size small or skip.">⚠ ${b[0]}% band</span>`;
+  else if (b && b[0] === 10) h += `<span class="bandb" title="NSE price band 10% a day">10% band</span>`;
+  if (b && b[1]) h += `<span class="bandb bad" title="NSE surveillance: ${esc(b[1])}. Extra margins / trade-for-trade rules may apply.">${esc(b[1].replace(/STAGE/i, "").trim())}</span>`;
+  return h;
+};
+function decorateBands(scope) {
+  if (!BANDX) return;
+  (scope || document).querySelectorAll('a[href^="stock.html#"]:not([data-bd])').forEach(a => {
+    a.dataset.bd = "1";
+    const s = decodeURIComponent(a.getAttribute("href").split("#")[1] || "");
+    const h = bandBadge(s);
+    if (h) a.insertAdjacentHTML("afterend", h);
+  });
+}
+fetch("data/bands.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(B => {
+  if (!B) return;
+  BANDX = B;
+  decorateBands();
+  if ("MutationObserver" in window) {
+    let q = null;
+    new MutationObserver(() => { clearTimeout(q); q = setTimeout(() => decorateBands(), 60); }).observe(document.body, {childList: true, subtree: true});
+  }
 }).catch(() => {});

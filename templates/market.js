@@ -219,3 +219,16 @@ function rgDraw(R) {
       <p class="fine">Breakout = close above the 20-day high on 1.5× volume, above the 50-day line, RS 70+, stop at the breakout-day low (2-10% away). The level used each day was known the evening before. A plain breakout system only has a small edge even at Full size: your A+ rules, groups and stops are what add the rest.</p></details>`;
 }
 fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => isFail(R) ? ($("rgout").innerHTML = failNote(R)) : rgDraw(R)).catch(() => {});
+
+// stocks locked at their price band today (data/bands.json)
+fetch("data/bands.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(B => {
+  if (!B) return;
+  const L = Object.entries(B.lock || {}).sort((a, b) => Math.abs(b[1][2]) - Math.abs(a[1][2]));
+  $("circn").textContent = L.length ? L.length + " stocks" : "";
+  if (!B.ok) { $("circout").innerHTML = '<p class="warn">NSE\'s price band list could not be downloaded this time, so bands are guessed from the move (2/5/10/20%).</p>'; }
+  const up = L.filter(x => x[1][0] === "up"), dn = L.filter(x => x[1][0] === "down");
+  const row = ([s, v]) => `<tr><td><a href="stock.html#${encodeURIComponent(s)}">${esc(s)}</a></td><td class="r ${cls(v[2])}">${v[2] > 0 ? "+" : ""}${v[2]}%</td><td class="r">${v[1]}%</td></tr>`;
+  const tb = (xs, t) => xs.length ? `<h3 style="margin:10px 0 4px;font-size:15px">${t} (${xs.length})</h3><div class="scroll"><table class="mini"><thead><tr><th>Stock</th><th class="r">Today</th><th class="r">Band</th></tr></thead><tbody>${xs.slice(0, 60).map(row).join("")}</tbody></table></div>` : "";
+  $("circout").innerHTML += L.length ? tb(up, "Upper circuit (cannot be bought normally)") + tb(dn, "Lower circuit (cannot be sold normally)") + '<p class="fine">Only stocks with real trades in our list are shown. A locked stock can trade again once sellers (or buyers) appear.</p>'
+    : '<p class="fine">No stock in our list closed locked at its band today.</p>';
+}).catch(() => {});
