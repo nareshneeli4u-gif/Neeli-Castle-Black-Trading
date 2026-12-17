@@ -252,7 +252,7 @@ def build(D, url="", fz=None):
     nav = " · ".join(f"<a href='#{a}' style='color:#18181b'>{t}</a>" for a, t in (("t10", "Top 10 (study)"), ("sw", "Swing (study)"), ("pt", "Patterns"), ("po", "Positional"), ("iv", "Investment"), ("ld", "Leading sectors"), ("ck", "Cooking"), ("ip", "New IPOs"),
                                                                                     ("s2", "Stage 2 leaders"), ("sc", "All sectors"), ("ix", "NSE indices")))
     body = f"""<div style="max-width:760px;margin:0 auto;font:14px/1.5 Arial,sans-serif;color:#18181b;background:#fffdf8;padding:14px">
-<p style="font:900 24px Arial,sans-serif;margin:0">MY SECTOR DESK <span style="background:#fff0b5;padding:0 6px;border:1px solid #18181b">INDIA</span></p>
+<p style="font:900 24px Arial,sans-serif;margin:0">Naresh Neeli's <span style="background:#fff0b5;padding:0 6px;border:1px solid #18181b">Castle Black Trading</span></p>
 <p style="{small};margin:4px 0 12px">NSE closing data of {e(D.get('asof_txt'))} · {D.get('n', 0):,} stocks scanned</p>
 {frozen_box(fz, td, tr, th, thr, small, link, table)}
 <p style="font:800 15px Arial,sans-serif;margin:20px 0 6px;color:#5c5c63">STUDY / UNPROVEN · everything below is for study only and is not part of the Frozen System</p>
@@ -285,11 +285,11 @@ def build(D, url="", fz=None):
         head = "Frozen System data missing"
     elif (fz.get("switch") or {}).get("on"):
         n = len(fz.get("tonight", []))
-        head = f"Switch ON — {n} Frozen signal{'' if n == 1 else 's'}"
+        head = f"Switch ON ({n} Frozen signal{'' if n == 1 else 's'})"
     else:
-        head = "Switch OFF — 0 buys"
+        head = "Switch OFF (0 buys)"
     ns = sum(1 for x in (fz or {}).get("open", []) if x.get("sell_tomorrow"))
-    subject = f"Castle Black {dtxt}: {head}" + (f" · {ns} to sell at open" if ns else "")
+    subject = f"Naresh Neeli's Castle Black Trading — {dtxt}: {head}" + (f" · {ns} to sell at open" if ns else "")
     return subject, compact(body)
 
 
