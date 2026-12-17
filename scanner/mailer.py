@@ -41,7 +41,86 @@ def pct(x):
     return "–" if x is None else f"{x:+.1f}%"
 
 
-def build(D, url=""):
+def load_frozen(D, data_dir=None):
+    """Tonight's Frozen System output (written by frozen.py to docs/data/frozen.json). Display only: no rules here."""
+    if D.get("frozen"):
+        return D["frozen"]
+    import json
+    root = os.path.dirname(os.path.abspath(data_dir)) if data_dir else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(root, "docs", "data", "frozen.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            fz = json.load(f)
+    except Exception:
+        return None
+    if fz.get("error") or (D.get("asof") and fz.get("asof") != D.get("asof")):
+        return None
+    return fz
+
+
+def tv_sym(s):
+    return "NSE:" + s.replace("-", "_").replace("&", "_")
+
+
+def band_badge(note):
+    """Short badge for the price-band / circuit warning that frozen.py writes (information only)."""
+    if not note:
+        return ""
+    import re
+    m = re.search(r"(\d+(?:\.\d+)?)% (upper|lower) circuit", note)
+    if m:
+        txt = f"{m.group(1)}% {'UC' if m.group(2) == 'upper' else 'LC'} locked"
+    else:
+        m = re.search(r"(\d+(?:\.\d+)?)% price band", note)
+        txt = f"{m.group(1)}% band" if m else "Surveillance"
+    return (f"<span title='{e(note)}' style='background:#fdedc6;border:1px solid #b8860b;border-radius:6px;padding:0 5px;"
+            f"font-size:11px;font-weight:700;white-space:nowrap'>{e(txt)}</span>")
+
+
+def frozen_box(fz, td, tr, th, thr, small, link, table):
+    if not fz:
+        return ("<div style='border:2px solid #18181b;border-radius:12px;padding:10px 14px;margin:12px 0'>"
+                "<b style='font-size:19px'>Frozen System (Forward Test)</b><br>Tonight's Frozen System data is not available. Check the Frozen page on the dashboard.</div>")
+    sw = fz.get("switch") or {}
+    on = bool(sw.get("on"))
+    gap = sw.get("gap_pct")
+    gtxt = "" if gap is None else f" · market index {abs(gap):.1f}% {'above' if gap >= 0 else 'below'} its 50 DMA"
+    sw_html = (f"<p style='margin:6px 0'><span style='background:{'#b9e6c9' if on else '#f6c9c1'};border:1px solid #18181b;border-radius:8px;"
+               f"padding:2px 8px;font-weight:900'>Market switch {'ON' if on else 'OFF'}</span>{gtxt}"
+               + ("" if on else " · <b>no new buys tomorrow</b>") + "</p>")
+    sells = [x for x in fz.get("open", []) if x.get("sell_tomorrow")]
+    if sells:
+        sell_html = ("<p style='margin:10px 0 4px;font-weight:700'>Sell at tomorrow's open (closed below the 50 DMA)</p>" + table(
+            f"<th style='{th}'>Stock</th><th style='{thr}'>Qty</th><th style='{thr}'>Bought</th><th style='{thr}'>Close</th><th style='{thr}'>50 DMA</th><th style='{thr}'>P&amp;L</th>",
+            "".join(f"<tr><td style='{td}'>{link(x['sym'])} {band_badge(x.get('band'))}</td><td style='{tr}'>{x['qty']:,}</td><td style='{tr}'>{money(x['fill'])}</td>"
+                    f"<td style='{tr}'>{money(x['close'])}</td><td style='{tr}'>{money(x['dma50'])}</td>"
+                    f"<td style='{tr}color:{'#12784f' if x['pnl'] > 0 else '#b8322a'}'>₹{x['pnl']:,} ({x['R']:+.2f}R)</td></tr>" for x in sells)))
+    else:
+        sell_html = f"<p style='margin:8px 0'>Open paper positions to sell tomorrow: <b>none</b> ({len(fz.get('open', []))} open).</p>"
+    tn = fz.get("tonight", [])
+    if tn:
+        buy_html = (f"<p style='margin:10px 0 4px;font-weight:700'>Tonight's buy-stops in priority order ({len(tn)})"
+                    + ("" if on else " <span style='color:#b8322a'>· switch OFF: for watching only, no paper buys</span>") + "</p>" + table(
+            f"<th style='{th}'>#</th><th style='{th}'>Stock</th><th style='{thr}'>Buy-stop</th><th style='{thr}'>Don't buy above</th>"
+            f"<th style='{thr}'>2×ATR stop</th><th style='{thr}'>Paper qty</th>",
+            "".join(f"<tr><td style='{td}font-weight:700'>{i + 1}</td><td style='{td}'>{link(x['sym'])} {band_badge(x.get('band'))}"
+                    f"{' <span style=' + chr(39) + small + chr(39) + '>already held</span>' if x.get('held') else ''}</td>"
+                    f"<td style='{tr}font-weight:700'>{money(x['entry'])}</td><td style='{tr}'>{money(x['max_buy'])}</td>"
+                    f"<td style='{tr}color:#b8322a'>{money(x['stop'])} <span style='{small}'>({x['risk_pct']}%)</span></td>"
+                    f"<td style='{tr}'>{x['qty']:,}</td></tr>" for i, x in enumerate(tn))))
+        wl = ", ".join(tv_sym(x["sym"]) for x in tn)
+        buy_html += ("<p style='margin:10px 0 4px;font-weight:700'>TradingView watchlist (copy and paste)</p>"
+                     f"<p style='margin:0;font:13px/1.5 Consolas,Menlo,monospace;background:#f4f1e8;border:1px solid #d6d0c2;border-radius:6px;padding:6px 8px;word-break:break-all'>{e(wl)}</p>")
+    else:
+        buy_html = "<p style='margin:8px 0'>Tonight's Frozen signals: <b>none</b>.</p>"
+    acc = fz.get("account") or {}
+    acc_html = (f"<p style='{small};margin:10px 0 0'>Paper account: ₹{acc.get('equity', 0):,} equity · ₹{acc.get('cash', 0):,} cash · "
+                f"{acc.get('trades', 0)} closed trades since {e(fz.get('start'))}. Rules are frozen: exit is the next open after a close below the 50 DMA.</p>") if acc else ""
+    return ("<div style='border:2px solid #18181b;border-radius:12px;padding:10px 14px;margin:12px 0;background:#ffffff'>"
+            "<b style='font-size:19px'>Frozen System (Forward Test)</b>" + sw_html + sell_html + buy_html + acc_html + "</div>")
+
+
+def build(D, url="", fz=None):
     v = D.get("verdict", {}).get("now", "half")
     rg = D.get("regime")
     if rg:                                   # the tested exposure ladder decides the headline
@@ -49,7 +128,7 @@ def build(D, url=""):
     vname, vcol, vtext = VERDICT.get(v, VERDICT["half"])
     if rg:
         vname = f"{rg['label']} ({rg['level']}%)"
-        vtext = f"{rg['why']} Profit booking: {rg['rule']}"
+        vtext = f"{rg['why']}"
     td = "padding:5px 6px;border-bottom:1px solid #e3ddd0;font-size:13px;"
     tr = td + "text-align:right;white-space:nowrap;"
     th = "padding:5px 6px;border-bottom:1px solid #18181b;font-size:11px;color:#5c5c63;text-align:left;"
@@ -151,11 +230,11 @@ def build(D, url=""):
     ipo = "".join(f"<tr><td style='{td}'>{link(d['sym'])}<br><span style='{small}'>listed {e(d['listed'])} · {e(d['sector'])}</span></td>"
                   f"<td style='{td}'>{', '.join(TAGS.get(t, t) for t in d['tags']) or '–'}</td><td style='{tr}'>{money(d['close'])}</td><td style='{tr}'>{pc(d['since'])}</td>"
                   f"<td style='{tr}'>{money(d['hi_since'])}</td><td style='{tr}'>{'at high' if (d['below_hi'] or 0) <= 0 else '%.1f%%' % d['below_hi']}</td></tr>"
-                  for d in ip if d["tags"])
+                  for d in sorted((d for d in ip if d["tags"]), key=lambda d: -(d.get("score") or 0))[:25])   # best 25 here, all on the dashboard
     ipo = table(f"<th style='{th}'>Stock</th><th style='{th}'>Sign</th><th style='{thr}'>Close</th><th style='{thr}'>Since listing</th>"
                 f"<th style='{thr}'>Breakout level</th><th style='{thr}'>Away</th>", ipo) if ipo else "<p>No recent listing is in a setup today.</p>"
 
-    # Stage 2 leaders (top 40 here, all in the attachment)
+    # Stage 2 leaders (top 25 here, all on the dashboard)
     st = D.get("stage2", [])
     st2 = "".join(f"<tr><td style='{td}'>{link(r['sym'])}<br><span style='{small}'>{e(r['sector'])}</span></td><td style='{tr}'>{r.get('rs') or '–'}</td>"
                   f"<td style='{tr}'>{pc(r['r21'])}</td><td style='{tr}'>{pct(r['from_high'])}</td><td style='{tr}'>{'above' if (r['below'] or 0) <= 0 else '%.1f%%' % r['below']}</td>"
@@ -170,18 +249,20 @@ def build(D, url=""):
 
     btn = (f"<p style='margin:16px 0'><a href='{e(url)}' style='background:#fff0b5;color:#18181b;border:1px solid #18181b;border-radius:10px;"
            f"padding:9px 14px;font-weight:700;text-decoration:none'>Open the dashboard with charts</a></p>") if url else ""
-    nav = " · ".join(f"<a href='#{a}' style='color:#18181b'>{t}</a>" for a, t in (("t10", "Top 10"), ("sw", "Swing setups"), ("pt", "Patterns"), ("po", "Positional"), ("iv", "Investment"), ("ld", "Leading sectors"), ("ck", "Cooking"), ("ip", "New IPOs"),
+    nav = " · ".join(f"<a href='#{a}' style='color:#18181b'>{t}</a>" for a, t in (("t10", "Top 10 (study)"), ("sw", "Swing (study)"), ("pt", "Patterns"), ("po", "Positional"), ("iv", "Investment"), ("ld", "Leading sectors"), ("ck", "Cooking"), ("ip", "New IPOs"),
                                                                                     ("s2", "Stage 2 leaders"), ("sc", "All sectors"), ("ix", "NSE indices")))
     body = f"""<div style="max-width:760px;margin:0 auto;font:14px/1.5 Arial,sans-serif;color:#18181b;background:#fffdf8;padding:14px">
 <p style="font:900 24px Arial,sans-serif;margin:0">MY SECTOR DESK <span style="background:#fff0b5;padding:0 6px;border:1px solid #18181b">INDIA</span></p>
 <p style="{small};margin:4px 0 12px">NSE closing data of {e(D.get('asof_txt'))} · {D.get('n', 0):,} stocks scanned</p>
+{frozen_box(fz, td, tr, th, thr, small, link, table)}
+<p style="font:800 15px Arial,sans-serif;margin:20px 0 6px;color:#5c5c63">STUDY / UNPROVEN · everything below is for study only and is not part of the Frozen System</p>
 <div style="background:{vcol};border:1px solid #18181b;border-radius:12px;padding:10px 14px">
-<b style="font-size:19px">Should you trade tomorrow? {vname}</b><br>{vtext}</div>
+<b style="font-size:19px">Exposure: {vname}</b> <span style='background:#ececec;border:1px solid #8a8a8a;border-radius:6px;padding:0 6px;font:700 11px Arial,sans-serif;color:#5c5c63;text-transform:none;vertical-align:middle'>Unproven: for study only</span><br>{vtext}</div>
 <p style="margin:12px 0 4px"><b>Market mood: {e(dict(D.get('reads', [])).get(D.get('read'), D.get('read')))}.</b> {e(D.get('lede'))}</p>
 {snap}{btn}<p style="font-size:13px">Jump to: {nav}</p>
-<p id="t10" style="{h2}">★ Top 10 breakout setups</p>
+<p id="t10" style="{h2}">★ Top 10 breakout setups <span style='background:#ececec;border:1px solid #8a8a8a;border-radius:6px;padding:0 6px;font:700 11px Arial,sans-serif;color:#5c5c63;text-transform:none;vertical-align:middle'>Unproven: for study only</span></p>
 <p style="{small}">The most complete setups in the whole market, checked against: leading sector, Stage 2, linear price structure, tight contraction near the pivot, volume near key levels, above the 10/21/50-day EMAs. At most 2 per sector.</p>{t10_html}
-<p id="sw" style="{h2}">Swing setups for the next session ({len(sw)})</p>
+<p id="sw" style="{h2}">Swing setups for the next session ({len(sw)}) <span style='background:#ececec;border:1px solid #8a8a8a;border-radius:6px;padding:0 6px;font:700 11px Arial,sans-serif;color:#5c5c63;text-transform:none;vertical-align:middle'>Unproven: for study only</span></p>
 <p style="{small}">Breakout = cleared its 40-day high on volume: buy on follow-through above today's high. Near pivot = tight just under its high: buy only if price crosses the pivot. Pullback = strong stock resting on its 10/21/50 EMA: buy above today's high. ⚠ = wide stop, use a smaller size.</p>
 {sw_html}
 <p id="pt" style="{h2}">Chart patterns</p><p style="{small}">Your patterns: Launch-Rest-Release, falling channel breakout, horizontal breakout + retest (also at the 50 EMA), rectangle breakout, and the PARAS-type launch + coil. Open the Patterns page to see the lines drawn on each chart.</p>{pat_html}
@@ -189,13 +270,26 @@ def build(D, url=""):
 <p id="iv" style="{h2}">Investment: months to years (monthly candles)</p><p style="{small}">Long-term ideas to study further. Buy zone = between the 10-month line and today's price. Review if a month closes below the 20-month line.</p>{inv_html}
 <p id="ld" style="{h2}">Leading sectors</p><ol style="padding-left:20px;margin:0">{lead}</ol>
 <p id="ck" style="{h2}">Cooking: early setups to watch ({len(D.get('cooking', []))})</p><p style="{small}">Not buy signals yet. Watch them; act only when they tighten near the pivot or break out on volume.</p>{cook}
-<p id="ip" style="{h2}">New IPOs ({sum(1 for d in ip if d['tags'])} in a setup, {len(ip)} recent listings)</p>{ipo}
+<p id="ip" style="{h2}">New IPOs ({sum(1 for d in ip if d['tags'])} in a setup, {len(ip)} recent listings{', best 25 shown' if sum(1 for d in ip if d['tags']) > 25 else ''})</p>{ipo}
 <p id="s2" style="{h2}">Stage 2 leaders (top 25 of {len(st)})</p>{st2}
 <p id="sc" style="{h2}">All sectors ranked</p>{secs}
 {f'<p id="ix" style="{h2}">NSE sector indices (top 15)</p>' + ix if ix else ''}
-{btn}<p style="{small}">Full lists are attached as CSV files (open with Excel or Google Sheets). For study only. Not buy or sell advice. Always check the chart before you trade.</p></div>"""
-    v_short = {"cash": "Cash", "half": "Half size", "full": "Full size"}.get(v, v)
-    subject = f"Castle Black Trading {D.get('asof_txt')}: {v_short} · Top 10 + {len(sw)} swing setups · {len(D.get('cooking', []))} cooking"
+{btn}<p style="{small}">Full lists are on the dashboard. For study only. Not buy or sell advice. Always check the chart before you trade.</p></div>"""
+    import datetime as _dt
+    try:
+        day = _dt.datetime.strptime(D.get("asof", ""), "%Y-%m-%d")
+        dtxt = f"{day.day} {day:%b}"
+    except Exception:
+        dtxt = str(D.get("asof_txt") or "")
+    if not fz:
+        head = "Frozen System data missing"
+    elif (fz.get("switch") or {}).get("on"):
+        n = len(fz.get("tonight", []))
+        head = f"Switch ON — {n} Frozen signal{'' if n == 1 else 's'}"
+    else:
+        head = "Switch OFF — 0 buys"
+    ns = sum(1 for x in (fz or {}).get("open", []) if x.get("sell_tomorrow"))
+    subject = f"Castle Black {dtxt}: {head}" + (f" · {ns} to sell at open" if ns else "")
     return subject, compact(body)
 
 
@@ -209,47 +303,6 @@ def compact(body):
     body = pat.sub(lambda m: f'class="{names[m.group(2)]}"' if m.group(2) in names else m.group(0), body)
     css = "".join(f".{n}{{{st}}}" for st, n in names.items())
     return f"<html><head><style>{css}</style></head><body style='margin:0;background:#fffdf8'>{body}</body></html>"
-
-
-def attachments(D):
-    """The complete lists as CSV files."""
-    import csv
-    import io
-    out = {}
-    def put(name, cols, rows):
-        b = io.StringIO()
-        w = csv.writer(b)
-        w.writerow([c[0] for c in cols])
-        for r in rows:
-            w.writerow([c[1](r) for c in cols])
-        out[name] = "﻿" + b.getvalue()   # the BOM makes Excel read ₹ and names correctly
-    g = lambda k: (lambda r: r.get(k))
-    put("swing_setups.csv", [("Symbol", g("sym")), ("Setup", lambda r: KIND.get(r["kind"])), ("Sector", g("sector")), ("Top 7 sector", g("top")),
-        ("Close", g("close")), ("Buy above", lambda r: r["plan"]["entry"]), ("Stop", lambda r: r["plan"]["stop"]), ("Risk %", lambda r: r["plan"]["risk"]),
-        ("Target 2R", lambda r: r["plan"]["t2"]), ("Target 3R", lambda r: r["plan"]["t3"]), ("RS", g("rs")), ("Score", g("score")), ("10d range %", g("rng10")),
-        ("Volume vs avg", g("vdry")), ("Trend straightness", g("r2")), ("From 52W high %", g("from_high")), ("Why", g("why"))], D.get("swing", []))
-    put("positional.csv", [("Symbol", g("sym")), ("Sector", g("sector")), ("Weekly setup", lambda r: ", ".join(r["tags"])), ("Weekly close", g("close")),
-        ("Buy above", lambda r: r["plan"]["entry"]), ("Stop", lambda r: r["plan"]["stop"]), ("Risk %", lambda r: r["plan"]["risk"]), ("Target 2R", lambda r: r["plan"]["t2"]),
-        ("RS", g("rs")), ("6-month return %", g("w26")), ("From 52W high %", g("w52hi")), ("Score", g("score")), ("Notes", lambda r: " | ".join(r["notes"]))], D.get("positional", []))
-    put("investment.csv", [("Symbol", g("sym")), ("Sector", g("sector")), ("Monthly picture", lambda r: ", ".join(r["tags"])), ("Close", g("close")),
-        ("Buy zone from", lambda r: r["zone"][0]), ("Buy zone to", lambda r: r["zone"][1]), ("Review below (20-month MA)", g("exit")), ("Yearly growth %", g("cagr")),
-        ("Last 12 months %", g("r12")), ("Worst drop 2y %", g("mdd")), ("From ~4y high %", g("from_hi")), ("Score", g("score")), ("Notes", lambda r: " | ".join(r["notes"]))], D.get("invest", []))
-    PN2 = {"launch_rest": "Launch, Rest, Release", "launch_coil": "Launch + coil (PARAS type)", "falling_channel": "Falling channel breakout", "retest": "Breakout + retest",
-           "retest_ema": "Breakout + retest at 50 EMA", "rectangle": "Rectangle breakout"}
-    put("patterns.csv", [("Symbol", g("sym")), ("Pattern", lambda r: PN2.get(r["p"], r["p"])), ("Status", lambda r: "Early" if r["early"] else "Confirmed today"),
-        ("Sector", g("sector")), ("Close", g("close")), ("Trigger", lambda r: r["plan"]["entry"]), ("Stop", lambda r: r["plan"]["stop"]),
-        ("Risk %", lambda r: r["plan"]["risk"]), ("Pattern target", lambda r: r["plan"]["target"]), ("RS", g("rs")), ("Score", g("score")), ("Note", g("note"))], D.get("patterns", []))
-    put("cooking.csv", [("Symbol", g("sym")), ("Sector", g("sector")), ("Signs", lambda r: ", ".join(TAGS.get(t, t) for t in r["tags"])), ("What to wait for", g("watch")),
-        ("Pivot", g("pivot")), ("% below pivot", g("below")), ("RS", g("rs")), ("Score", g("score")), ("Notes", lambda r: " | ".join(r["notes"]))], D.get("cooking", []))
-    put("stage2_leaders.csv", [("Symbol", g("sym")), ("Sector", g("sector")), ("RS", g("rs")), ("Score", g("score")), ("Close", g("close")), ("1D %", g("chg")),
-        ("1W %", g("r5")), ("1M %", g("r21")), ("3M %", g("r63")), ("From 52W high %", g("from_high")), ("% below pivot", g("below")), ("10d range %", g("rng10")),
-        ("Volume vs avg", g("vdry")), ("Trend straightness", g("r2")), ("Rs Cr a day", g("turn"))], D.get("stage2", []))
-    put("sectors.csv", [("Rank", g("rank")), ("Sector", g("name")), ("Score", g("score")), ("Rank last week", g("was")), ("Stage 2 %", g("st2")), ("Near high %", g("nh")),
-        ("Avg RS", g("rs")), ("1D %", g("r1")), ("1W %", g("r5")), ("1M %", g("r21")), ("3M %", g("r63")), ("Stocks", g("n"))], D.get("sectors", []))
-    put("new_ipos.csv", [("Symbol", g("sym")), ("Sector", g("sector")), ("Listed", g("listed")), ("Days", g("days")), ("Listing price", g("list_px")), ("Close", g("close")),
-        ("Since listing %", g("since")), ("High since listing", g("hi_since")), ("% under high", g("below_hi")), ("Signs", lambda r: ", ".join(TAGS.get(t, t) for t in r["tags"])),
-        ("Score", g("score"))], D.get("ipos", []))
-    return out
 
 
 def maybe_send(D, data_dir):
@@ -266,7 +319,7 @@ def maybe_send(D, data_dir):
     if last == key or last == D["asof"] + "|complete" or last == D["asof"]:     # (plain date = sent by the older version)
         return f"email for {D['asof']} already sent"
     resend = last.startswith(D["asof"])          # sent earlier today with partial data: send the corrected one
-    subject, body = build(D, site_url())
+    subject, body = build(D, site_url(), load_frozen(D, data_dir))
     if resend:
         subject = "Updated: " + subject
     if not complete:
@@ -275,10 +328,6 @@ def maybe_send(D, data_dir):
     msg = MIMEMultipart("mixed")
     msg["Subject"], msg["From"], msg["To"] = subject, user, to
     msg.attach(MIMEText(body, "html", "utf-8"))
-    for name, text in attachments(D).items():
-        part = MIMEText(text, "csv", "utf-8")
-        part.add_header("Content-Disposition", "attachment", filename=f"{D['asof']}_{name}")
-        msg.attach(part)
     pw = pw.replace(" ", "")
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
         s.login(user, pw)
