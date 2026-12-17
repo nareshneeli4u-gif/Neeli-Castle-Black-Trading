@@ -6,41 +6,38 @@
  "best": [
   {
    "live_rule_list": [
-    "GOKEX",
     "ONEPOINT",
-    "NELCAST",
     "JUBLPHARMA",
-    "ENDURANCE",
-    "SETL",
-    "ETERNAL",
+    "RKFORGE",
     "MANAKCOAT",
-    "SUDEEPPHRM",
-    "ROTO",
-    "CHEMPLASTS",
-    "CMLL",
-    "NEULANDLAB",
-    "APLLTD",
+    "MINDACORP",
+    "KIRLPNU",
+    "GALAPREC",
+    "CRAFTSMAN",
+    "APEX",
     "SYMBIOTEC",
-    "SAKSOFT",
-    "DCW",
-    "ADFFOODS",
-    "MMFL",
-    "SPAL",
-    "STUDDS",
+    "ENDURANCE",
     "AARTIPHARM",
-    "TATACOMM",
-    "FAZE3Q",
-    "IVALUE",
+    "PARADEEP",
+    "AJAXENGG",
+    "CHEMPLASTS",
+    "NEULANDLAB",
+    "HPL",
+    "ADFFOODS",
     "SHILPAMED",
+    "ROTO",
     "TRIDENT",
-    "VARMORA",
-    "QUADFUTURE",
+    "IVALUE",
+    "STUDDS",
+    "CMLL",
     "HIKAL",
-    "NAUKRI",
-    "BANCOINDIA",
+    "DCW",
+    "VARMORA",
+    "SHRIPISTON",
+    "TATACOMM",
     "MOBIKWIK"
    ],
-   "live_total": 33,
+   "live_total": 30,
    "live_matched": []
   },
   {
@@ -605,6 +602,59 @@
    }
   },
   {
+   "f1": 0.411,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": false,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": null,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "50",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 10,
+     "of": 15,
+     "total": 34,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "INDNIPPON",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF",
+      "URBANCO"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 12,
+     "of": 20,
+     "total": 38,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "SANATHAN",
+      "SYNCOMF",
+      "TRIVENI",
+      "URBANCO"
+     ]
+    }
+   }
+  },
+  {
    "f1": 0.408,
    "rules": {
     "trend": "t_10_20_50",
@@ -701,59 +751,6 @@
    }
   },
   {
-   "f1": 0.407,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": false,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": null,
-    "bovol": 2.0,
-    "v19": 1.15,
-    "rsi": "50",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 10,
-     "of": 15,
-     "total": 34,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "INDNIPPON",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF",
-      "URBANCO"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 12,
-     "of": 20,
-     "total": 39,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RAYMOND",
-      "SANATHAN",
-      "SYNCOMF",
-      "TRIVENI",
-      "URBANCO"
-     ]
-    }
-   }
-  },
-  {
    "f1": 0.404,
    "rules": {
     "trend": "t_10_20_50",
@@ -806,6 +803,104 @@
       "TECHM",
       "TRIVENI",
       "URBANCO"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.404,
+   "rules": {
+    "trend": "t_10_20_50",
+    "t200": false,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "50",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 25,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 10,
+     "of": 20,
+     "total": 29,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "SANATHAN",
+      "TRIVENI"
+     ]
+    }
+   }
+  },
+  {
+   "f1": 0.404,
+   "rules": {
+    "trend": "t_20_50",
+    "t200": false,
+    "bo": "candle5",
+    "bowin": 5,
+    "bomin": 2,
+    "hold": -3.0,
+    "bovol": 2.0,
+    "v19": 1.15,
+    "rsi": "50",
+    "f20": 21
+   },
+   "days": {
+    "2026-12-08": {
+     "matched": 8,
+     "of": 15,
+     "total": 25,
+     "names": [
+      "ANDHRSUGAR",
+      "DWARKESH",
+      "GMMPFAUDLR",
+      "HEGAM",
+      "KRISHNADEF",
+      "MTARTECH",
+      "SHYAMMETL",
+      "SYNCOMF"
+     ]
+    },
+    "2026-12-09": {
+     "matched": 10,
+     "of": 20,
+     "total": 29,
+     "names": [
+      "GMMPFAUDLR",
+      "HEGAM",
+      "JYOTICNC",
+      "KAPSTON",
+      "KRISHNADEF",
+      "PARAGMILK",
+      "RACLGEAR",
+      "RAYMOND",
+      "SANATHAN",
+      "TRIVENI"
      ]
     }
    }
@@ -964,110 +1059,6 @@
       "PARAGMILK",
       "RACLGEAR",
       "RAYMOND",
-      "RBA",
-      "REGAAL",
-      "SANATHAN",
-      "TECHM",
-      "TRIVENI"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.403,
-   "rules": {
-    "trend": "t_10_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": -3.0,
-    "bovol": 2.0,
-    "v19": null,
-    "rsi": "ma",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 8,
-     "of": 15,
-     "total": 28,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 13,
-     "of": 20,
-     "total": 40,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "ORCHPHARMA",
-      "PARAGMILK",
-      "RACLGEAR",
-      "RBA",
-      "REGAAL",
-      "SANATHAN",
-      "TECHM",
-      "TRIVENI"
-     ]
-    }
-   }
-  },
-  {
-   "f1": 0.403,
-   "rules": {
-    "trend": "t_20_50",
-    "t200": true,
-    "bo": "candle5",
-    "bowin": 5,
-    "bomin": 2,
-    "hold": -3.0,
-    "bovol": 2.0,
-    "v19": null,
-    "rsi": "ma",
-    "f20": 21
-   },
-   "days": {
-    "2026-12-08": {
-     "matched": 8,
-     "of": 15,
-     "total": 28,
-     "names": [
-      "ANDHRSUGAR",
-      "DWARKESH",
-      "GMMPFAUDLR",
-      "HEGAM",
-      "KRISHNADEF",
-      "MTARTECH",
-      "SHYAMMETL",
-      "SYNCOMF"
-     ]
-    },
-    "2026-12-09": {
-     "matched": 13,
-     "of": 20,
-     "total": 40,
-     "names": [
-      "GMMPFAUDLR",
-      "HEGAM",
-      "JYOTICNC",
-      "KAPSTON",
-      "KRISHNADEF",
-      "ORCHPHARMA",
-      "PARAGMILK",
-      "RACLGEAR",
       "RBA",
       "REGAAL",
       "SANATHAN",

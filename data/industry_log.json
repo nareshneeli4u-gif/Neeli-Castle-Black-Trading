@@ -6,7 +6,7 @@
   403
  ],
  "bse_code": 200,
- "bse_rows": 5169,
+ "bse_rows": 5170,
  "bse_sample": [
   {
    "SCRIP_CD": "500002",
@@ -20,7 +20,7 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/abb-india-ltd/abb/500002/",
    "Issuer_Name": "ABB India Limited",
-   "Mktcap": "157762.61"
+   "Mktcap": "159463.17"
   },
   {
    "SCRIP_CD": "500003",
@@ -34,17 +34,17 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/aegis-logistics-ltd/aegislog/500003/",
    "Issuer_Name": "Aegis Logistics Ltd.",
-   "Mktcap": "51280.46"
+   "Mktcap": "53073.71"
   }
  ],
- "bse_matched_codes": 148,
+ "bse_matched_codes": 151,
  "bse_quote_sample": {
-  "SecurityId": "SBIBANKNIF",
+  "SecurityId": "LALBABA",
   "Grp_Index": "B",
-  "FaceVal": "10.00",
-  "SecurityCode": "590137",
-  "ISIN": "INF200KA1580",
-  "Industry": "-",
+  "FaceVal": "5.00",
+  "SecurityCode": "545066",
+  "ISIN": "INE1EEP01028",
+  "Industry": "Other Industrial Products",
   "Group": "B",
   "Index": "",
   "PAIDUP_VALUE": "",
@@ -55,11 +55,11 @@
   "NPM": "-",
   "PB": "-",
   "ROE": "-",
-  "Sector": "",
-  "IndustryNew": "",
-  "IGroup": "",
-  "ISubGroup": "",
-  "IShow": "0",
+  "Sector": "Industrials",
+  "IndustryNew": "Capital Goods",
+  "IGroup": "Industrial Products",
+  "ISubGroup": "Other Industrial Products",
+  "IShow": "1",
   "SetlType": "T+1",
   "COName": "",
   "Contact": "",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 0 stocks from BSE stock pages"
+ "bse": "classified 3 stocks from BSE stock pages"
 }
