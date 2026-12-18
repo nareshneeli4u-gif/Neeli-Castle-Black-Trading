@@ -6,7 +6,7 @@
   403
  ],
  "bse_code": 200,
- "bse_rows": 5170,
+ "bse_rows": 5171,
  "bse_sample": [
   {
    "SCRIP_CD": "500002",
@@ -20,7 +20,7 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/abb-india-ltd/abb/500002/",
    "Issuer_Name": "ABB India Limited",
-   "Mktcap": "159463.17"
+   "Mktcap": "159097.63"
   },
   {
    "SCRIP_CD": "500003",
@@ -34,17 +34,17 @@
    "Segment": "Equity",
    "NSURL": "https://www.bseindia.com/stock-share-price/aegis-logistics-ltd/aegislog/500003/",
    "Issuer_Name": "Aegis Logistics Ltd.",
-   "Mktcap": "53073.71"
+   "Mktcap": "55953.55"
   }
  ],
- "bse_matched_codes": 151,
+ "bse_matched_codes": 150,
  "bse_quote_sample": {
-  "SecurityId": "LALBABA",
+  "SecurityId": "ATOMBERG",
   "Grp_Index": "B",
-  "FaceVal": "5.00",
-  "SecurityCode": "545066",
-  "ISIN": "INE1EEP01028",
-  "Industry": "Other Industrial Products",
+  "FaceVal": "10.00",
+  "SecurityCode": "545070",
+  "ISIN": "INE0PF101013",
+  "Industry": "Household Appliances",
   "Group": "B",
   "Index": "",
   "PAIDUP_VALUE": "",
@@ -55,10 +55,10 @@
   "NPM": "-",
   "PB": "-",
   "ROE": "-",
-  "Sector": "Industrials",
-  "IndustryNew": "Capital Goods",
-  "IGroup": "Industrial Products",
-  "ISubGroup": "Other Industrial Products",
+  "Sector": "Consumer Discretionary",
+  "IndustryNew": "Consumer Durables",
+  "IGroup": "Consumer Durables",
+  "ISubGroup": "Household Appliances",
   "IShow": "1",
   "SetlType": "T+1",
   "COName": "",
@@ -76,5 +76,5 @@
   "ConPB": null,
   "ConROE": null
  },
- "bse": "classified 3 stocks from BSE stock pages"
+ "bse": "classified 2 stocks from BSE stock pages"
 }
