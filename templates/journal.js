@@ -12,7 +12,10 @@ const COST = (e, x, q) => e * q * 0.00119 + x * q * 0.001035 + 15.93;      // ro
 const R = t => (t.exit - t.entry) / (t.entry - t.stop);
 const PNL = t => (t.exit - t.entry) * t.qty - COST(t.entry, t.exit, t.qty);
 const fresh = id => { const o = $(id), n = o.cloneNode(false); o.replaceWith(n); return n; };
-const closed = () => J.filter(t => t.exit != null && t.exit !== "");
+// System / account filter (old trades saved before these fields existed have none: they show under "All" only)
+const JF = {sys: store("msd-jsys") || "", acct: store("msd-jacct") || ""};
+const inView = t => (!JF.sys || t.system === JF.sys) && (!JF.acct || t.acct === JF.acct);
+const closed = () => J.filter(t => t.exit != null && t.exit !== "" && inView(t));
 
 // ---------- add form
 const F = $("f");
@@ -20,9 +23,14 @@ F.date.value = today();
 try {
   const h = JSON.parse(sessionStorage.getItem("msd-j") || "null");
   if (h) {
-    F.sym.value = h.sym; F.entry.value = h.entry; F.stop.value = h.stop; F.qty.value = h.qty || ""; F.mode.value = h.mode || "full"; F.sector.value = h.sector || "";
+    F.sym.value = h.sym; F.entry.value = h.entry; F.stop.value = h.stop; F.qty.value = h.qty || ""; F.mode.value = h.mode || ""; F.sector.value = h.sector || "";
+    const fromFz = h.system === "Frozen";
+    F.system.value = h.system || "A+";                       // came from an A+ card unless the Frozen page said otherwise
+    if (h.acct) F.acct.value = h.acct;
+    F.aplus.value = fromFz ? "na" : "yes";
+    if (fromFz && ![...F.setup.options].some(o => o.value === h.setup)) F.setup.insertAdjacentHTML("afterbegin", `<option>${esc(h.setup)}</option>`);
     if ([...F.setup.options].some(o => o.value === h.setup)) F.setup.value = h.setup;
-    sessionStorage.removeItem("msd-j"); $("fmsg").textContent = "Filled from the A+ list. Check the numbers, then save.";
+    sessionStorage.removeItem("msd-j"); $("fmsg").textContent = fromFz ? "Filled from the Frozen page as Frozen · Paper. Check the numbers, then save." : "Filled from the A+ list as A+. Pick Paper or Live, check the numbers, then save.";
   }
 } catch (e) {}
 function riskLine() {
@@ -41,7 +49,7 @@ function riskLine() {
 F.addEventListener("submit", ev => {
   ev.preventDefault();
   const t = {id: F.id.value || String(Date.now()), date: F.date.value, sym: F.sym.value.trim().toUpperCase(), setup: F.setup.value, aplus: F.aplus.value,
-    mode: F.mode.value, entry: +F.entry.value, stop: +F.stop.value, qty: Math.round(+F.qty.value), why: F.why.value.trim(), sector: F.sector.value};
+    system: F.system.value, acct: F.acct.value, mode: F.mode.value, entry: +F.entry.value, stop: +F.stop.value, qty: Math.round(+F.qty.value), why: F.why.value.trim(), sector: F.sector.value};
   if (!(t.entry > t.stop)) { toast("The stop must be below the buy price"); return; }
   const i = J.findIndex(x => x.id === t.id);
   if (i >= 0) J[i] = {...J[i], ...t}; else J.push(t);
@@ -52,10 +60,10 @@ F.addEventListener("submit", ev => {
 
 // ---------- open trades with a close form
 function drawOpen() {
-  const O = J.filter(t => t.exit == null || t.exit === "");
+  const O = J.filter(t => (t.exit == null || t.exit === "") && inView(t));
   $("openn").textContent = O.length;
   $("opens").innerHTML = O.length ? O.map(t => `<div class="jo" data-id="${t.id}">
-      <div><b><a href="${tvUrl(t.sym)}" target="_blank" rel="noopener">${esc(t.sym)}</a></b> <span class="tag">${esc(t.setup)}</span> ${t.aplus === "no" ? '<span class="tag k-out">not A+</span>' : ""}
+      <div><b><a href="${tvUrl(t.sym)}" target="_blank" rel="noopener">${esc(t.sym)}</a></b> <span class="tag">${esc(t.setup)}</span> ${t.aplus === "no" ? '<span class="tag k-out">not A+</span>' : ""}${t.system ? ` <span class="tag">${esc(t.system)}</span>` : ""}${t.acct ? ` <span class="tag ${t.acct === "Live" ? "k-breakout" : ""}">${esc(t.acct)}</span>` : ""}
       <div class="fine" style="margin:2px 0 0">Bought ${esc(t.date)} · ${t.qty} @ ₹${n2(t.entry)} · stop ₹${n2(t.stop)} · risk ${inr((t.entry - t.stop) * t.qty)}</div></div>
       <div class="jx"><input type="number" step="any" placeholder="Sold at ₹" class="xp"><input type="date" class="xd" value="${today()}">
       <select class="xr">${XR.map(r => `<option>${r}</option>`).join("")}</select>
@@ -70,7 +78,7 @@ $("opens").addEventListener("click", e => {
     t.exit = x; t.xdate = row.querySelector(".xd").value; t.xreason = row.querySelector(".xr").value;
     save(); drawAll(); toast(`Closed: ${R(t) >= 0 ? "+" : ""}${R(t).toFixed(2)}R`);
   } else if (e.target.closest("[data-edit]")) {
-    ["id", "date", "sym", "setup", "aplus", "mode", "entry", "stop", "qty", "why", "sector"].forEach(k => { if (F[k]) F[k].value = t[k] ?? ""; });
+    ["id", "date", "sym", "setup", "aplus", "system", "acct", "mode", "entry", "stop", "qty", "why", "sector"].forEach(k => { if (F[k]) F[k].value = t[k] ?? ""; });
     riskLine(); location.hash = "#new";
   } else if (e.target.closest("[data-del]")) {
     if (confirm(`Delete ${t.sym} from the journal?`)) { J = J.filter(x => x.id !== t.id); save(); drawAll(); }
@@ -135,23 +143,36 @@ function drawStats() {
 }
 
 // ---------- all trades + backup
-const COLS = ["id", "date", "sym", "setup", "aplus", "mode", "entry", "stop", "qty", "why", "sector", "exit", "xdate", "xreason", "mistake", "lesson"];
+const COLS = ["id", "date", "sym", "setup", "aplus", "system", "acct", "mode", "entry", "stop", "qty", "why", "sector", "exit", "xdate", "xreason", "mistake", "lesson"];
 function drawAllT() {
-  $("alln").textContent = J.length;
+  $("alln").textContent = J.filter(inView).length + (J.filter(inView).length < J.length ? ` of ${J.length}` : "");
   table(fresh("tt"), [
-    {k: "date", t: "Date"}, {k: "sym", t: "Stock", cl: () => "nm"}, {k: "setup", t: "Setup"},
+    {k: "date", t: "Date"}, {k: "sym", t: "Stock", cl: () => "nm"}, {k: "system", t: "System", f: r => esc(r.system || "–")}, {k: "acct", t: "Account", f: r => esc(r.acct || "–")}, {k: "setup", t: "Setup"},
     {k: "entry", t: "Buy", r: 1, f: r => n2(r.entry)}, {k: "stop", t: "Stop", r: 1, f: r => n2(r.stop)}, {k: "qty", t: "Qty", r: 1},
     {k: "exit", t: "Sold", r: 1, f: r => r.exit ? n2(r.exit) : "open"},
     {k: "rr", t: "R", r: 1, f: r => r.rr == null ? "–" : `<span class="${cls(r.rr)}">${r.rr.toFixed(2)}</span>`},
     {k: "pp", t: "₹ result", r: 1, f: r => r.pp == null ? "–" : `<span class="${cls(r.pp)}">${inr(r.pp)}</span>`},
     {k: "mistake", t: "Review", f: r => r.mistake ? esc(MN[r.mistake] || "") : ""},
-  ], J.map(t => ({...t, rr: t.exit ? R(t) : null, pp: t.exit ? PNL(t) : null})), "date");
+  ], J.filter(inView).map(t => ({...t, rr: t.exit ? R(t) : null, pp: t.exit ? PNL(t) : null})), "date");
 }
 const csvq = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 $("exp").addEventListener("click", () => {
   const txt = [COLS.join(","), ...J.map(t => COLS.map(k => csvq(t[k])).join(","))].join("\n")
     + "\n#process," + csvq(JSON.stringify(PR));
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type: "text/csv"})); a.download = `trade-journal-${today()}.csv`; a.click();
+  store("msd-lastbk", String(Date.now())); drawBackup();
+});
+function drawBackup() {
+  const t = +(store("msd-lastbk") || 0), d = t ? Math.floor((Date.now() - t) / 864e5) : null;
+  $("lastbk").innerHTML = d == null ? '<span class="warn" style="padding:0 4px">Last backup: never</span>'
+    : `Last backup: ${d === 0 ? "today" : d === 1 ? "1 day ago" : d + " days ago"}${d >= 7 ? ' <span class="warn" style="padding:0 4px">time for a new one</span>' : ""}`;
+}
+drawBackup();
+// system / account filter buttons
+[["jsys", "sys", "msd-jsys"], ["jacct", "acct", "msd-jacct"]].forEach(([id, k, key]) => {
+  $(id).querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === JF[k]));
+  $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; JF[k] = b.dataset.v; store(key, JF[k]);
+    $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawAll(); });
 });
 function parseCSV(txt) {
   const rows = []; let row = [], f = "", q = false;

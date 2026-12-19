@@ -30,7 +30,7 @@
   <div id="moves"></div>
   <button type="button" class="pill" id="mvmore" hidden>Show more</button>
   <details class="fsrc"><summary>Who is tracked</summary><div id="mvwho"></div></details>
-  <p class="fine">Sources: NSE's official daily bulk and block deal files (every trade over 0.5% of a company, or ₹10 Cr+ in the block window, with the buyer's or seller's name), exchange filings and business news. Same-day buy-and-sell traders are left out.</p>
+  <p class="fine">Sources: NSE's official daily bulk and block deal files (every trade over 0.5% of a company, or ₹10 Cr+ in the block window, with the buyer's or seller's name), exchange filings and business news. Same-day buy-and-sell traders are left out. A trade NSE lists in both its bulk and block files is shown once, and 3 or more block-deal tranches in one stock on the same day and side are grouped into one row (tap "Show trades" to open them).</p>
 </section>
 
 <section class="sec" id="faccum" style="--acc:var(--up);--ic:'▲'">
@@ -56,7 +56,7 @@
 
 <section class="sec" id="ffeed" style="--acc:var(--c);--ic:'≡'">
   <div class="sh"><h2>All news, sorted <span class="cnt" id="feedn"></span></h2></div>
-  <p class="desc">Company filings from BSE plus business news, RBI, SEBI and government releases, collected every evening. Each item is marked <span class="fl pos">Positive</span> <span class="fl neg">Negative</span> <span class="fl sec">Sector news</span> <span class="fl neu">Neutral</span> or <span class="fl rev">Read yourself</span>. Routine filings (trading window, meeting notices, certificates) are hidden.</p>
+  <p class="desc">Company filings from BSE plus business news, RBI, SEBI and government releases, collected every evening. Each item is marked <span class="fl pos">Positive</span> <span class="fl neg">Negative</span> <span class="fl sec">Sector news</span> <span class="fl neu">Neutral</span> or <span class="fl rev">Read yourself</span>. Routine filings (trading window, meeting notices, certificates) and non-market releases (PIB political or cultural notes, BBC lifestyle stories) are hidden. Obituaries, "stocks to watch" round-ups, product launches and sports-team stakes are marked Neutral, and a broker giving a call on another company is not tagged as news about the broker's own stock.</p>
   <div class="filters" id="labf"></div>
   <div class="filters">
     <select id="scopef" aria-label="Kind of news"><option value="">All kinds</option><option value="company">Company news &amp; filings</option><option value="market">Market news</option><option value="macro">RBI, SEBI &amp; government</option><option value="global">World</option></select>

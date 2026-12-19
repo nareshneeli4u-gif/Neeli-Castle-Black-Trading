@@ -13,16 +13,17 @@ function fzDraw(F) {
 
   // tonight's signals
   const T = F.tonight || [];
+  window.__FZT = T;
   $("fzn").textContent = T.length ? T.length + (T.length === 1 ? " signal" : " signals") : "";
   const cash = F.account.cash;
   $("fzsay").innerHTML = !T.length ? "No stock met every rule today." :
     S.on ? `In priority order (tightest base first). The paper account has ${rup(cash)} cash and buys from the top while cash lasts. Quantities are for the paper account (${rup(F.account.equity)}); for your own account use 0.5% of it at risk.`
          : `<b>The market switch is OFF, so none of these will be bought tomorrow.</b> Shown so you can watch how they do.`;
-  $("fzsig").innerHTML = T.length ? `<div class="scroll"><table class="mini ${S.on ? "" : "fzoff"}"><thead><tr><th>#</th><th>Stock</th><th class="r">RS</th><th class="r" title="How far the close is above the 5-day low: smaller = tighter base = goes first">Base</th><th class="r">Buy-stop above</th><th class="r" title="If it opens above this, skip it">Don't buy above</th><th class="r" title="Stop = your fill minus this amount">2×ATR</th><th class="r" title="Stop if filled exactly at the buy-stop">Stop (at entry)</th><th class="r">Risk</th><th class="r">Paper qty</th><th>Note</th></tr></thead><tbody>
+  $("fzsig").innerHTML = T.length ? `<div class="scroll"><table class="mini ${S.on ? "" : "fzoff"}"><thead><tr><th>#</th><th>Stock</th><th class="r">RS</th><th class="r" title="How far the close is above the 5-day low: smaller = tighter base = goes first">Base</th><th class="r">Buy-stop above</th><th class="r" title="If it opens above this, skip it">Don't buy above</th><th class="r" title="Stop = your fill minus this amount">2×ATR</th><th class="r" title="Stop if filled exactly at the buy-stop: fill − 2×ATR">2×ATR stop (Frozen)</th><th class="r">Risk</th><th class="r">Paper qty</th><th>Note</th></tr></thead><tbody>
     ${T.map((x, i) => `<tr><td>${i + 1}</td><td><a href="${stockUrl(x.sym)}"><b>${esc(x.sym)}</b></a><div class="sm mut">${esc(x.name || "")}</div></td><td class="r">${x.rs}</td><td class="r">${x.base_pct}%</td>
       <td class="r"><b>₹${n2(x.entry)}</b></td><td class="r">₹${n2(x.max_buy)}</td><td class="r">₹${n2(x.atr2)}</td><td class="r">₹${n2(x.stop)}</td><td class="r">${x.risk_pct}%</td>
       <td class="r">${x.qty.toLocaleString("en-IN")}<div class="sm mut">${rup(x.value)}</div></td>
-      <td class="sm">${x.held ? '<span class="tag">already held</span> ' : ""}${x.band ? `<span class="warn" style="padding:0">${esc(x.band)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>
+      <td class="sm">${x.held ? '<span class="tag">already held</span> ' : ""}${x.band ? `<span class="warn" style="padding:0">${esc(x.band)}</span>` : ""}<div><a class="sm fzj" href="journal.html#new" data-fzj="${i}" title="Open the journal with this signal filled in as Frozen · Paper">+ Journal</a></div></td></tr>`).join("")}</tbody></table></div>
     <p class="fine">A buy-stop fills only if the stock trades at or above the price tomorrow. If it opens higher (but not above "Don't buy above") you buy at the open. Set the stop from your real fill: fill − 2×ATR.</p>` : "";
 
   // open positions
@@ -63,3 +64,10 @@ function fzDraw(F) {
     <p class="fine">P&amp;L after all costs and slippage, as in the tests.</p>`;
 }
 fetch("data/frozen.json", {cache: "no-cache"}).then(r => r.json()).then(F => isFail(F) ? ($("fzswitch").innerHTML = failNote(F)) : fzDraw(F)).catch(() => {});
+
+// "+ Journal": open the trade journal with this signal pre-filled as System = Frozen, Account = Paper (nothing here changes the paper account)
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-fzj]"); if (!b || !window.__FZT) return;
+  const x = window.__FZT[+b.dataset.fzj]; if (!x) return;
+  try { sessionStorage.setItem("msd-j", JSON.stringify({sym: x.sym, setup: "Frozen: 20-day high breakout", entry: x.entry, stop: x.stop, qty: x.qty, system: "Frozen", acct: "Paper", sector: x.sector || ""})); } catch (err) {}
+});

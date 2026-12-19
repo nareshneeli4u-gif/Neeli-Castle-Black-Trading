@@ -1,5 +1,5 @@
 // Chart study: good-looking shapes in any stock (data/study.json), charts from data/bars.json
-let ST = null, PAT = "", STR = "all", NEAR = false, NOSC = false, AL = false, SHOWN = 24;
+let ST = null, PAT = "", STR = "strong", NEAR = false, NOSC = false, AL = false, SHOWN = 24;
 const PN = {};
 const OUTL = {worked: ["Worked", "up"], stopped: ["Stopped out", "dn"], open: ["Triggered, still open", ""], "no trigger": ["No breakout yet", "mut"]};
 
@@ -7,8 +7,8 @@ function chipsTop() {
   const cnt = k => ST.cards.filter(c => (!k || c.p === k || (c.also || []).includes(k))).length;
   $("stpat").innerHTML = [["", "All shapes"], ...ST.patterns.map(p => [p.id, p.name])].map(([k, n]) =>
     `<button type="button" class="chipf${PAT === k ? " on" : ""}" data-pat="${k}">${esc(n)} <small>${cnt(k)}</small></button>`).join("");
-  $("ststr").innerHTML = [["all", "All stocks"], ["strong", "Strong (RS 70+ & Stage 2)"], ["other", "Not strong yet"]].map(([k, n]) =>
-    `<button type="button" class="chipf${STR === k ? " on" : ""}" data-str="${k}">${esc(n)}</button>`).join("");
+  $("ststr").innerHTML = [["strong", "Strong (RS 70+ & Stage 2)"], ["all", "All stocks"], ["other", "Not strong yet"]].map(([k, n]) =>
+    `<button type="button" class="chipf${STR === k ? " on" : ""}" data-str="${k}">${esc(n)} <small>${ST.cards.filter(c => k === "all" || (k === "strong") === c.strong).length}</small></button>`).join("");
   $("stmore").innerHTML = `<button type="button" class="chipf${AL ? " on" : ""}" data-al="1" title="Price above the 10-day line, and 10 > 21 > 50 > 200-day lines">EMAs aligned <small>${ST.cards.filter(c => c.al).length}</small></button>`+`<button type="button" class="chipf${NEAR ? " on" : ""}" data-near="1">Within 3% of pivot</button><button type="button" class="chipf${NOSC ? " on" : ""}" data-nosc="1">Not in any of our scans</button>`;
   const d = ST.patterns.find(p => p.id === PAT);
   $("stpdesc").textContent = d ? d.desc : "Pick a shape to read what it is.";

@@ -1,5 +1,7 @@
 // Confluence map: sectors -> signal lists -> result, drawn as flowing lines (data/confluence.json)
-let C = null, HL = null;
+let C = null, HL = null, NW = null;
+// the latest negative headline for a stock, from the Fundamentals feed (null = feed not loaded, false = none found)
+const badNews = s => !NW ? null : (NW.items || []).filter(x => x.l === "neg" && (x.y || []).includes(s)).sort((a, b) => b.w.localeCompare(a.w))[0] || false;
 const NS = "http://www.w3.org/2000/svg";
 const OUT = [["conf", "Confirmed", "3+ lists"], ["near", "One list away", "2 lists"], ["one", "Not ready yet", "1 list, or no chart setup"]];
 const outOf = s => (C.stocks[s] || {}).o || null;
@@ -79,8 +81,11 @@ function drawTables() {
     return `<tr data-s="${esc(s)}"><td><a href="${stockUrl(s)}"><b>${esc(s)}</b></a>${x.inv ? `<div class="mut sm">Bought by ${esc(x.inv)}</div>` : ""}</td><td>${dots(s)} <b>${x.L.length}</b></td><td class="r">${rsb(x.rs)}</td><td class="r ${cls(x.fh)}">${pct(x.fh)}</td><td class="mut sm">${esc(x.sec)}</td></tr>`; }).join("")}</tbody></table></div>`
     : '<p class="empty">No name is in 3 lists today. In a weak market that is itself a message: stay patient.</p>';
   $("cneart").innerHTML = C.near.slice(0, 40).map(s => `<a class="chipf" data-s="${esc(s)}" href="${stockUrl(s)}" title="${esc(C.stocks[s].L.map(l => C.lists.find(x => x.id === l).name).join(" + "))}">${esc(s)} <small>${C.stocks[s].rs ?? ""}</small></a>`).join("") || '<p class="empty">None today.</p>';
-  $("cwatcht").innerHTML = C.watch.length ? `<table class="mini"><tbody>${C.watch.slice(0, 25).map(s => { const x = C.stocks[s];
-    return `<tr data-s="${esc(s)}"><td><a href="${stockUrl(s)}"><b>${esc(s)}</b></a></td><td>${x.w.map(w => `<span class="fl neg">${esc(w)}</span>`).join(" ")}</td><td class="r">${rsb(x.rs)}</td></tr>`; }).join("")}</tbody></table>` : '<p class="empty">Nothing to watch out for today.</p>';
+  $("cwatcht").innerHTML = C.watch.length ? `<table class="mini cfw"><tbody>${C.watch.slice(0, 25).map(s => { const x = C.stocks[s];
+    const bad = x.w.includes("Bad news this week") ? badNews(s) : null;
+    return `<tr data-s="${esc(s)}"><td><a href="${stockUrl(s)}"><b>${esc(s)}</b></a></td><td>${x.w.map(w => `<span class="fl neg">${esc(w)}</span>`).join(" ")}${bad === null ? "" : bad
+      ? `<div class="cfwhy" title="${esc(bad.t)}"><b class="fty">${esc(bad.ty || "Bad news")}</b> · <a class="mut sm" href="fundamentals.html#q=${encodeURIComponent(s)}">all news →</a> · ${bad.u ? `<a href="${esc(bad.u)}" target="_blank" rel="noopener">${esc(bad.t)}</a>` : esc(bad.t)}</div>`
+      : `<div class="cfwhy mut sm">The headline behind this flag is no longer read as bad news (tagging rules were tightened); the flag clears at the next update. <a href="fundamentals.html#q=${encodeURIComponent(s)}">See the news →</a></div>`}</td><td class="r">${rsb(x.rs)}</td></tr>`; }).join("")}</tbody></table>` : '<p class="empty">Nothing to watch out for today.</p>';
   $("clogt").innerHTML = C.log.length ? C.log.slice(0, 10).map(g => `<div class="cflog"><b>${esc(g.d)}</b>
       <div>${g.in.length ? g.in.map(s => `<a class="fl pos" href="${stockUrl(s)}">+ ${esc(s)}</a>`).join(" ") : '<span class="mut sm">no one joined</span>'}</div>
       <div>${g.out.length ? g.out.map(s => `<a class="fl neg" href="${stockUrl(s)}">− ${esc(s)}</a>`).join(" ") : '<span class="mut sm">no one dropped</span>'}</div></div>`).join("")
@@ -92,6 +97,7 @@ function setFlow(on) { document.body.classList.toggle("cfstill", !on); $("flowbt
 async function cBoot() {
   try { C = await (await fetch("data/confluence.json", {cache: "no-cache"})).json(); if (isFail(C)) { document.querySelector("main, body").insertAdjacentHTML("afterbegin", failNote(C)); return; } }
   catch (e) { $("csum").textContent = "The map appears after the next evening update."; return; }
+  try { NW = await (await fetch("data/news.json", {cache: "no-cache"})).json(); if (isFail(NW)) NW = null; } catch (e) { NW = null; }
   drawTables(); drawMap();
   setFlow(store("msd-flow") !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches);
   document.querySelectorAll("#cconft, #cneart, #cwatcht").forEach(b => {

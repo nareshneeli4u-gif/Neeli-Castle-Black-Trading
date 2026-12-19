@@ -234,15 +234,25 @@ RULES = [
      "Size of the market for that product; how many rivals already sell it.",
      r"\b(CHMP|positive opinion|EMA approval|marketing authori[sz]ation|DCGI approval|CDSCO approval|launch(es)? generic|approval (for|to market))\b"),
     ("Status upgrade", 1, "Government gave the PSU a higher status (more freedom to invest).",
-     "What the company can now do that it could not before.",
-     r"\b(maharatna|navratna|miniratna)\b"),
+     "What the company can now do that it could not before.",          # the status must be GIVEN, not just mentioned ("Maharatna PSU declares dividend")
+     r"\b(grants?|granted|gets?|got|confer(s|red)?|accorded|elevated|upgraded|awarded|earns?|attains?|achieves?|bestowed)\b.{0,30}\b(maharatna|navratna|miniratna)\b"
+     r"|\b(maharatna|navratna|miniratna)\b (status|tag) (to|for|granted|conferred|accorded)\b|\bnew (maharatna|navratna|miniratna)\b"),
+    # --- look-alikes that used to be read as catalysts (Dec 2026 clean-up): neutral, not business changes
+    ("Product launch", 0, "A new retail product or scheme: small for the company unless it opens a big new business line.",
+     "How big could it be vs yearly sales? Usually nothing to do.",
+     r"\b(launch(es|ed)?|introduces?|unveils?|rolls? out)\b.{0,50}\b((deposit|savings|annuity|pension|loyalty|EMI|exchange) (scheme|plan|account)|fixed deposit|annuity|credit card|debit card|app|variant|edition|smartphone|SUV|scooter|motorcycle|collection|NFO|new fund offer)\b|\bannuity deposit\b"),
+    ("Non-core stake (sports)", 0, "Money put into a sports team or league: not the company's main business.",
+     "Size vs the company's cash and profit; is it a distraction from the core business?",
+     r"\b(RCB|Royal Challengers|IPL|WPL|Women'?s Premier League|cricket|(sports?|cricket|IPL|team) franchise|football club|Pro Kabaddi|sports? (team|league))\b"),
     ("Beyond guidance", 1, "Something big that management's own forecast did not include: the forecast can be beaten.",
      "How big vs the guided revenue; when it will be booked.",
      r"\b(not (included|part of|factored) in (the |its )?(guidance|outlook)|over and above (the |its )?(guidance|order book)|upside to (the |its )?guidance|beyond (the |its )?guidance)\b"),
     # --- the catalysts that move small and mid caps
     ("Order win", 1, "New order or contract: future revenue is now visible.",
      "Order size vs yearly sales, execution period, margin; was it already in guidance?",
-     r"\b(bags?|wins?|won|secures?|secured|receives?|received|bagged|awarded|letter of (award|intent)|\bLoA\b|\bLoI\b|purchase order|work order|contract worth|orders? (worth|of|from|valued))\b"),
+     # a win verb must sit next to an order word ("who will win?", "receives award", "awarded the Padma Bhushan" are not orders)
+     r"\b(bags?|bagged|wins?|won|secures?|secured|receives?|received|bags|awarded)\b.{0,60}\b(orders?|contracts?|projects?|tenders?|LoA|LoI|letters? of (award|intent)|mandates?|work)\b"
+     r"|\b(letter of (award|intent)|LoA|LoI|purchase order|work order|contract worth|orders? (worth|valued|from)|order of (rs\.?|₹|inr) ?\d)\b"),
     ("Capacity expansion", 1, "More capacity or a new plant: growth once it runs.",
      "Commissioning date, capex vs current sales, how it is funded, utilisation.",
      r"\b(capacity expansion|expand(s|ing)? capacity|new (plant|facility|unit|line)|commission(s|ed|ing)|commercial production|greenfield|brownfield|capex of|capex plan|starts? production)\b"),
@@ -367,15 +377,124 @@ DURATION = {
 }
 
 
-def classify(text):
-    """First matching company rule wins (they are ordered: catalysts and red flags before routine).
-    A profit jump that leans on one-off income is sent to Review instead of Positive."""
+# ------------------------------------------------------------------ false-positive guards (added Dec 2026)
+# An obituary or tribute is not a business change, whatever else the article mentions (an L&T founder's obituary was read as "Order win").
+OBIT = re.compile(r"\b(passes away|passed away|pass(es|ed)? on|dies|died|death of|demise|obituary|condolences?|tributes?|mourns?|last rites|funeral|(his|her) passing)\b", re.I)
+OBIT_TAG = ("Obituary / tribute", 0, "A death or a tribute: no change in the business.", "Nothing to do. Look for a separate filing if the company names a successor.")
+# One article listing many stocks ("Stocks to watch", "Stocks to buy and sell"): never a stock-specific catalyst.
+ROUNDUP = re.compile(r"\b(\d+\s+)?(stocks?|shares?) (to|that) (watch|buy|sell|buy and sell|buy or sell|keep an eye on|bet on)\b|\bbuzzing stocks\b|\btop (\d+ )?(stock )?picks\b"
+                     r"|\bstocks? in (focus|news)\b|\bstocks? on .{0,20}radar\b|\bmarket (wrap|live|today)\b|\bstocks? to buy (today|tomorrow|for)\b", re.I)
+ROUNDUP_TAG = ("Stocks-to-watch roundup", 0, "One article listing many stocks: not news about any single company.",
+               "Open the article and find the line about your stock; it is usually one sentence.")
+# A broker cutting weight / exiting is not an upgrade, even if the same article "upgrades" something else.
+NEG_PORT = re.compile(r"\b(cuts? (its )?(weight|exposure|allocation)|cut weight|reduces? (its )?(weight|exposure)|trims?|trimmed|exits?|exited|underweight|downgrades?|downgraded|cut to (sell|reduce|hold))\b", re.I)
+_BROKER_VIEW = next((r for r in RULES if r[0] == "Broker view"), None)
+
+
+def _rule_match(text):
     for typ, d, meaning, check, rx in RULES_C:
         if rx.search(text or ""):
-            if typ == "Strong results" and ONE_OFF.search(text or ""):
-                return "Results with one-off gain", None, "Profit is up, but partly from one-off income, not the business.", "Take out the one-off: is core profit still growing?"
             return typ, d, meaning, check
-    return None, None, "No rule matched: read it yourself.", "Open the source."
+    return None
+
+
+def classify(text, title=None):
+    """First matching company rule wins (they are ordered: catalysts and red flags before routine).
+    The headline is read first: background lines in the summary ("its last-quarter net loss widened") must not
+    re-label an article whose headline is about something else ("shares jump 8% to record high").
+    A profit jump that leans on one-off income is sent to Review instead of Positive."""
+    text = text or ""
+    head = title if title is not None else text
+    if ROUNDUP.search(head):
+        return ROUNDUP_TAG
+    head_hit = _rule_match(head)
+    if not (head_hit and head_hit[1] == -1) and OBIT.search(text):    # a red flag in the headline ("fire, 2 workers died") still wins
+        return OBIT_TAG
+    hit = head_hit or _rule_match(text)
+    if not hit:
+        return None, None, "No rule matched: read it yourself.", "Open the source."
+    typ, d, meaning, check = hit
+    if typ == "Strong results" and ONE_OFF.search(text):
+        return "Results with one-off gain", None, "Profit is up, but partly from one-off income, not the business.", "Take out the one-off: is core profit still growing?"
+    if typ == "Rating upgrade" and NEG_PORT.search(text) and _BROKER_VIEW:
+        return _BROKER_VIEW[0], _BROKER_VIEW[1], "A broker's portfolio change with cuts as well as adds: an opinion, not an upgrade.", _BROKER_VIEW[3]
+    return typ, d, meaning, check
+
+
+# ------------------------------------------------------------------ stock tags that should not stick
+# A listed broker named only because it is GIVING a call on another company ("MOFSL says", "Motilal Oswal's Buy call").
+BROKERS = {"MOTILALOFS": r"motilal oswal|MOFSL", "360ONE": r"360 ?ONE", "ANGELONE": r"angel one|angel broking", "JMFINANCIL": r"JM financial",
+           "IIFL": r"IIFL", "IIFLCAPS": r"IIFL", "NUVAMA": r"nuvama", "ANANDRATHI": r"anand rathi", "GEOJIT": r"geojit", "EMKAY": r"emkay",
+           "CHOICEIN": r"choice (broking|equity|institutional)", "SMCGLOBAL": r"SMC global", "KOTAKBANK": r"kotak (securities|institutional equities|neo|mutual fund|MF)",
+           "PRUDENT": r"prudent corporate", "MONARCH": r"monarch networth"}
+_CALL = r"(\s*(?:'s|’s)|\s+(?:capital|securities|broking|says?|said|sees?|is|are|remains?|expects?|initiates?|maintains?|reiterates?|upgrades?|downgrades?|identifies|recommends?|suggests?|picks?|study|report|tags?|ups|raises?|cuts?|turns?|has|bullish|bearish|top|mutual fund|MF|AMC|asset management|equity|institutional|research|analysts?|believes?|likes?|prefers?|names?|adds?|assigns?|retains?|values?)\b)"
+_SELF = r"[^.;|:]{0,25}\b(shares?|stock price|share price|Q[1-4]|quarter|results?|net profit|has informed|financial services limited|board)\b"
+BROKER_RX = {s: (re.compile(r"(?<![A-Za-z0-9])(" + p + r")(?![A-Za-z0-9])" + _CALL, re.I), re.compile(r"(?<![A-Za-z0-9])(" + p + r")" + _SELF, re.I)) for s, p in BROKERS.items()}
+IPO_OWN = re.compile(r"\b(parent|subsidiary|arm|unit of|promoter|stake sale|offer for sale|OFS|selling shareholder|demat)\b", re.I)
+
+
+def clean_syms(syms, text, typ):
+    """Drop stock tags that are only a passing mention: a broker giving a call on someone else, or a listed peer
+    named in an IPO comparison ("Atomberg vs Havells after stellar IPO listing")."""
+    syms = list(syms or [])
+    if not syms:
+        return syms
+    if typ == "IPO news" and not IPO_OWN.search(text or ""):
+        return []
+    out = []
+    for s in syms:
+        rx = BROKER_RX.get(s)
+        if rx and rx[0].search(text or "") and not rx[1].search(text or ""):
+            continue
+        out.append(s)
+    return out
+
+
+# ------------------------------------------------------------------ feeds that are not market news
+DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+PIB_ECON = re.compile(r"\b(economy|economic|GDP|inflation|trade|export|import|tariff|duty|tax|GST|budget|fiscal|PLI|cabinet approves|investment|infrastructure|railways?|"
+                      r"defen[cs]e (procurement|acquisition|order|ministry)|DAC|power|energy|coal|oil|gas|steel|cement|pharma|manufacturing|industr\w*|MSME|bank\w*|finance|"
+                      r"crore|disinvestment|PSU|CPSE|telecom|semiconductor|electronics|automobile|EV|solar|renewable|mining|minerals?|fertili[sz]er|FTA|free trade|CCI|"
+                      r"competition commission|RBI|SEBI|IBC|insolvency|capex|shipbuilding|ports?)\b", re.I)
+PIB_ECON_HI = re.compile(r"(पीएलआई|सीसीआई|PLI|CCI|मुक्त व्यापार|व्यापार समझौत|निर्यात|आयात|निवेश|करोड़ रुपये|विनिर्माण|उद्योग|अर्थव्यवस्था|मुद्रास्फीति|जीडीपी|जीएसटी|"
+                         r"बजट|मंत्रिमंडल ने मंजूरी|बैंक|आरबीआई|सेबी|दिवाला|इस्पात|सीमेंट|कोयला|सेमीकंडक्टर|इलेक्ट्रॉनिक्स विनिर्माण|बंदरगाह|जहाज निर्माण|रक्षा खरीद|"
+                         r"नवीकरणीय ऊर्जा|सौर ऊर्जा|उर्वरक|खनिज|खनन)")
+WORLD_MKT = re.compile(r"\b(market|stocks?|shares?|economy|economic|inflation|interest rates?|central bank|federal reserve|fed|ECB|bank of (england|japan)|GDP|recession|"
+                       r"tariffs?|trade (deal|war|talks)|oil|crude|gold|dollar|bonds?|yields?|earnings|profits?|revenue|sales|merger|acquisition|takeover|deal|"
+                       r"nvidia|apple|microsoft|amazon|google|alphabet|tesla|meta|openai|chips?|semiconductors?|AI|india|china|billion|bn|fined|bank|IPO|"
+                       r"jobs|unemployment|wages|prices)\b", re.I)
+WORLD_LIFESTYLE = re.compile(r"\b(christmas|families|family|soft play|cyclists?|pension forecast|what should i do|food and fuel vouchers|rough sleepers|"
+                             r"licen[cs]e fee|charity|sexual|kardashian|squishy|harvest|warm|my £|travelodge|house of lords|burnham|PM's plan|cost of living)\b", re.I)
+
+
+PIB_SKIP_HI = re.compile(r"(जब्ती|जब्त|गिरफ्तार|दीक्षांत|श्रद्धांजलि|लोक सभा अध्यक्ष|संविधान|भूमिपूजन|भूमि पूजन|संवाद में|विद्यार्थियों)")
+
+
+def is_noise(src, title):
+    """Releases with no bearing on Indian stocks: PIB's political / cultural notes (mostly in Hindi) and BBC's
+    UK lifestyle stories. RBI, SEBI and every company / market feed are never filtered."""
+    src = src or ""
+    t = title or ""
+    if src.startswith("PIB"):
+        if len(DEVANAGARI.findall(t)) > len(t) * 0.3:
+            return bool(PIB_SKIP_HI.search(t)) or not PIB_ECON_HI.search(t)
+        return not PIB_ECON.search(t)
+    if src.startswith("BBC"):
+        return bool(WORLD_LIFESTYLE.search(t)) or not WORLD_MKT.search(t)
+    return False
+
+
+def reread(store, names):
+    """Re-read every stored item with today's rules: label, sector view and (for news, not filings) the stocks it names."""
+    match = build_matcher(names) if names else None
+    for v in store.get("items", {}).values():
+        text = v["t"] + ". " + v.get("s", "")
+        typ, d, meaning, check = classify(text, v["t"])
+        v.update({"type": typ, "d": d, "mean": meaning, "check": check, "sec": sector_view(text)})
+        if not v.get("bse"):
+            syms = (match(v.get("co", "") + " " + v["t"]) or match(text)) if match else v.get("syms", [])
+            v["syms"] = clean_syms(syms, text, typ)
+    return store
 
 
 def sector_view(text):
@@ -555,13 +674,15 @@ def collect(data_dir, cfg_dir, names, log=print):
                     continue
                 if name.startswith("Investor watch") and not investor_of(it["t"] + ". " + it.get("s", ""), investors) and not DEAL_W.search(it["t"]):
                     continue                            # the news search is loose: keep only items that name the investor
+                if is_noise(name, it["t"]):
+                    continue                            # PIB political / cultural notes, BBC lifestyle stories
                 text = it["t"] + ". " + it.get("s", "")
-                typ, d, meaning, check = classify(text + (" " + it.get("sub", "") if it.get("sub") else ""))
+                typ, d, meaning, check = classify(text + (" " + it.get("sub", "") if it.get("sub") else ""), it["t"])
                 syms, bse = [], False
                 if it.get("code") and codes.get(it["code"]):
                     syms, bse = [codes[it["code"]]], True
                 if not syms:
-                    syms = match(it.get("co", "") + " " + it["t"]) or match(text)
+                    syms = clean_syms(match(it.get("co", "") + " " + it["t"]) or match(text), text, typ)
                 w = it.get("w") or datetime.now(IST)
                 items[k] = {"t": it["t"][:300], "s": it.get("s", "")[:300], "u": it.get("u", ""), "src": name, "scope": scope,
                             "w": w.strftime("%Y-%m-%d %H:%M"), "type": typ, "d": d, "mean": meaning, "check": check,
@@ -576,12 +697,9 @@ def collect(data_dir, cfg_dir, names, log=print):
         time.sleep(0.3)
     for k in [k for k, v in items.items() if v["src"].startswith("Investor watch") and not investor_of(v["t"] + ". " + v.get("s", ""), investors) and not DEAL_W.search(v["t"])]:
         items.pop(k)
-    for v in items.values():                           # re-read old items with today's rules
-        text = v["t"] + ". " + v.get("s", "")
-        typ, d, meaning, check = classify(text)
-        v.update({"type": typ, "d": d, "mean": meaning, "check": check, "sec": sector_view(text)})
-        if not v.get("bse"):
-            v["syms"] = match(v.get("co", "") + " " + v["t"]) or match(text)
+    for k in [k for k, v in items.items() if is_noise(v.get("src"), v["t"])]:
+        items.pop(k)
+    reread(store, names)                               # re-read old items with today's rules
     moves = store.setdefault("moves", {})            # kept for a year: what big investors bought or sold
     for k, v in items.items():
         text = v["t"] + ". " + v.get("s", "")
@@ -615,9 +733,12 @@ def build(store, days=7, cap=1500):
     """Turn the store into docs/data/news.json: items of the last `days` days (routine filings counted, not listed),
     plus a per-stock tally so the page can rank 'good news + strong chart'."""
     cut = (datetime.now(IST) - timedelta(days=days)).strftime("%Y-%m-%d")
-    rows, routine = [], 0
+    rows, routine, noise = [], 0, 0
     for v in store.get("items", {}).values():
         if v["w"][:10] < cut:
+            continue
+        if is_noise(v.get("src"), v.get("t")):
+            noise += 1
             continue
         if v.get("type") == "Routine filing":
             routine += 1
@@ -649,16 +770,26 @@ def build(store, days=7, cap=1500):
                 t["neg"] += 1
             if r["ty"] and r["ty"] not in t["types"]:
                 t["types"].append(r["ty"])
-    mv, seen = [], set()
+    mv, seen, deals, dup = [], set(), {}, 0
     for m in sorted(store.get("moves", {}).values(), key=lambda m: (m["w"][:10], m.get("kind") != "News", len(m["t"])), reverse=True):
         if m.get("kind") == "News":                      # many papers report the same deal: show it once a day
             key = (m["inv"], tuple(sorted(m.get("syms") or [])) or m["t"][:40], m["w"][:10])
             if key in seen:
                 continue
             seen.add(key)
+        elif m.get("kind") in ("Bulk deal", "Block deal"):
+            # NSE lists a large block trade in BOTH the bulk and the block file: same date, stock, client, side and value = one trade
+            who = re.split(r" (?:bought|sold) ", m.get("t", ""), maxsplit=1)[0].strip().lower()
+            key = (m["w"][:10], tuple(m.get("syms") or []), who, m.get("act"), m.get("val"))
+            if key in deals:
+                deals[key]["kind"] = "Block + bulk deal"
+                dup += 1
+                continue
+            m = dict(m)
+            deals[key] = m
         mv.append(m)
     mv = mv[:600]
-    return {"fetched": store.get("fetched", ""), "items": rows, "tally": tally, "routine": routine,
+    return {"fetched": store.get("fetched", ""), "items": rows, "tally": tally, "routine": routine, "noise": noise, "dup_deals": dup,
             "report": store.get("report", []), "days": days, "moves": mv}
 
 

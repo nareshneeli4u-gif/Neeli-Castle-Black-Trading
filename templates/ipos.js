@@ -35,7 +35,7 @@ function draw() {
   $("cards").innerHTML = shown.length ? shown.map(card).join("") : '<p class="empty">No recent listing is in a setup today.</p>';
   watchCharts($("cards"));
 }
-$("copyall").addEventListener("click", () => copyText(shown.map(d => "NSE:" + d.sym).join(","), "Symbols copied. Paste into a TradingView watchlist."));
+$("copyall").addEventListener("click", () => copyText(tvList(shown.map(d => d.sym)), "Symbols copied. Paste into a TradingView watchlist."));
 draw();
 $("alln").textContent = IP.length;
 const pc = (k, t) => ({k, t, r: 1, f: r => pct(r[k]), cl: r => cls(r[k])});

@@ -47,5 +47,5 @@ function draw() {
   $("cards").innerHTML = shown.length ? shown.map(card).join("") : '<p class="empty">No investment idea matches today. Monthly analysis needs about 2 years of data, which builds up over the first runs.</p>';
   watchCharts($("cards"));
 }
-$("copyall").addEventListener("click", () => copyText(shown.map(d => "NSE:" + d.sym).join(","), "Symbols copied. Paste into a TradingView watchlist."));
+$("copyall").addEventListener("click", () => copyText(tvList(shown.map(d => d.sym)), "Symbols copied. Paste into a TradingView watchlist."));
 draw();

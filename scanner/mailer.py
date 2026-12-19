@@ -59,7 +59,17 @@ def load_frozen(D, data_dir=None):
 
 
 def tv_sym(s):
-    return "NSE:" + s.replace("-", "_").replace("&", "_")
+    return "NSE:" + str(s).strip().replace("-", "_").replace("&", "_")
+
+
+def tv_list(syms):
+    """One TradingView watchlist line: NSE:AAA,NSE:BBB (no spaces, no repeats)."""
+    out = []
+    for s in syms:
+        t = tv_sym(s)
+        if s and t not in out:
+            out.append(t)
+    return ",".join(out)
 
 
 def band_badge(note):
@@ -105,10 +115,11 @@ def frozen_box(fz, td, tr, th, thr, small, link, table):
             f"<th style='{thr}'>2×ATR stop</th><th style='{thr}'>Paper qty</th>",
             "".join(f"<tr><td style='{td}font-weight:700'>{i + 1}</td><td style='{td}'>{link(x['sym'])} {band_badge(x.get('band'))}"
                     f"{' <span style=' + chr(39) + small + chr(39) + '>already held</span>' if x.get('held') else ''}</td>"
-                    f"<td style='{tr}font-weight:700'>{money(x['entry'])}</td><td style='{tr}'>{money(x['max_buy'])}</td>"
+                    f"<td style='{tr}font-weight:700'>{money(x['entry'])}</td><td style='{tr}'>{money(x['max_buy'])}"
+                    f"{'' if x.get('max_buy') is None or x.get('entry') is None or x['max_buy'] >= x['entry'] else ' <b style=' + chr(39) + 'color:#b8322a' + chr(39) + '>check: cap below buy-stop</b>'}</td>"
                     f"<td style='{tr}color:#b8322a'>{money(x['stop'])} <span style='{small}'>({x['risk_pct']}%)</span></td>"
                     f"<td style='{tr}'>{x['qty']:,}</td></tr>" for i, x in enumerate(tn))))
-        wl = ", ".join(tv_sym(x["sym"]) for x in tn)
+        wl = tv_list(x["sym"] for x in tn)
         buy_html += ("<p style='margin:10px 0 4px;font-weight:700'>TradingView watchlist (copy and paste)</p>"
                      f"<p style='margin:0;font:13px/1.5 Consolas,Menlo,monospace;background:#f4f1e8;border:1px solid #d6d0c2;border-radius:6px;padding:6px 8px;word-break:break-all'>{e(wl)}</p>")
     else:
@@ -227,6 +238,10 @@ def build(D, url="", fz=None):
 
     # IPOs
     ip = D.get("ipos", [])
+    IPO_SETUP = {"ipo_break", "ipo_try", "ipo_base", "ipo_first"}          # same definition as the Market page's "in a setup" count
+    n_set = sum(1 for d in ip if set(d["tags"]) & IPO_SETUP)
+    n_above = sum(1 for d in ip if d["tags"] and not set(d["tags"]) & IPO_SETUP)   # only "Above listing price": a sign, not a setup
+    n_any = n_set + n_above
     ipo = "".join(f"<tr><td style='{td}'>{link(d['sym'])}<br><span style='{small}'>listed {e(d['listed'])} · {e(d['sector'])}</span></td>"
                   f"<td style='{td}'>{', '.join(TAGS.get(t, t) for t in d['tags']) or '–'}</td><td style='{tr}'>{money(d['close'])}</td><td style='{tr}'>{pc(d['since'])}</td>"
                   f"<td style='{tr}'>{money(d['hi_since'])}</td><td style='{tr}'>{'at high' if (d['below_hi'] or 0) <= 0 else '%.1f%%' % d['below_hi']}</td></tr>"
@@ -270,7 +285,7 @@ def build(D, url="", fz=None):
 <p id="iv" style="{h2}">Investment: months to years (monthly candles)</p><p style="{small}">Long-term ideas to study further. Buy zone = between the 10-month line and today's price. Review if a month closes below the 20-month line.</p>{inv_html}
 <p id="ld" style="{h2}">Leading sectors</p><ol style="padding-left:20px;margin:0">{lead}</ol>
 <p id="ck" style="{h2}">Cooking: early setups to watch ({len(D.get('cooking', []))})</p><p style="{small}">Not buy signals yet. Watch them; act only when they tighten near the pivot or break out on volume.</p>{cook}
-<p id="ip" style="{h2}">New IPOs ({sum(1 for d in ip if d['tags'])} in a setup, {len(ip)} recent listings{', best 25 shown' if sum(1 for d in ip if d['tags']) > 25 else ''})</p>{ipo}
+<p id="ip" style="{h2}">New IPOs ({n_set} in a setup + {n_above} just above listing price, of {len(ip)} recent listings{', best 25 shown' if n_any > 25 else ''})</p>{ipo}
 <p id="s2" style="{h2}">Stage 2 leaders (top 25 of {len(st)})</p>{st2}
 <p id="sc" style="{h2}">All sectors ranked</p>{secs}
 {f'<p id="ix" style="{h2}">NSE sector indices (top 15)</p>' + ix if ix else ''}

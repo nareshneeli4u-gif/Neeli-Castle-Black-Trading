@@ -1,5 +1,6 @@
 // Screener: stack filter chips over all scanned stocks, see the answer as a grid of charts (or a table)
 let P = {}, IX = {}, SCN = [], NW = {}, BR = null, ALL = [];
+let SHOWZERO = store("msd-scr0") === "1";
 const ON = new Set(); const ORDERED = [];          // chips in the order they were switched on (for the funnel)
 let VIEW = "charts", TF = "d", SHOW = 30;
 
@@ -105,9 +106,14 @@ function drawChips() {
   const groups = CHIPS.map(([g, xs]) => [g, xs.map(([k]) => k)]);
   const setups = SCN.filter(x => x.id !== "most").map(x => "sc:" + x.id);   // every scan, including the ones folded into the core lists
   groups.push(["In today's scans", setups]);
-  $("chipgroups").innerHTML = groups.map(([g, ks]) => `<div class="sg-row"><span class="sg-l">${esc(g)}</span><div class="sg-c">${ks.map(k => {
+  // scan chips with nothing in them today are folded away (one tap shows them), so the wall of filters stays short
+  $("chipgroups").innerHTML = groups.map(([g, ks]) => { let hid = 0; const html = ks.map(k => {
     const c = chipOf(k); if (!c) return ""; const n = ALL.filter(s => passes(s, [...ON].filter(x => x !== k).concat(k))).length;
-    return `<button type="button" class="chipf${ON.has(k) ? " on" : ""}${!ON.has(k) && !n ? " zero" : ""}" data-k="${esc(k)}" aria-pressed="${ON.has(k)}" title="${esc(c.tip)}">${ON.has(k) ? "✓ " : ""}${esc(c.lab)} <small>${n}</small></button>`; }).join("")}</div></div>`).join("");
+    if (!SHOWZERO && k.startsWith("sc:") && !n && !ON.has(k)) { hid++; return ""; }
+    return `<button type="button" class="chipf${ON.has(k) ? " on" : ""}${!ON.has(k) && !n ? " zero" : ""}" data-k="${esc(k)}" aria-pressed="${ON.has(k)}" title="${esc(c.tip)}">${ON.has(k) ? "✓ " : ""}${esc(c.lab)} <small>${n}</small></button>`; }).join("");
+    const zt = hid ? `<button type="button" class="chipf ztog" data-zt="1" title="Show the scans that have no stock today">+ ${hid} with 0 today</button>`
+      : SHOWZERO && ks.some(k => k.startsWith("sc:")) ? `<button type="button" class="chipf ztog" data-zt="1">Hide the 0-count scans</button>` : "";
+    return `<div class="sg-row"><span class="sg-l">${esc(g)}</span><div class="sg-c">${html}${zt}</div></div>`; }).join("");
   $("presets").innerHTML = PRESETS.map(([n, ks, d], i) => `<button type="button" class="chipf pre" data-pre="${i}" title="${esc(d)}">${esc(n)}</button>`).join("");
   const sv = savedList();
   $("savedrow").hidden = !sv.length;
@@ -239,6 +245,7 @@ $("recrow").addEventListener("click", e => {
     SHOW = 30; redraw(); return; }
   const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
   if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } else { ON.add(k); ORDERED.push(k); } SHOW = 30; redraw(); });
+$("chipgroups").addEventListener("click", e => { if (e.target.closest("[data-zt]")) { SHOWZERO = !SHOWZERO; store("msd-scr0", SHOWZERO ? "1" : ""); drawChips(); return; } });
 $("chipgroups").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
   if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } else { ON.add(k); ORDERED.push(k); } SHOW = 30; redraw(); });
 $("presets").addEventListener("click", e => { const b = e.target.closest("[data-pre]"); if (b) applyKeys(PRESETS[+b.dataset.pre][1]); });

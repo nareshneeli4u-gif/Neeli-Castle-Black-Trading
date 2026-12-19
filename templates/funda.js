@@ -45,6 +45,18 @@ function drawRec() {
 }
 const MVF = {g: "", a: "", n: 40};
 const MVG = [["", "All"], ["Famous investor", "Famous investors"], ["Fund house", "Mutual funds"], ["Foreign fund", "Foreign funds"], ["Insurer & government", "Insurers & govt"], ["Institution", "Other institutions"], ["Deal news", "Deal news"]];
+// deals in the same stock, same day and same side (3 or more tranches) collapse into one summary row
+function mvGroups(M) {
+  const isDeal = m => m.kind && m.kind !== "News" && /deal/i.test(m.kind), key = m => m.w.slice(0, 10) + "|" + (m.syms || []).join(",") + "|" + m.act;
+  const cnt = {}, out = [], at = {};
+  M.forEach(m => { if (isDeal(m)) cnt[key(m)] = (cnt[key(m)] || 0) + 1; });
+  M.forEach(m => {
+    const k = isDeal(m) ? key(m) : null;
+    if (k && cnt[k] >= 3) { if (at[k] == null) { at[k] = out.length; out.push({g: true, k, rows: []}); } out[at[k]].rows.push(m); }
+    else out.push(m);
+  });
+  return out;
+}
 function drawMoves() {
   const all = N.moves || [], q = ($("mvq").value || "").trim().toLowerCase(), strong = $("mvstrong").checked;
   const M = all.filter(m => (!MVF.g || m.grp === MVF.g) && (!MVF.a || m.act.startsWith(MVF.a))
@@ -53,14 +65,28 @@ function drawMoves() {
   $("mvn").textContent = M.length;
   $("mvg").innerHTML = MVG.map(([k, t]) => { const n = k ? all.filter(m => m.grp === k).length : all.length;
     return n || !k ? `<button class="pill sm" type="button" data-g="${esc(k)}" aria-pressed="${MVF.g === k}">${t} <small>${n}</small></button>` : ""; }).join("");
-  $("moves").innerHTML = M.length ? `<div class="scroll"><table class="mini fpt"><thead><tr><th>Date</th><th>Who</th><th>Action</th><th>Stock</th><th class="r">Value</th><th>What happened</th></tr></thead><tbody>${M.slice(0, MVF.n).map(m =>
-    `<tr><td class="mut sm" style="white-space:nowrap">${when(m.w)}</td><td><b>${esc(m.inv)}</b><div class="mut sm">${esc(m.grp || "")}</div></td>
+  const V = mvGroups(M);                 // multi-tranche block deals (same day, stock, side) become one row
+  $("mvn").textContent = M.length + (V.length < M.length ? ` trades · ${V.length} rows` : "");
+  const one = (m, sub, gk) => `<tr${sub ? ` class="mvsub" data-gk="${esc(gk)}" hidden` : ""}><td class="mut sm" style="white-space:nowrap">${when(m.w)}</td><td>${sub ? '<span class="mut">↳</span> ' : ""}<b>${esc(m.inv)}</b><div class="mut sm">${esc(m.grp || "")}</div></td>
      <td><span class="fl ${m.act.startsWith("Bought") ? "pos" : m.act.startsWith("Sold") ? "neg" : "neu"}">${esc(m.act)}</span><div class="mut sm">${esc(m.kind || "")}</div></td>
-     <td>${(m.syms || []).length ? m.syms.map(s => `<span class="fsg">${symLink(s)}${techChips(s)}</span>`).join(" ") : '<span class="mut">–</span>'}</td>
+     <td>${(m.syms || []).length ? m.syms.map(s => `<span class="fsg">${symLink(s)}${sub ? "" : techChips(s)}</span>`).join(" ") : '<span class="mut">–</span>'}</td>
      <td class="r">${m.val != null ? "₹" + m.val.toLocaleString("en-IN") + " Cr" : ""}</td>
-     <td>${m.u ? `<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>` : esc(m.t)}</td></tr>`).join("")}</tbody></table></div>`
+     <td>${m.u ? `<a href="${esc(m.u)}" target="_blank" rel="noopener">${esc(m.t)}</a>` : esc(m.t)}</td></tr>`;
+  const grp = x => {
+    const r = x.rows, m0 = r[0], buy = m0.act.startsWith("Bought"), who = [...new Set(r.map(m => m.inv))];
+    const tot = r.reduce((a, m) => a + (m.val || 0), 0), big = [...r].sort((a, b) => (b.val || 0) - (a.val || 0)).slice(0, 3).map(m => m.inv);
+    return `<tr class="mvgrp"><td class="mut sm" style="white-space:nowrap">${when(m0.w)}</td><td><b>${who.length} ${buy ? "buyers" : "sellers"}</b><div class="mut sm">${r.length} trades · institutions</div></td>
+     <td><span class="fl ${buy ? "pos" : "neg"}">${esc(m0.act)}</span><div class="mut sm">Block deals, grouped</div></td>
+     <td>${(m0.syms || []).map(s => `<span class="fsg">${symLink(s)}${techChips(s)}</span>`).join(" ")}</td>
+     <td class="r"><b>₹${(Math.round(tot * 10) / 10).toLocaleString("en-IN")} Cr</b><div class="mut sm">total</div></td>
+     <td>${esc(who.length)} institutions ${buy ? "bought" : "sold"} in the same block window. Largest: ${esc(big.join(", "))}.
+       <button type="button" class="pill sm mvtog" data-gk="${esc(x.k)}" aria-expanded="false">Show ${r.length} trades</button></td></tr>`
+      + r.map(m => one(m, true, x.k)).join("");
+  };
+  $("moves").innerHTML = M.length ? `<div class="scroll"><table class="mini fpt"><thead><tr><th>Date</th><th>Who</th><th>Action</th><th>Stock</th><th class="r">Value</th><th>What happened</th></tr></thead><tbody>${V.slice(0, MVF.n).map(x => x.g ? grp(x) : one(x)).join("")}</tbody></table></div>`
+    + (N.dup_deals ? `<p class="fine">${N.dup_deals} trade${N.dup_deals > 1 ? "s" : ""} NSE listed in both its bulk and its block file ${N.dup_deals > 1 ? "are" : "is"} shown once (marked "Block + bulk deal").</p>` : "")
     : '<p class="empty">No moves match. The list fills up each evening from NSE deal files, filings and news, and keeps a year of history.</p>';
-  $("mvmore").hidden = M.length <= MVF.n;
+  $("mvmore").hidden = V.length <= MVF.n;
   const G = {}; (N.investors || []).forEach(([n, g]) => (G[g] = G[g] || []).push(n));
   $("mvwho").innerHTML = Object.entries(G).map(([g, ns]) => `<p><b>${esc(g)}:</b> ${esc(ns.join(", "))}</p>`).join("") + '<p class="fine">To add or remove names, just tell me.</p>';
 }
@@ -69,6 +95,13 @@ $("mva").addEventListener("click", e => { const b = e.target.closest("button"); 
 $("mvq").addEventListener("input", () => { MVF.n = 40; drawMoves(); });
 $("mvstrong").addEventListener("change", () => { MVF.n = 40; drawMoves(); });
 $("mvmore").addEventListener("click", () => { MVF.n += 40; drawMoves(); });
+$("moves").addEventListener("click", e => {
+  const b = e.target.closest(".mvtog"); if (!b) return;
+  const open = b.getAttribute("aria-expanded") !== "true";
+  $("moves").querySelectorAll(`tr.mvsub[data-gk="${CSS.escape(b.dataset.gk)}"]`).forEach(r => r.hidden = !open);
+  const n = $("moves").querySelectorAll(`tr.mvsub[data-gk="${CSS.escape(b.dataset.gk)}"]`).length;
+  b.setAttribute("aria-expanded", String(open)); b.textContent = open ? "Hide trades" : `Show ${n} trades`;
+});
 function drawPicks() {
   const rows = Object.entries(N.tally).filter(([s, t]) => t.pos > 0 && t.neg === 0).map(([s, t]) => {
     const r = byS[s] || [];
@@ -124,7 +157,7 @@ function drawSect() {
 }
 
 function drawSrc() {
-  $("srcs").innerHTML = `<p class="fine">Last collected: ${esc(N.fetched || "–")} IST · ${N.routine || 0} routine filings hidden.</p><table class="mini"><tbody>${(N.report || []).map(r =>
+  $("srcs").innerHTML = `<p class="fine">Last collected: ${esc(N.fetched || "–")} IST · ${N.routine || 0} routine filings hidden${N.noise ? ` · ${N.noise} non-market items hidden (PIB political / cultural notes, BBC lifestyle stories)` : ""}.</p><table class="mini"><tbody>${(N.report || []).map(r =>
     `<tr><td>${esc(r.src)}</td><td>${r.ok ? `<span class="up">✓ ${r.got} items, ${r.new} new</span>` : `<span class="dn">✗ could not read</span> <span class="mut sm">${esc(r.err || "")}</span>`}</td></tr>`).join("")}</tbody></table>`;
 }
 

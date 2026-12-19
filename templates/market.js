@@ -5,13 +5,16 @@ $("kick").textContent = names[D.read] || D.read;
 $("lede").textContent = D.lede;
 $("breadth").textContent = `Up ${D.adv} · Down ${D.dec}`;
 const sw = D.swing_counts || {};
+// "in a setup" = new high since listing, breakout try, tight near the listing high, or first base. Names only above their
+// listing price are counted apart (the evening email used to add them in, which is why it showed a bigger number).
+const ipoAbove = (D.ipos || []).filter(d => (d.tags || []).length && !(d.tags || []).some(t => ["ipo_break", "ipo_try", "ipo_base", "ipo_first"].includes(t))).length;
 $("kpis").innerHTML = `
   <div class="kpi"><b>${D.today.p50 ?? "–"}%</b><span>stocks above their 50-day average</span></div>
   <div class="kpi"><b>${D.counts.stage2}</b><span>stocks in Stage 2 (rising)</span></div>
   <div class="kpi"><b>★ ${D.ntop}</b><span>best breakout setups, hand-picked by the checklist</span><br><a href="scans.html#most">Open →</a></div>
   <div class="kpi"><b>${D.nswing}</b><span>swing setups for next session</span><br><a href="scans.html">Open →</a></div>
   <div class="kpi"><b>${D.ncook}</b><span>early setups cooking</span><br><a href="scans.html#cook_coc">Open →</a></div>
-  <div class="kpi"><b>${D.nipo}</b><span>recent IPOs, ${D.nipo_setups} in a setup</span><br><a href="ipos.html">Open →</a></div>`;
+  <div class="kpi"><b>${D.nipo}</b><span>recent IPOs, ${D.nipo_setups} in a setup${ipoAbove ? ` + ${ipoAbove} just above listing price` : ""}</span><br><a href="ipos.html">Open →</a></div>`;
 
 // index strip
 { const sd = (D.strip || [])[0] && D.strip[0].d, stale = sd && D.asof && String(D.asof).slice(0, 10) !== sd;
@@ -45,7 +48,8 @@ $("secs").innerHTML = (D.lead || []).map(s => `<li>
   <span class="rk">${s.rank}</span>
   <div><div class="sn"><a class="secl" href="scans.html#sec=${encodeURIComponent(s.name)}" title="See setups in this sector">${esc(s.name)}</a> ${mv(s.rank, s.was)}</div>
     <div class="sm"><span><b>${s.st2}%</b> in Stage 2</span><span><b>${s.nh}%</b> near 52W high</span><span>1D <b class="${cls(s.r1)}">${pct(s.r1)}</b></span><span>1W <b class="${cls(s.r5)}">${pct(s.r5)}</b></span><span>1M <b class="${cls(s.r21)}">${pct(s.r21)}</b></span><span>3M <b class="${cls(s.r63)}">${pct(s.r63)}</b></span><span><b>${s.setups}</b> swing setup${s.setups === 1 ? "" : "s"}</span><span>${s.n} stocks</span></div>
-    <div class="ss">${s.stocks.map(t => `<a href="${tvUrl(t.sym)}" target="_blank" rel="noopener">${esc(t.sym)} ${rsb(t.rs)}</a>`).join("")}</div></div>
+    ${(s.stocks || []).length ? `<details class="secld" open><summary>Strongest ${s.stocks.length} in ${esc(s.name)}</summary><div class="scroll"><table class="mini"><thead><tr><th>Stock</th><th class="r">1D</th><th class="r">1W</th><th class="r">From high</th><th class="r">₹ Cr</th><th></th></tr></thead><tbody>${
+      s.stocks.map(t => `<tr><td class="sym"><a href="${stockUrl(t.sym)}">${esc(t.sym)}</a> ${rsb(t.rs)}</td><td class="r ${cls(t.chg)}">${pct(t.chg)}</td><td class="r ${cls(t.r5)}">${pct(t.r5)}</td><td class="r">${pct(t.from_high)}</td><td class="r">${t.turn ?? "–"}</td><td><a class="mut sm" href="${tvUrl(t.sym)}" target="_blank" rel="noopener">chart</a></td></tr>`).join("")}</tbody></table></div></details>` : ""}</div>
   <div class="ts"><span class="bar"><i style="width:${s.score}%"></i></span><b>${s.score}</b></div></li>`).join("");
 
 // highs vs lows
@@ -64,6 +68,7 @@ table($("sectab"), [
   {k: "st2", t: "Stage 2", r: 1, f: r => r.st2 + "%"}, {k: "nh", t: "Near high", r: 1, f: r => r.nh + "%"}, {k: "rs", t: "Avg RS", r: 1, f: r => r.rs},
   Object.assign(pc("r1"), {t: "1D"}), Object.assign(pc("r5"), {t: "1W"}), Object.assign(pc("r21"), {t: "1M"}), Object.assign(pc("r63"), {t: "3M"}), {k: "n", t: "Stocks", r: 1}
 ], D.sectors || [], "score");
+$("alln").textContent = (D.sectors || []).length ? `rows 1–${(D.sectors || []).length}` : "";
 const IX = D.indices || [];
 if (IX.length) {
   $("idxn").textContent = IX.length;
@@ -80,6 +85,12 @@ if (IX.length) {
     const t = b.dataset.v === "table"; $("idxwrap").hidden = !t; $("ixr").hidden = t; });
 } else $("idx").remove();
 
+// ---------- which size is leading: 3M index returns (slow) next to money flow (fast)
+const SZ = D.size || [];
+if (SZ.length) $("capret_t").innerHTML = `<div class="scroll"><table class="mini"><thead><tr><th>Index</th><th class="r">1 month</th><th class="r">3 months</th></tr></thead><tbody>${
+  SZ.map((s, i) => `<tr><td>${i === 0 ? "★ " : ""}${esc(s.name)}${i === 0 ? ' <span class="ldb">3M leader</span>' : ""}</td><td class="r ${cls(s.r21)}">${pct(s.r21)}</td><td class="r ${cls(s.r63)}">${pct(s.r63)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="fine">NSE's own index levels, ranked by the 3-month return. Slow and steady: it shows which size has led the trend, not where money is moving this week.</p>`;
+else $("capret").remove();
 // ---------- where the money is flowing (by company size)
 const F = D.flows;
 if (F && F.rows && F.rows.length) {
@@ -102,14 +113,11 @@ if (F && F.rows && F.rows.length) {
     ${row("Liquid stocks", "n", r => r.n)}</tbody>`;
   $("flfine").innerHTML = `Net money = rupees traded on up days minus rupees traded on down days, as a share of all rupees traded. Each size gets 3 points for the best figure in a row, down to 0, so 24 is the most. <u style="text-decoration-color:var(--ochre)">Underlined</u> = best in that row.
     Buckets: ${F.src === "NSE lists" ? "Large = Nifty 100, Mid = Midcap 150, Small = Smallcap 250, Micro = Microcap 250 (NSE's lists)" : "NSE's size lists were not available, so stocks are grouped by how much they trade: top 100, next 150, next 250, next 250"}. Only stocks trading ₹5 Cr+ a day are counted.`;
-} else $("flows").remove();
+} else { const fl = $("flt").closest(".capgrid > div"); if (fl) fl.remove(); }
 
-// ---------- strongest stocks in the Top 7
+// ---------- copy the Top 7 leaders (they are shown inside each Top 7 card above)
 const LD = D.lead || [];
-$("sbs").innerHTML = LD.map(sx => `<div class="sb"><h3><span class="rk">${sx.rank}</span>${esc(sx.name)}</h3>
-  <table class="mini"><thead><tr><th>Stock</th><th class="r">1D</th><th class="r">1W</th><th class="r">From high</th><th class="r">₹ Cr</th></tr></thead><tbody>${
-  sx.stocks.map(t => `<tr><td class="sym"><a href="${stockUrl(t.sym)}">${esc(t.sym)}</a> ${rsb(t.rs)}</td><td class="r ${cls(t.chg)}">${pct(t.chg)}</td><td class="r ${cls(t.r5)}">${pct(t.r5)}</td><td class="r">${pct(t.from_high)}</td><td class="r">${t.turn ?? "–"}</td></tr>`).join("")}</tbody></table></div>`).join("");
-$("copystrong").addEventListener("click", () => copyText(LD.flatMap(sx => sx.stocks.map(t => "NSE:" + t.sym)).join(","), "Symbols copied. Paste into a TradingView watchlist."));
+$("copystrong").addEventListener("click", () => copyText(tvList(LD.flatMap(sx => sx.stocks.map(t => t.sym))), "Symbols copied. Paste into a TradingView watchlist."));
 
 // ---------- recent IPOs acting strong
 const IPT = {ipo_break: "New high since listing", ipo_try: "Breakout attempt (closed below)", ipo_base: "Tight near listing high", ipo_first: "Building first base", ipo_above: "Above listing price"};
@@ -191,7 +199,7 @@ function rgDraw(R) {
       <p class="desc" style="margin:4px 0">${esc(R.final_why || R.why)}</p>
       <div class="rg2"><div><span class="mut">Market condition</span> <small>(classic breadth, as the books read it)</small><b>${esc(R.classic_label || "–")}</b></div>
         <div><span class="mut">Breakout odds</span> <small>(our 2-year test)</small><b style="color:${col(R.level)}">${R.level === 100 ? "Better than usual" : R.level === 50 ? "About average" : "Worse than usual"}</b></div></div>
-      <p class="rgp"><b>Profit booking now:</b> ${esc(R.final_rule || R.rule)}</p>
+      <p class="rgp"><b>Exits are not set here.</b> Each system states its own: A+ in <a href="index.html#rules">My rules</a> (⅓ at +2R, rest on the 21 EMA); Frozen on the <a href="forward.html">Frozen page</a> (hold until a close under the 50 DMA).</p>
       <p class="rgp mut">Breakout odds "${esc(R.label)}" for ${R.run} session${R.run === 1 ? "" : "s"} in a row · if the market stays flat tomorrow: <b>${esc(R.flat_label)}</b></p></div>${ladder}</div>
     ${hist}<p class="fine" style="margin:2px 0 12px">Breakout odds, last 60 sessions, oldest on the left. "Full size" means your normal size under your own rules, never more.</p>
     <div class="rgq"><div class="rgqc"><h3>${yes(q1.ep > q1.mid)} 1. Are fresh catalyst stocks holding?</h3>

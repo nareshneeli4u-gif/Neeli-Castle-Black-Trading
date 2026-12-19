@@ -1,4 +1,4 @@
-<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#find">Find a stock</a><a href="#read">The read</a><a href="#trade">How much to invest</a><a href="#strip">Indices today</a><a href="#flows">Money flow by size</a><a href="#lead">Top 7 sectors</a><a href="#strong">Strongest stocks</a><a href="#history">How the read changed</a><a href="#highs">Fresh highs and lows</a><a href="#circuit">Circuit-locked</a><a href="#ghl">Industry highs and lows</a><a href="#iponow">Recent IPOs</a><a href="#all">All sectors ranked</a><a href="#idx">NSE index ranking</a></nav>
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#find">Find a stock</a><a href="#read">The read</a><a href="#trade">How much to invest</a><a href="#strip">Indices today</a><a href="#flows">Size leaders</a><a href="#lead">Top 7 sectors + leaders</a><a href="#history">How the read changed</a><a href="#highs">Fresh highs and lows</a><a href="#circuit">Circuit-locked</a><a href="#ghl">Industry highs and lows</a><a href="#iponow">Recent IPOs</a><a href="#all">All sectors ranked (1–20)</a><a href="#idx">NSE index ranking</a></nav>
 <section class="sec" id="find" style="--acc:var(--b);--ic:'⌕'">
   <div class="sh"><h2>Find a stock</h2></div>
   <input class="bigq" id="fq" type="search" placeholder="Type a symbol or company name, e.g. BEL or Bharat Electronics" autocomplete="off" spellcheck="false" aria-label="Find a stock">
@@ -23,26 +23,23 @@
 </section>
 
 <section class="sec" id="flows" style="--acc:var(--g);--ic:'₹'">
-  <div class="sh"><h2>Where the money is flowing</h2></div>
-  <p class="lede" id="flsay" style="margin-top:8px"></p>
-  <p class="desc" id="flearly"></p>
-  <div class="scroll"><table class="flowt" id="flt"></table></div>
-  <p class="fine" id="flfine"></p>
+  <div class="sh"><h2>Which size of company is leading? Two measures</h2></div>
+  <p class="desc">The two tables can star different winners because they measure different things: index <b>returns over 3 months</b> (slow, the big-picture trend) and <b>where rupees went in the last 5 and 20 days</b> among liquid stocks (fast, early rotation). When both agree, the lead is stronger.</p>
+  <div class="capgrid">
+    <div id="capret"><h3 class="h3">3M Return leader <span class="mut sm">(Nifty 50 / Mid 150 / Small 250 / Micro 250 indices)</span></h3><div id="capret_t"></div></div>
+    <div><h3 class="h3">5D/20D Money-flow leader <span class="mut sm">(₹5 Cr+ liquid stocks inside Nifty 100 / Mid 150 / Small 250 / Micro 250)</span></h3>
+      <p class="lede" id="flsay" style="margin-top:4px"></p>
+      <p class="desc" id="flearly"></p>
+      <div class="scroll"><table class="flowt" id="flt"></table></div>
+      <p class="fine" id="flfine"></p></div>
+  </div>
 </section>
 
 <section class="sec" id="lead" style="--acc:var(--y);--ic:'↑'">
-  <div class="sh"><h2>Top 7 sectors</h2></div>
-  <p class="desc">The strongest sectors now, scored on 1- and 3-month returns, how many members are in Stage 2, how many sit near a 52-week high, and their RS. Tap a stock to open its chart.</p>
+  <div class="sh"><h2>Top 7 sectors and their strongest stocks</h2><button class="pill" type="button" id="copystrong">Copy all leaders for TradingView</button></div>
+  <p class="desc">The strongest sectors now, scored on 1- and 3-month returns, how many members are in Stage 2, how many sit near a 52-week high, and their RS. Each card lists its strongest stocks, best first (Stage 2 first, then RS). These 7 are rows 1–7 of <a href="#all">All sectors ranked</a> below.</p>
   <ol class="secs" id="secs"></ol>
 </section>
-
-<section class="sec" id="strong" style="--acc:var(--y);--ic:'★'">
-  <div class="sh"><h2>Strongest stocks in the Top 7</h2></div>
-  <p class="desc">The strongest stocks in each of the Top 7 sectors, best first (Stage 2 first, then RS).</p>
-  <div class="acts" style="margin:0 0 6px"><button class="pill" type="button" id="copystrong">Copy all symbols for TradingView</button></div>
-  <div class="sbs" id="sbs"></div>
-</section>
-
 <section class="sec" id="history" style="--acc:var(--l);--ic:'≋'">
   <div class="sh"><h2>How the mood has changed</h2>
     <div class="tabs" id="hrng"><button class="pill sm" data-n="63">3 months</button><button class="pill sm" data-n="126" aria-pressed="true">6 months</button><button class="pill sm" data-n="300">All</button></div></div>
@@ -59,7 +56,7 @@
 
 <section class="sec" id="circuit" style="--acc:var(--r);--ic:'🔒'">
   <div class="sh"><h2>Locked at a circuit today <span class="cnt" id="circn"></span></h2></div>
-  <p class="desc">Stocks that closed stuck at their NSE price band (circuit limit). A stock locked at the upper circuit usually cannot be bought next morning, and one locked at the lower circuit cannot be sold, so they are left out of every buy list on this site. F&amp;O stocks have no fixed band.</p>
+  <p class="desc">Stocks that closed stuck at their NSE price band (circuit limit). A stock locked at the upper circuit usually cannot be bought next morning, and one locked at the lower circuit cannot be sold, so they are left out of legacy buy lists; flagged in Frozen System (its rules are frozen, so a locked name such as BLISSGVS can still appear there with a circuit badge). F&amp;O stocks have no fixed band.</p>
   <div id="circout"><p class="empty">Builds in the evening update.</p></div>
 </section>
 
@@ -82,8 +79,8 @@
 </section>
 
 <section class="sec" id="all" style="--acc:var(--o);--ic:'#'">
-  <div class="sh"><h2>All sectors ranked</h2></div>
-  <p class="desc">Score 100 is the strongest. ▲/▼ = places moved since last week. Tap a column title to sort.</p>
+  <div class="sh"><h2>All sectors ranked <span class="cnt" id="alln"></span></h2></div>
+  <p class="desc"><b>The full list starts here: every sector, rows 1–20</b> (the Top 7 above are rows 1–7). Score 100 is the strongest. ▲/▼ = places moved since last week. Tap a column title to sort.</p>
   <div class="scroll"><table id="sectab"></table></div>
 </section>
 

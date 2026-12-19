@@ -33,12 +33,15 @@ def _data_for(page, D):
         d = {k: D[k] for k in keep | {"ap", "chart_dates"}}
         want = {s["sym"] for s in D["ap"]["aplus"] + D["ap"]["more"] + D["ap"]["near"]}
         d["charts"] = {k: v for k, v in D["charts"].items() if k in want}
+        fl = D.get("flows") or {}
+        d["flow_lead"] = {"lead": fl.get("lead"), "say": fl.get("say")} if fl.get("lead") else None   # for the compact size chip (display only)
         return d
     if page == "market":
         keep |= {"lede", "today", "yday", "strip", "hist", "lead", "sectors", "indices", "adv", "dec", "flows", "ipos", "ghl"}
         d = {k: D[k] for k in keep}
         d["nswing"], d["ncook"], d["nipo"], d["ntop"] = len(D["swing"]), len(D["cooking"]), len(D["ipos"]), len(D["top10"])
         d["nipo_setups"] = sum(1 for x in D["ipos"] if set(x["tags"]) & {"ipo_break", "ipo_try", "ipo_base", "ipo_first"})
+        d["size"] = ((D.get("ap") or {}).get("cycle") or {}).get("size") or []      # 3M index returns, shown next to money flow (display only)
         return d
     if page == "swing":
         keep |= {"swing", "stage2", "chart_dates"}

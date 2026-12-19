@@ -139,6 +139,6 @@ $("rows").addEventListener("click", e => {
 });
 $("back").addEventListener("click", e => { e.preventDefault(); location.hash = ""; });
 $("copy").addEventListener("click", () => { if (!cur) return; const R = cur.rows.filter(r => !stage || r.st === stage);
-  copyText(R.map(r => "NSE:" + r.s).join(","), "Copied. Paste into a TradingView watchlist."); });
+  copyText(tvList(R.map(r => r.s)), "Copied. Paste into a TradingView watchlist."); });
 window.addEventListener("hashchange", route);
 route();

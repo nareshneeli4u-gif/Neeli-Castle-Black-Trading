@@ -7,7 +7,10 @@ const pct = (x, d = 1) => { if (x == null) return "–"; const t = Number(x).toF
 const cls = x => x == null ? "" : x > 0 ? "up" : x < 0 ? "dn" : "";
 const inr = x => x == null ? "–" : "₹" + Math.round(x).toLocaleString("en-IN");
 const rsb = v => v == null ? "" : `<span class="rsb ${v >= 80 ? "hi" : v >= 50 ? "mid" : "lo"}" title="RS rating, 1 to 99">RS ${v}</span>`;
-const tvUrl = s => "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent("NSE:" + s.replace(/[-&]/g, "_"));
+const tvSym = s => "NSE:" + String(s).trim().replace(/[-&]/g, "_");
+// one clean TradingView watchlist line: NSE:AAA,NSE:BBB (no spaces, no duplicates, same symbol mapping as the chart links)
+const tvList = syms => [...new Set((syms || []).filter(Boolean).map(tvSym))].join(",");
+const tvUrl = s => "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(tvSym(s));
 
 // header bits
 $("asof").textContent = D.asof_txt || "";
@@ -106,6 +109,11 @@ function drawChart(el) {
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { drawChart(e.target); drawn.add(e.target); io.unobserve(e.target); } }), {rootMargin: "300px"}) : null;
 function watchCharts(scope) { (scope || document).querySelectorAll(".fig[data-sym]").forEach(el => io ? io.observe(el) : drawChart(el)); }
 function redrawAll() { drawn.forEach(el => { if (el.isConnected) drawChart(el); else drawn.delete(el); }); }
+// Printing / saving as PDF: charts are drawn only when scrolled into view, so the ones never scrolled to came out blank.
+// Draw every chart on the page before the print snapshot is taken.
+function drawAllForPrint() { document.querySelectorAll(".fig[data-sym]").forEach(el => { if (el.querySelector("svg") || !el.clientWidth) return; try { drawChart(el); drawn.add(el); if (io) io.unobserve(el); } catch (e) {} }); }
+window.addEventListener("beforeprint", drawAllForPrint);
+try { matchMedia("print").addEventListener("change", e => { if (e.matches) drawAllForPrint(); }); } catch (e) {}
 let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(redrawAll, 200); });
 const legendFor = (a, b, extra) => `<div class="legend"><span><i style="background:var(--e10)"></i>${a}</span><span><i style="background:var(--e50)"></i>${b}</span>${extra ? `<span><i style="background:var(--ink);height:1px"></i>${extra}</span>` : ""}</div>`;
 const chartLegend = '<div class="legend"><span><i style="background:var(--e10)"></i>10 EMA</span><span><i style="background:var(--e21)"></i>21 EMA</span><span><i style="background:var(--e50)"></i>50 EMA</span><span><i style="background:var(--ink);height:1px"></i>pivot</span></div>';
@@ -631,7 +639,7 @@ async function drawWatch() {
       <button type="button" class="wx" data-wx="${esc(s)}" aria-label="Remove ${esc(s)}">✕</button></div>`; }).join("")
     + `<div class="acts"><button class="pill sm" type="button" id="wcopy">Copy for TradingView</button></div>`
     : '<p class="empty">Your watchlist is empty. Add a stock above.</p>';
-  $("wl").onclick = e => { const x = e.target.closest("[data-wx]"); if (x) toggleWL(x.dataset.wx); if (e.target.id === "wcopy") copyText(WL.map(s => "NSE:" + s).join(","), "Watchlist copied"); };
+  $("wl").onclick = e => { const x = e.target.closest("[data-wx]"); if (x) toggleWL(x.dataset.wx); if (e.target.id === "wcopy") copyText(tvList(WL), "Watchlist copied"); };
 }
 const MAXPOS = 0.25;      // largest position, as a share of capital (rule 2)
 // money at risk in open journal trades (a stop at or above the buy price counts as zero)

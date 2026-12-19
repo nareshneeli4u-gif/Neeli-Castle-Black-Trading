@@ -1,4 +1,6 @@
-<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#answer">Today's answer</a><a href="#cycle">1 · Market</a><a href="#rotation">2 · Groups</a><a href="#list">3 · A+ stocks</a><a href="#near">Near misses</a><a href="#rules">My rules</a><a href="journal.html">Journal →</a></nav>
+<nav class="jump" aria-label="On this page"><span>On this page</span><a href="#answer">Today's answer</a><a href="#cycle">1 · Market</a><a href="#rotation">2 · Groups</a><a href="#list">3 · A+ stocks</a><a href="#near">Near misses</a><a href="#rules">My rules</a><a href="#aprules">A+ checks</a><a href="journal.html">Journal →</a></nav>
+
+<p class="unproven" style="margin:0 0 12px"><b>⚠ Unproven: for study only.</b> In honest testing (next-day fills, full costs, Feb 2024 – Dec 2026) the A+ rules as written lost money: 273 trades, 24% winners, −0.36R per trade, −37.9% in total (all A+ signals traded one by one: −0.14R each after costs). Use this page to learn and to build a watchlist, not to decide or size trades. The tested system is on the <a href="forward.html">Frozen System</a> page.</p>
 
 <section class="sec" id="answer" style="--acc:var(--y);--ic:'A+'">
   <div class="sh"><h2>Today's answer</h2><span class="mono" style="font-size:13px;color:var(--mut)" id="asof2"></span></div>
@@ -37,6 +39,21 @@
   <div class="sh"><h2>A+ stocks for the next session <span class="cnt" id="cnt"></span></h2>
     <button class="pill" type="button" id="copyall">Copy symbols for TradingView</button></div>
   <p class="desc" id="intro"></p>
+  <details class="aprules" id="aprules" open><summary><b>How a stock becomes A+</b> · the 11 checks, your 3 checks and the QUALITY score <span class="mut sm">(display only: the rules themselves are unchanged)</span></summary>
+    <div class="apr-grid">
+      <div><h4>The 11 A+ checks <span class="mut sm">(all must pass: 0 reasons against)</span></h4><ol class="apr" id="aprchecks"></ol></div>
+      <div><h4>Your 3 checks <span class="mut sm">(the site cannot see these)</span></h4>
+        <ol class="apr">
+          <li><b>No quarterly results in the next few days.</b> Check the stock's page on NSE or TradingView; a result can jump the price past your stop overnight.</li>
+          <li><b>No chase at the open.</b> Skip it if it opens more than 2–3% above the buy price, and always if it opens above "Don't buy above" (buy price + half the risk).</li>
+          <li><b>No trigger, no trade.</b> Buy only if the price actually trades above the buy price next session.</li>
+        </ol>
+        <h4>QUALITY score (0–100)</h4><div id="aprq"></div>
+        <h4>What happens with the result</h4>
+        <p class="fine" style="margin:0">0 reasons against → <b>A+</b> (best 6 by QUALITY on top, the next 8 under "more also passed"). Exactly 1 reason → <b>Near miss</b> (the table below names the check). 2 or more → counted under "Why the rest were rejected".</p>
+      </div>
+    </div>
+  </details>
   <div class="cards" id="cards"></div>
   <div id="more"></div>
 </section>
@@ -62,7 +79,7 @@
   <p class="desc">After you buy</p>
   <ol class="lessons" start="6">
     <li><b>The stop loss only moves up, never down.</b> If the stock opens below your stop, sell at the open. Don't wait and hope.</li>
-    <li><b>At +2R (profit = twice your risk), sell about a third and move the stop to your buy price.</b> From there the trade can't become a loss. Ride the rest and exit when it closes below the 21 EMA.</li>
+    <li><b>A+ exit rule: at +2R (profit = twice your risk), sell about a third and move the stop to your buy price.</b> From there the trade can't become a loss. Ride the rest and exit when it closes below the 21 EMA.</li>
     <li><b>Time stop:</b> if the stock does nothing for 7–10 days, exit and use the money elsewhere.</li>
     <li><b>Never average down.</b> Add only to a winner, and only after the first part is safe at breakeven.</li>
     <li><b>Losing-streak brake:</b> after 3 losses in a row, or if capital falls 8% from its high, risk only 0.5% until you get two wins. If it falls 15%, stop trading and review the journal.</li>
@@ -74,18 +91,5 @@
     <span class="ok" id="saved"></span>
   </div>
   <p class="fine">Saved on this phone or computer only. The quantities on the cards use these numbers, and the market can lower your risk automatically (to 0.5% in a mixed market, 0 in a weak one).</p>
-  <details class="help"><summary>Every check a stock must pass to be A+</summary><dl>
-    <dt>Stage 2</dt><dd>Price above rising 50, 150 and 200-day averages, at least 25% above its 52-week low and within 25% of its high.</dd>
-    <dt>A real setup</dt><dd>One of: a breakout today, ready at its pivot, a pullback to a rising EMA, or a confirmed pattern (channel, rectangle, retest, Launch-Rest-Release, launch and coil).</dd>
-    <dt>Focus industry or theme</dt><dd>Its industry is one of the 10 hottest industries in the Leading or Improving corner, or it belongs to one of the 5 hottest themes.</dd>
-    <dt>RS 80+</dt><dd>It has beaten at least 80% of all stocks over the past year, weighted to the last 3 months.</dd>
-    <dt>Not extended</dt><dd>No more than 10% above the 21 EMA or 25% above the 50 EMA.</dd>
-    <dt>Stop fits the size rule</dt><dd>With your risk, the position must be at least 10% of capital, so the stop can be at most 10% away at 1% risk (5% at 0.5% risk). A stop under 1.5% is too tight.</dd>
-    <dt>No overhead supply</dt><dd>Setups below the high must be within 15% of the 52-week high.</dd>
-    <dt>Strong breakout</dt><dd>Breakout days need 1.5× normal volume and a close in the upper half of the day.</dd>
-    <dt>Tight base</dt><dd>The last 10 days swung less than 12%.</dd>
-    <dt>No big sellers</dt><dd>Fewer than 3 heavy-volume down days in the last month.</dd>
-    <dt>Not a chase</dt><dd>Not up more than 7% today and not more than 40% in a month.</dd>
-    <dt>Liquid and smooth</dt><dd>₹10 Cr or more traded a day, and a trend straightness of 0.60 or more.</dd>
-  </dl></details>
+  <p class="fine">Every check a stock must pass, with the exact numbers, is in <a href="#aprules">How a stock becomes A+</a> above the A+ cards.</p>
 </section>

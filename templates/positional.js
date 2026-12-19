@@ -53,5 +53,5 @@ function draw() {
   watchCharts($("cards"));
 }
 $("cards").addEventListener("click", e => { const z = e.target.closest("[data-size]"); if (!z) return; const d = shown[+z.dataset.size]; try { sessionStorage.setItem("msd-size", JSON.stringify({sym: d.sym, entry: d.plan.entry, stop: d.plan.stop})); } catch (x) {} });
-$("copyall").addEventListener("click", () => copyText(shown.map(d => "NSE:" + d.sym).join(","), "Symbols copied. Paste into a TradingView watchlist."));
+$("copyall").addEventListener("click", () => copyText(tvList(shown.map(d => d.sym)), "Symbols copied. Paste into a TradingView watchlist."));
 draw();

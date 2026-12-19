@@ -185,10 +185,10 @@ details.help dt{font-weight:700}details.help dd{margin:0;color:var(--ink2)}
  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
  table{font-size:13px}th,td{padding:7px 5px}
  details.help dl{grid-template-columns:1fr}
- .bnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);overflow-x:auto;scrollbar-width:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--rule2);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .bnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(48px,1fr);overflow-x:auto;scrollbar-width:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--rule2);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
  .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:var(--ink);font:700 12px var(--sans)}
  .bnav a[aria-current=page] span.ic{background:var(--y);color:#18181b;border-color:var(--rule2)}
- .bnav span.ic{display:grid;place-items:center;width:40px;height:30px;border:1px solid transparent;border-radius:10px;font:700 16px var(--mono)}
+ .bnav span.ic{display:grid;place-items:center;width:38px;height:30px;border:1px solid transparent;border-radius:10px;font:700 16px var(--mono)}
 }
 
 /* A+ page */
@@ -844,6 +844,34 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 /* data health banner */
 .tout .fillbad b{color:var(--cd)}.dbanner{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid;font-size:14px}.dbanner ul{margin:4px 0;padding-left:18px}
 .dbanner.warn{background:#fff6dc;border-color:#e8c766;color:#5a4300}.dbanner.bad{background:#fde5e2;border-color:#e59a90;color:#7a1d12}
+/* Dec 2026 clean-up pass: A+ rules card, grouped deals, watch-out headlines, size leaders, journal fields, print */
+.aprules{margin:10px 0 14px;border:1px solid var(--rule2);border-radius:12px;background:var(--card);padding:10px 14px}
+.aprules>summary{cursor:pointer;font-size:15px}
+.apr-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-top:8px}
+.apr-grid h4{margin:8px 0 4px;font:800 14px var(--sans)}
+ol.apr,ul.apr{margin:0;padding-left:20px;font-size:13.5px;line-height:1.45}ol.apr li,ul.apr li{margin:2px 0 5px}
+@media (max-width:760px){.apr-grid{grid-template-columns:1fr;gap:4px}}
+.rjn{margin:-2px 0 8px;padding-left:2px}
+.apfz{margin:6px 0 0;padding:6px 8px;border:1px dashed var(--rule2);border-radius:8px}
+.xbadge{display:inline-block;padding:2px 8px;margin:2px 6px 2px 0;border:1px solid var(--rule2);border-radius:999px;background:var(--paper2);font-size:13px}
+.sizechip{margin:12px 0 0;line-height:2}
+.cfw{table-layout:fixed;width:100%}.cfw td{vertical-align:top}.cfw td:first-child{width:118px}.cfw td:last-child{width:58px}
+.cfwhy{display:block;margin-top:4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfwhy a{color:inherit}
+tr.mvgrp td{background:var(--paper2)}tr.mvgrp .mvtog{margin-left:6px}tr.mvsub td{font-size:13px}
+.capgrid{display:grid;grid-template-columns:minmax(230px,.55fr) minmax(0,1.9fr);gap:20px;align-items:start}
+.capgrid #flsay{font-size:17px}
+@media (max-width:900px){.capgrid{grid-template-columns:1fr}}
+details.secld{margin-top:6px}details.secld>summary{cursor:pointer;font-size:13px;color:var(--mut)}details.secld table{margin-top:4px}
+.jf fieldset.seg{border:0;margin:0;padding:0;min-width:0;font-size:13px}
+.jf fieldset.seg legend{padding:0;margin-bottom:6px;color:var(--mut)}
+.jf .segb{display:flex;gap:6px}.jf .segb label{flex:1;display:block;position:relative;margin:0}
+.jf .segb input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
+.jf .segb span{display:flex;align-items:center;justify-content:center;height:44px;border:1px solid var(--rule2);border-radius:10px;background:var(--card);font:700 14px var(--sans);cursor:pointer}
+.jf .segb input:checked+span{background:var(--y);color:#18181b;border-color:#18181b}
+.jf .segb input:focus-visible+span{outline:2px solid var(--b);outline-offset:2px}
+.chipf.ztog{border-style:dashed;opacity:.8}
+@media print{.bnav,.side,.jump,.toast{display:none!important}.fig{break-inside:avoid}.card,.sec{break-inside:avoid-page}details.aprules{border-color:#999}}
 .unproven{margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px dashed #d9b75c;background:#fffaeb;color:#5a4300;font-size:13.5px;line-height:1.45}
 [data-theme=dark] .unproven{background:#2e2710;color:#f0dca0;border-color:#8a7330}
 .fzsw{border:1px solid var(--rule2);border-radius:12px;padding:10px 14px;margin:8px 0;display:flex;flex-direction:column;gap:3px}
@@ -940,7 +968,8 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 </footer>
 </div>
 <nav class="bnav" aria-label="Pages">
-  <a href="index.html" data-p="aplus"><span class="ic">A+</span><span>Today</span></a>
+  <a href="forward.html" data-p="frozen"><span class="ic">🔒</span><span>Frozen</span></a>
+  <a href="index.html" data-p="aplus"><span class="ic">A+</span><span>A+</span></a>
   <a href="market.html" data-p="market"><span class="ic">▦</span><span>Market</span></a>
   <a href="scans.html" data-p="scans"><span class="ic">⌗</span><span>Scans</span></a>
   <a href="#search" data-search="1"><span class="ic">⌕</span><span>Search</span></a>
@@ -960,7 +989,7 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"counts":{"stage2":248,"leaders":220},"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Fast Moving Consumer Goods"],"asof_txt":"18 Dec 2026","read":"mixed","xmode":"half","asof":"2026-12-18","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"note":"","n":1161,"built":"2026-12-18T19:36","built_txt":"18 Dec 2026, 07:36 PM","swing_counts":{"ready":51,"breakout":17,"pullback":14},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"secrank":[["Textiles",1,1],["Healthcare",2,2],["Automobile and Auto Components",3,3],["Realty",4,5],["Consumer Services",5,6],["Services",6,4],["Fast Moving Consumer Goods",7,11],["Oil Gas & Consumable Fuels",8,10],["Information Technology",9,7],["Financial Services",10,9],["Chemicals",11,14],["Media Entertainment & Publication",12,8],["Capital Goods",13,12],["Consumer Durables",14,15],["Construction Materials",15,13],["Construction",16,16],["Power",17,18],["Telecommunication",18,17],["Metals & Mining",19,19],["Utilities",20,20]]}</script>
+<script id="data" type="application/json">{"asof_txt":"18 Dec 2026","built":"2026-12-19T21:16","counts":{"stage2":248,"leaders":220},"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Fast Moving Consumer Goods"],"note":"","built_txt":"19 Dec 2026, 09:16 PM","read":"mixed","swing_counts":{"ready":51,"breakout":17,"pullback":14},"asof":"2026-12-18","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"xmode":"half","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"n":1161,"secrank":[["Textiles",1,1],["Healthcare",2,2],["Automobile and Auto Components",3,3],["Realty",4,5],["Consumer Services",5,6],["Services",6,4],["Fast Moving Consumer Goods",7,11],["Oil Gas & Consumable Fuels",8,10],["Information Technology",9,7],["Financial Services",10,9],["Chemicals",11,14],["Media Entertainment & Publication",12,8],["Capital Goods",13,12],["Consumer Durables",14,15],["Construction Materials",15,13],["Construction",16,16],["Power",17,18],["Telecommunication",18,17],["Metals & Mining",19,19],["Utilities",20,20]]}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -972,7 +1001,10 @@ const pct = (x, d = 1) => { if (x == null) return "–"; const t = Number(x).toF
 const cls = x => x == null ? "" : x > 0 ? "up" : x < 0 ? "dn" : "";
 const inr = x => x == null ? "–" : "₹" + Math.round(x).toLocaleString("en-IN");
 const rsb = v => v == null ? "" : `<span class="rsb ${v >= 80 ? "hi" : v >= 50 ? "mid" : "lo"}" title="RS rating, 1 to 99">RS ${v}</span>`;
-const tvUrl = s => "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent("NSE:" + s.replace(/[-&]/g, "_"));
+const tvSym = s => "NSE:" + String(s).trim().replace(/[-&]/g, "_");
+// one clean TradingView watchlist line: NSE:AAA,NSE:BBB (no spaces, no duplicates, same symbol mapping as the chart links)
+const tvList = syms => [...new Set((syms || []).filter(Boolean).map(tvSym))].join(",");
+const tvUrl = s => "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(tvSym(s));
 
 // header bits
 $("asof").textContent = D.asof_txt || "";
@@ -1071,6 +1103,11 @@ function drawChart(el) {
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { drawChart(e.target); drawn.add(e.target); io.unobserve(e.target); } }), {rootMargin: "300px"}) : null;
 function watchCharts(scope) { (scope || document).querySelectorAll(".fig[data-sym]").forEach(el => io ? io.observe(el) : drawChart(el)); }
 function redrawAll() { drawn.forEach(el => { if (el.isConnected) drawChart(el); else drawn.delete(el); }); }
+// Printing / saving as PDF: charts are drawn only when scrolled into view, so the ones never scrolled to came out blank.
+// Draw every chart on the page before the print snapshot is taken.
+function drawAllForPrint() { document.querySelectorAll(".fig[data-sym]").forEach(el => { if (el.querySelector("svg") || !el.clientWidth) return; try { drawChart(el); drawn.add(el); if (io) io.unobserve(el); } catch (e) {} }); }
+window.addEventListener("beforeprint", drawAllForPrint);
+try { matchMedia("print").addEventListener("change", e => { if (e.matches) drawAllForPrint(); }); } catch (e) {}
 let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(redrawAll, 200); });
 const legendFor = (a, b, extra) => `<div class="legend"><span><i style="background:var(--e10)"></i>${a}</span><span><i style="background:var(--e50)"></i>${b}</span>${extra ? `<span><i style="background:var(--ink);height:1px"></i>${extra}</span>` : ""}</div>`;
 const chartLegend = '<div class="legend"><span><i style="background:var(--e10)"></i>10 EMA</span><span><i style="background:var(--e21)"></i>21 EMA</span><span><i style="background:var(--e50)"></i>50 EMA</span><span><i style="background:var(--ink);height:1px"></i>pivot</span></div>';
@@ -1596,7 +1633,7 @@ async function drawWatch() {
       <button type="button" class="wx" data-wx="${esc(s)}" aria-label="Remove ${esc(s)}">✕</button></div>`; }).join("")
     + `<div class="acts"><button class="pill sm" type="button" id="wcopy">Copy for TradingView</button></div>`
     : '<p class="empty">Your watchlist is empty. Add a stock above.</p>';
-  $("wl").onclick = e => { const x = e.target.closest("[data-wx]"); if (x) toggleWL(x.dataset.wx); if (e.target.id === "wcopy") copyText(WL.map(s => "NSE:" + s).join(","), "Watchlist copied"); };
+  $("wl").onclick = e => { const x = e.target.closest("[data-wx]"); if (x) toggleWL(x.dataset.wx); if (e.target.id === "wcopy") copyText(tvList(WL), "Watchlist copied"); };
 }
 const MAXPOS = 0.25;      // largest position, as a share of capital (rule 2)
 // money at risk in open journal trades (a stop at or above the buy price counts as zero)
@@ -1852,6 +1889,7 @@ fetch("data/bands.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).
 
 // Screener: stack filter chips over all scanned stocks, see the answer as a grid of charts (or a table)
 let P = {}, IX = {}, SCN = [], NW = {}, BR = null, ALL = [];
+let SHOWZERO = store("msd-scr0") === "1";
 const ON = new Set(); const ORDERED = [];          // chips in the order they were switched on (for the funnel)
 let VIEW = "charts", TF = "d", SHOW = 30;
 
@@ -1957,9 +1995,14 @@ function drawChips() {
   const groups = CHIPS.map(([g, xs]) => [g, xs.map(([k]) => k)]);
   const setups = SCN.filter(x => x.id !== "most").map(x => "sc:" + x.id);   // every scan, including the ones folded into the core lists
   groups.push(["In today's scans", setups]);
-  $("chipgroups").innerHTML = groups.map(([g, ks]) => `<div class="sg-row"><span class="sg-l">${esc(g)}</span><div class="sg-c">${ks.map(k => {
+  // scan chips with nothing in them today are folded away (one tap shows them), so the wall of filters stays short
+  $("chipgroups").innerHTML = groups.map(([g, ks]) => { let hid = 0; const html = ks.map(k => {
     const c = chipOf(k); if (!c) return ""; const n = ALL.filter(s => passes(s, [...ON].filter(x => x !== k).concat(k))).length;
-    return `<button type="button" class="chipf${ON.has(k) ? " on" : ""}${!ON.has(k) && !n ? " zero" : ""}" data-k="${esc(k)}" aria-pressed="${ON.has(k)}" title="${esc(c.tip)}">${ON.has(k) ? "✓ " : ""}${esc(c.lab)} <small>${n}</small></button>`; }).join("")}</div></div>`).join("");
+    if (!SHOWZERO && k.startsWith("sc:") && !n && !ON.has(k)) { hid++; return ""; }
+    return `<button type="button" class="chipf${ON.has(k) ? " on" : ""}${!ON.has(k) && !n ? " zero" : ""}" data-k="${esc(k)}" aria-pressed="${ON.has(k)}" title="${esc(c.tip)}">${ON.has(k) ? "✓ " : ""}${esc(c.lab)} <small>${n}</small></button>`; }).join("");
+    const zt = hid ? `<button type="button" class="chipf ztog" data-zt="1" title="Show the scans that have no stock today">+ ${hid} with 0 today</button>`
+      : SHOWZERO && ks.some(k => k.startsWith("sc:")) ? `<button type="button" class="chipf ztog" data-zt="1">Hide the 0-count scans</button>` : "";
+    return `<div class="sg-row"><span class="sg-l">${esc(g)}</span><div class="sg-c">${html}${zt}</div></div>`; }).join("");
   $("presets").innerHTML = PRESETS.map(([n, ks, d], i) => `<button type="button" class="chipf pre" data-pre="${i}" title="${esc(d)}">${esc(n)}</button>`).join("");
   const sv = savedList();
   $("savedrow").hidden = !sv.length;
@@ -2091,6 +2134,7 @@ $("recrow").addEventListener("click", e => {
     SHOW = 30; redraw(); return; }
   const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
   if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } else { ON.add(k); ORDERED.push(k); } SHOW = 30; redraw(); });
+$("chipgroups").addEventListener("click", e => { if (e.target.closest("[data-zt]")) { SHOWZERO = !SHOWZERO; store("msd-scr0", SHOWZERO ? "1" : ""); drawChips(); return; } });
 $("chipgroups").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k;
   if (ON.has(k)) { ON.delete(k); ORDERED.splice(ORDERED.indexOf(k), 1); } else { ON.add(k); ORDERED.push(k); } SHOW = 30; redraw(); });
 $("presets").addEventListener("click", e => { const b = e.target.closest("[data-pre]"); if (b) applyKeys(PRESETS[+b.dataset.pre][1]); });

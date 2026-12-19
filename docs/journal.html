@@ -185,10 +185,10 @@ details.help dt{font-weight:700}details.help dd{margin:0;color:var(--ink2)}
  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
  table{font-size:13px}th,td{padding:7px 5px}
  details.help dl{grid-template-columns:1fr}
- .bnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);overflow-x:auto;scrollbar-width:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--rule2);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .bnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(48px,1fr);overflow-x:auto;scrollbar-width:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--rule2);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
  .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;text-decoration:none;color:var(--ink);font:700 12px var(--sans)}
  .bnav a[aria-current=page] span.ic{background:var(--y);color:#18181b;border-color:var(--rule2)}
- .bnav span.ic{display:grid;place-items:center;width:40px;height:30px;border:1px solid transparent;border-radius:10px;font:700 16px var(--mono)}
+ .bnav span.ic{display:grid;place-items:center;width:38px;height:30px;border:1px solid transparent;border-radius:10px;font:700 16px var(--mono)}
 }
 
 /* A+ page */
@@ -844,6 +844,34 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 /* data health banner */
 .tout .fillbad b{color:var(--cd)}.dbanner{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid;font-size:14px}.dbanner ul{margin:4px 0;padding-left:18px}
 .dbanner.warn{background:#fff6dc;border-color:#e8c766;color:#5a4300}.dbanner.bad{background:#fde5e2;border-color:#e59a90;color:#7a1d12}
+/* Dec 2026 clean-up pass: A+ rules card, grouped deals, watch-out headlines, size leaders, journal fields, print */
+.aprules{margin:10px 0 14px;border:1px solid var(--rule2);border-radius:12px;background:var(--card);padding:10px 14px}
+.aprules>summary{cursor:pointer;font-size:15px}
+.apr-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-top:8px}
+.apr-grid h4{margin:8px 0 4px;font:800 14px var(--sans)}
+ol.apr,ul.apr{margin:0;padding-left:20px;font-size:13.5px;line-height:1.45}ol.apr li,ul.apr li{margin:2px 0 5px}
+@media (max-width:760px){.apr-grid{grid-template-columns:1fr;gap:4px}}
+.rjn{margin:-2px 0 8px;padding-left:2px}
+.apfz{margin:6px 0 0;padding:6px 8px;border:1px dashed var(--rule2);border-radius:8px}
+.xbadge{display:inline-block;padding:2px 8px;margin:2px 6px 2px 0;border:1px solid var(--rule2);border-radius:999px;background:var(--paper2);font-size:13px}
+.sizechip{margin:12px 0 0;line-height:2}
+.cfw{table-layout:fixed;width:100%}.cfw td{vertical-align:top}.cfw td:first-child{width:118px}.cfw td:last-child{width:58px}
+.cfwhy{display:block;margin-top:4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfwhy a{color:inherit}
+tr.mvgrp td{background:var(--paper2)}tr.mvgrp .mvtog{margin-left:6px}tr.mvsub td{font-size:13px}
+.capgrid{display:grid;grid-template-columns:minmax(230px,.55fr) minmax(0,1.9fr);gap:20px;align-items:start}
+.capgrid #flsay{font-size:17px}
+@media (max-width:900px){.capgrid{grid-template-columns:1fr}}
+details.secld{margin-top:6px}details.secld>summary{cursor:pointer;font-size:13px;color:var(--mut)}details.secld table{margin-top:4px}
+.jf fieldset.seg{border:0;margin:0;padding:0;min-width:0;font-size:13px}
+.jf fieldset.seg legend{padding:0;margin-bottom:6px;color:var(--mut)}
+.jf .segb{display:flex;gap:6px}.jf .segb label{flex:1;display:block;position:relative;margin:0}
+.jf .segb input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
+.jf .segb span{display:flex;align-items:center;justify-content:center;height:44px;border:1px solid var(--rule2);border-radius:10px;background:var(--card);font:700 14px var(--sans);cursor:pointer}
+.jf .segb input:checked+span{background:var(--y);color:#18181b;border-color:#18181b}
+.jf .segb input:focus-visible+span{outline:2px solid var(--b);outline-offset:2px}
+.chipf.ztog{border-style:dashed;opacity:.8}
+@media print{.bnav,.side,.jump,.toast{display:none!important}.fig{break-inside:avoid}.card,.sec{break-inside:avoid-page}details.aprules{border-color:#999}}
 .unproven{margin:6px 0 10px;padding:8px 12px;border-radius:10px;border:1px dashed #d9b75c;background:#fffaeb;color:#5a4300;font-size:13.5px;line-height:1.45}
 [data-theme=dark] .unproven{background:#2e2710;color:#f0dca0;border-color:#8a7330}
 .fzsw{border:1px solid var(--rule2);border-radius:12px;padding:10px 14px;margin:8px 0;display:flex;flex-direction:column;gap:3px}
@@ -903,13 +931,15 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 
 <section class="sec" id="new" style="--acc:var(--y);--ic:'+'">
   <div class="sh"><h2>Add a trade</h2></div>
-  <p class="desc">Write down every trade on the day you take it, including why. Tap "Add to journal" on an A+ card and this form fills itself.</p>
+  <p class="desc">Write down every trade on the day you take it, including why. Tap "Add to journal" on an A+ card, or "+ Journal" on a Frozen signal, and this form fills itself. Every choice below starts empty on purpose: pick each one yourself.</p>
   <form id="f" class="jf" autocomplete="off">
     <label>Date<input name="date" type="date" required></label>
     <label>Stock<input name="sym" required placeholder="e.g. PARAS" style="text-transform:uppercase"></label>
+    <label>System<select name="system" required><option value="">— choose —</option><option value="Frozen">Frozen</option><option value="A+">A+</option><option value="Discretionary">Discretionary</option></select></label>
+    <fieldset class="seg"><legend>Account</legend><div class="segb"><label><input type="radio" name="acct" value="Paper" required><span>Paper</span></label><label><input type="radio" name="acct" value="Live"><span>Live</span></label></div></fieldset>
     <label>Setup<select name="setup"><option>Breakout today</option><option>Ready at pivot</option><option>Pullback to EMA</option><option>Falling channel breakout</option><option>Rectangle breakout</option><option>Breakout + retest</option><option>Retest at 50 EMA</option><option>Launch · Rest · Release</option><option>Launch and coil</option><option>Other</option></select></label>
-    <label>Was it on the A+ list?<select name="aplus"><option value="yes">Yes, A+</option><option value="no">No (rule break)</option></select></label>
-    <label>Market that day<select name="mode"><option value="full">Full size</option><option value="half">Half size</option><option value="cash">No new trades</option></select></label>
+    <label>Was it on the A+ list?<select name="aplus" required><option value="">— choose —</option><option value="yes">Yes, A+</option><option value="no">No (rule break)</option><option value="na">Not an A+ trade (Frozen / other system)</option></select></label>
+    <label>Market that day<select name="mode" required><option value="">— choose —</option><option value="full">Full size</option><option value="half">Half size</option><option value="cash">No new trades</option></select></label>
     <label>Buy price (₹)<input name="entry" type="number" step="any" min="0" required></label>
     <label>Stop loss (₹)<input name="stop" type="number" step="any" min="0" required></label>
     <label>Quantity<input name="qty" type="number" step="1" min="1" required></label>
@@ -918,6 +948,13 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
     <div class="acts wide"><button class="pill" type="submit" style="background:var(--y);color:#18181b">Save trade</button><span class="ok" id="fmsg"></span></div>
   </form>
   <p class="fine" id="riskline"></p>
+</section>
+
+<section class="sec jfilt" id="jfilt" style="--acc:var(--b);--ic:'⇄'">
+  <div class="sh"><h2>Which trades to show</h2></div>
+  <p class="desc">Keep the forward test and real money apart. These filters apply to open trades, the weekend review, My numbers and All trades.</p>
+  <div class="filters"><div class="rng" role="group" aria-label="System" id="jsys"><button type="button" data-v="" class="on">All systems</button><button type="button" data-v="Frozen">Frozen</button><button type="button" data-v="A+">A+</button><button type="button" data-v="Discretionary">Discretionary</button></div>
+    <div class="rng" role="group" aria-label="Account" id="jacct"><button type="button" data-v="" class="on">Paper + Live</button><button type="button" data-v="Paper">Paper</button><button type="button" data-v="Live">Live</button></div></div>
 </section>
 
 <section class="sec" id="open" style="--acc:var(--g);--ic:'◷'">
@@ -951,7 +988,7 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 
 <section class="sec" id="all" style="--acc:var(--o);--ic:'≡'">
   <div class="sh"><h2>All trades <span class="cnt" id="alln"></span></h2>
-    <div class="acts" style="margin:0"><button class="pill sm" type="button" id="exp">Download backup (CSV)</button><label class="pill sm" style="cursor:pointer">Restore backup<input type="file" id="imp" accept=".csv" hidden></label></div></div>
+    <div class="acts" style="margin:0"><button class="pill sm" type="button" id="exp">Download backup (CSV)</button><span class="mut sm" id="lastbk"></span><label class="pill sm" style="cursor:pointer">Restore backup<input type="file" id="imp" accept=".csv" hidden></label></div></div>
   <p class="fine">Your journal is saved in this browser only. Download a backup every weekend. To move it to your phone, download here and restore it there.</p>
   <div class="scroll"><table id="tt"></table></div>
 </section>
@@ -962,7 +999,8 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
 </footer>
 </div>
 <nav class="bnav" aria-label="Pages">
-  <a href="index.html" data-p="aplus"><span class="ic">A+</span><span>Today</span></a>
+  <a href="forward.html" data-p="frozen"><span class="ic">🔒</span><span>Frozen</span></a>
+  <a href="index.html" data-p="aplus"><span class="ic">A+</span><span>A+</span></a>
   <a href="market.html" data-p="market"><span class="ic">▦</span><span>Market</span></a>
   <a href="scans.html" data-p="scans"><span class="ic">⌗</span><span>Scans</span></a>
   <a href="#search" data-search="1"><span class="ic">⌕</span><span>Search</span></a>
@@ -982,7 +1020,7 @@ table.acc td.c,table.acc th.c{text-align:center}.scorebox{display:inline-block;m
     <div class="sres" id="sres"></div>
   </div>
 </div>
-<script id="data" type="application/json">{"counts":{"stage2":248,"leaders":220},"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Fast Moving Consumer Goods"],"asof_txt":"18 Dec 2026","read":"mixed","xmode":"half","asof":"2026-12-18","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"note":"","n":1161,"built":"2026-12-18T19:36","built_txt":"18 Dec 2026, 07:36 PM","swing_counts":{"ready":51,"breakout":17,"pullback":14},"reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]]}</script>
+<script id="data" type="application/json">{"asof_txt":"18 Dec 2026","built":"2026-12-19T21:16","counts":{"stage2":248,"leaders":220},"top_secs":["Textiles","Healthcare","Automobile and Auto Components","Realty","Consumer Services","Services","Fast Moving Consumer Goods"],"note":"","built_txt":"19 Dec 2026, 09:16 PM","read":"mixed","swing_counts":{"ready":51,"breakout":17,"pullback":14},"asof":"2026-12-18","reads":[["strength","Broad strength"],["healthy","Healthy, improving"],["mixed","Mixed"],["soft","Soft"],["weak","Broad weakness"]],"xmode":"half","verdict":{"now":"half","last":["half","half","half","half","half","half","half","half","half","half"]},"n":1161}</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent || "{}");
@@ -994,7 +1032,10 @@ const pct = (x, d = 1) => { if (x == null) return "–"; const t = Number(x).toF
 const cls = x => x == null ? "" : x > 0 ? "up" : x < 0 ? "dn" : "";
 const inr = x => x == null ? "–" : "₹" + Math.round(x).toLocaleString("en-IN");
 const rsb = v => v == null ? "" : `<span class="rsb ${v >= 80 ? "hi" : v >= 50 ? "mid" : "lo"}" title="RS rating, 1 to 99">RS ${v}</span>`;
-const tvUrl = s => "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent("NSE:" + s.replace(/[-&]/g, "_"));
+const tvSym = s => "NSE:" + String(s).trim().replace(/[-&]/g, "_");
+// one clean TradingView watchlist line: NSE:AAA,NSE:BBB (no spaces, no duplicates, same symbol mapping as the chart links)
+const tvList = syms => [...new Set((syms || []).filter(Boolean).map(tvSym))].join(",");
+const tvUrl = s => "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(tvSym(s));
 
 // header bits
 $("asof").textContent = D.asof_txt || "";
@@ -1093,6 +1134,11 @@ function drawChart(el) {
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { drawChart(e.target); drawn.add(e.target); io.unobserve(e.target); } }), {rootMargin: "300px"}) : null;
 function watchCharts(scope) { (scope || document).querySelectorAll(".fig[data-sym]").forEach(el => io ? io.observe(el) : drawChart(el)); }
 function redrawAll() { drawn.forEach(el => { if (el.isConnected) drawChart(el); else drawn.delete(el); }); }
+// Printing / saving as PDF: charts are drawn only when scrolled into view, so the ones never scrolled to came out blank.
+// Draw every chart on the page before the print snapshot is taken.
+function drawAllForPrint() { document.querySelectorAll(".fig[data-sym]").forEach(el => { if (el.querySelector("svg") || !el.clientWidth) return; try { drawChart(el); drawn.add(el); if (io) io.unobserve(el); } catch (e) {} }); }
+window.addEventListener("beforeprint", drawAllForPrint);
+try { matchMedia("print").addEventListener("change", e => { if (e.matches) drawAllForPrint(); }); } catch (e) {}
 let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(redrawAll, 200); });
 const legendFor = (a, b, extra) => `<div class="legend"><span><i style="background:var(--e10)"></i>${a}</span><span><i style="background:var(--e50)"></i>${b}</span>${extra ? `<span><i style="background:var(--ink);height:1px"></i>${extra}</span>` : ""}</div>`;
 const chartLegend = '<div class="legend"><span><i style="background:var(--e10)"></i>10 EMA</span><span><i style="background:var(--e21)"></i>21 EMA</span><span><i style="background:var(--e50)"></i>50 EMA</span><span><i style="background:var(--ink);height:1px"></i>pivot</span></div>';
@@ -1618,7 +1664,7 @@ async function drawWatch() {
       <button type="button" class="wx" data-wx="${esc(s)}" aria-label="Remove ${esc(s)}">✕</button></div>`; }).join("")
     + `<div class="acts"><button class="pill sm" type="button" id="wcopy">Copy for TradingView</button></div>`
     : '<p class="empty">Your watchlist is empty. Add a stock above.</p>';
-  $("wl").onclick = e => { const x = e.target.closest("[data-wx]"); if (x) toggleWL(x.dataset.wx); if (e.target.id === "wcopy") copyText(WL.map(s => "NSE:" + s).join(","), "Watchlist copied"); };
+  $("wl").onclick = e => { const x = e.target.closest("[data-wx]"); if (x) toggleWL(x.dataset.wx); if (e.target.id === "wcopy") copyText(tvList(WL), "Watchlist copied"); };
 }
 const MAXPOS = 0.25;      // largest position, as a share of capital (rule 2)
 // money at risk in open journal trades (a stop at or above the buy price counts as zero)
@@ -1886,7 +1932,10 @@ const COST = (e, x, q) => e * q * 0.00119 + x * q * 0.001035 + 15.93;      // ro
 const R = t => (t.exit - t.entry) / (t.entry - t.stop);
 const PNL = t => (t.exit - t.entry) * t.qty - COST(t.entry, t.exit, t.qty);
 const fresh = id => { const o = $(id), n = o.cloneNode(false); o.replaceWith(n); return n; };
-const closed = () => J.filter(t => t.exit != null && t.exit !== "");
+// System / account filter (old trades saved before these fields existed have none: they show under "All" only)
+const JF = {sys: store("msd-jsys") || "", acct: store("msd-jacct") || ""};
+const inView = t => (!JF.sys || t.system === JF.sys) && (!JF.acct || t.acct === JF.acct);
+const closed = () => J.filter(t => t.exit != null && t.exit !== "" && inView(t));
 
 // ---------- add form
 const F = $("f");
@@ -1894,9 +1943,14 @@ F.date.value = today();
 try {
   const h = JSON.parse(sessionStorage.getItem("msd-j") || "null");
   if (h) {
-    F.sym.value = h.sym; F.entry.value = h.entry; F.stop.value = h.stop; F.qty.value = h.qty || ""; F.mode.value = h.mode || "full"; F.sector.value = h.sector || "";
+    F.sym.value = h.sym; F.entry.value = h.entry; F.stop.value = h.stop; F.qty.value = h.qty || ""; F.mode.value = h.mode || ""; F.sector.value = h.sector || "";
+    const fromFz = h.system === "Frozen";
+    F.system.value = h.system || "A+";                       // came from an A+ card unless the Frozen page said otherwise
+    if (h.acct) F.acct.value = h.acct;
+    F.aplus.value = fromFz ? "na" : "yes";
+    if (fromFz && ![...F.setup.options].some(o => o.value === h.setup)) F.setup.insertAdjacentHTML("afterbegin", `<option>${esc(h.setup)}</option>`);
     if ([...F.setup.options].some(o => o.value === h.setup)) F.setup.value = h.setup;
-    sessionStorage.removeItem("msd-j"); $("fmsg").textContent = "Filled from the A+ list. Check the numbers, then save.";
+    sessionStorage.removeItem("msd-j"); $("fmsg").textContent = fromFz ? "Filled from the Frozen page as Frozen · Paper. Check the numbers, then save." : "Filled from the A+ list as A+. Pick Paper or Live, check the numbers, then save.";
   }
 } catch (e) {}
 function riskLine() {
@@ -1915,7 +1969,7 @@ function riskLine() {
 F.addEventListener("submit", ev => {
   ev.preventDefault();
   const t = {id: F.id.value || String(Date.now()), date: F.date.value, sym: F.sym.value.trim().toUpperCase(), setup: F.setup.value, aplus: F.aplus.value,
-    mode: F.mode.value, entry: +F.entry.value, stop: +F.stop.value, qty: Math.round(+F.qty.value), why: F.why.value.trim(), sector: F.sector.value};
+    system: F.system.value, acct: F.acct.value, mode: F.mode.value, entry: +F.entry.value, stop: +F.stop.value, qty: Math.round(+F.qty.value), why: F.why.value.trim(), sector: F.sector.value};
   if (!(t.entry > t.stop)) { toast("The stop must be below the buy price"); return; }
   const i = J.findIndex(x => x.id === t.id);
   if (i >= 0) J[i] = {...J[i], ...t}; else J.push(t);
@@ -1926,10 +1980,10 @@ F.addEventListener("submit", ev => {
 
 // ---------- open trades with a close form
 function drawOpen() {
-  const O = J.filter(t => t.exit == null || t.exit === "");
+  const O = J.filter(t => (t.exit == null || t.exit === "") && inView(t));
   $("openn").textContent = O.length;
   $("opens").innerHTML = O.length ? O.map(t => `<div class="jo" data-id="${t.id}">
-      <div><b><a href="${tvUrl(t.sym)}" target="_blank" rel="noopener">${esc(t.sym)}</a></b> <span class="tag">${esc(t.setup)}</span> ${t.aplus === "no" ? '<span class="tag k-out">not A+</span>' : ""}
+      <div><b><a href="${tvUrl(t.sym)}" target="_blank" rel="noopener">${esc(t.sym)}</a></b> <span class="tag">${esc(t.setup)}</span> ${t.aplus === "no" ? '<span class="tag k-out">not A+</span>' : ""}${t.system ? ` <span class="tag">${esc(t.system)}</span>` : ""}${t.acct ? ` <span class="tag ${t.acct === "Live" ? "k-breakout" : ""}">${esc(t.acct)}</span>` : ""}
       <div class="fine" style="margin:2px 0 0">Bought ${esc(t.date)} · ${t.qty} @ ₹${n2(t.entry)} · stop ₹${n2(t.stop)} · risk ${inr((t.entry - t.stop) * t.qty)}</div></div>
       <div class="jx"><input type="number" step="any" placeholder="Sold at ₹" class="xp"><input type="date" class="xd" value="${today()}">
       <select class="xr">${XR.map(r => `<option>${r}</option>`).join("")}</select>
@@ -1944,7 +1998,7 @@ $("opens").addEventListener("click", e => {
     t.exit = x; t.xdate = row.querySelector(".xd").value; t.xreason = row.querySelector(".xr").value;
     save(); drawAll(); toast(`Closed: ${R(t) >= 0 ? "+" : ""}${R(t).toFixed(2)}R`);
   } else if (e.target.closest("[data-edit]")) {
-    ["id", "date", "sym", "setup", "aplus", "mode", "entry", "stop", "qty", "why", "sector"].forEach(k => { if (F[k]) F[k].value = t[k] ?? ""; });
+    ["id", "date", "sym", "setup", "aplus", "system", "acct", "mode", "entry", "stop", "qty", "why", "sector"].forEach(k => { if (F[k]) F[k].value = t[k] ?? ""; });
     riskLine(); location.hash = "#new";
   } else if (e.target.closest("[data-del]")) {
     if (confirm(`Delete ${t.sym} from the journal?`)) { J = J.filter(x => x.id !== t.id); save(); drawAll(); }
@@ -2009,23 +2063,36 @@ function drawStats() {
 }
 
 // ---------- all trades + backup
-const COLS = ["id", "date", "sym", "setup", "aplus", "mode", "entry", "stop", "qty", "why", "sector", "exit", "xdate", "xreason", "mistake", "lesson"];
+const COLS = ["id", "date", "sym", "setup", "aplus", "system", "acct", "mode", "entry", "stop", "qty", "why", "sector", "exit", "xdate", "xreason", "mistake", "lesson"];
 function drawAllT() {
-  $("alln").textContent = J.length;
+  $("alln").textContent = J.filter(inView).length + (J.filter(inView).length < J.length ? ` of ${J.length}` : "");
   table(fresh("tt"), [
-    {k: "date", t: "Date"}, {k: "sym", t: "Stock", cl: () => "nm"}, {k: "setup", t: "Setup"},
+    {k: "date", t: "Date"}, {k: "sym", t: "Stock", cl: () => "nm"}, {k: "system", t: "System", f: r => esc(r.system || "–")}, {k: "acct", t: "Account", f: r => esc(r.acct || "–")}, {k: "setup", t: "Setup"},
     {k: "entry", t: "Buy", r: 1, f: r => n2(r.entry)}, {k: "stop", t: "Stop", r: 1, f: r => n2(r.stop)}, {k: "qty", t: "Qty", r: 1},
     {k: "exit", t: "Sold", r: 1, f: r => r.exit ? n2(r.exit) : "open"},
     {k: "rr", t: "R", r: 1, f: r => r.rr == null ? "–" : `<span class="${cls(r.rr)}">${r.rr.toFixed(2)}</span>`},
     {k: "pp", t: "₹ result", r: 1, f: r => r.pp == null ? "–" : `<span class="${cls(r.pp)}">${inr(r.pp)}</span>`},
     {k: "mistake", t: "Review", f: r => r.mistake ? esc(MN[r.mistake] || "") : ""},
-  ], J.map(t => ({...t, rr: t.exit ? R(t) : null, pp: t.exit ? PNL(t) : null})), "date");
+  ], J.filter(inView).map(t => ({...t, rr: t.exit ? R(t) : null, pp: t.exit ? PNL(t) : null})), "date");
 }
 const csvq = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 $("exp").addEventListener("click", () => {
   const txt = [COLS.join(","), ...J.map(t => COLS.map(k => csvq(t[k])).join(","))].join("\n")
     + "\n#process," + csvq(JSON.stringify(PR));
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type: "text/csv"})); a.download = `trade-journal-${today()}.csv`; a.click();
+  store("msd-lastbk", String(Date.now())); drawBackup();
+});
+function drawBackup() {
+  const t = +(store("msd-lastbk") || 0), d = t ? Math.floor((Date.now() - t) / 864e5) : null;
+  $("lastbk").innerHTML = d == null ? '<span class="warn" style="padding:0 4px">Last backup: never</span>'
+    : `Last backup: ${d === 0 ? "today" : d === 1 ? "1 day ago" : d + " days ago"}${d >= 7 ? ' <span class="warn" style="padding:0 4px">time for a new one</span>' : ""}`;
+}
+drawBackup();
+// system / account filter buttons
+[["jsys", "sys", "msd-jsys"], ["jacct", "acct", "msd-jacct"]].forEach(([id, k, key]) => {
+  $(id).querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === JF[k]));
+  $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; JF[k] = b.dataset.v; store(key, JF[k]);
+    $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawAll(); });
 });
 function parseCSV(txt) {
   const rows = []; let row = [], f = "", q = false;

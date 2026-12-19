@@ -43,7 +43,7 @@ $("flow").innerHTML = [
 const say = CY.mode === "cash"
   ? "The market is weak. Don't open new trades. Protect capital, manage open positions with their stops, and use the list below only as a watchlist."
   : CY.mode === "half"
-  ? `The market is mixed. Risk at most 0.5% of capital per trade, take only the best one or two A+ setups, and book partial profits sooner.`
+  ? `The market is mixed. Risk at most 0.5% of capital per trade, and take only the best one or two A+ setups.`
   : `The market is healthy. Risk up to ${ACC.risk}% of capital per trade on A+ setups and let winners run.`;
 $("big").innerHTML = `<div class="vd">${["cash", "half", "full"].map(k => `<div class="${k}${k === CY.mode ? " on" : ""}">${MODE[k][0]}</div>`).join("")}</div>
   <p class="lede" style="margin-top:12px">${esc(say)}</p>`;
@@ -62,10 +62,11 @@ $("c0").textContent = CH_.d[0] || ""; $("c1").textContent = (CH_.d[CH_.d.length 
 const SN = {1: "Stage 1 basing", 2: "Stage 2 rising", 3: "Stage 3 topping", 4: "Stage 4 falling", 0: "not enough data"};
 $("cyc").addEventListener("mousemove", e => { const t = e.target.closest("i[data-i]"); if (t) { const i = +t.dataset.i; $("cday").textContent = `${CH_.d[i]}: ${SN[CH_.s[i] || 0]}, ${CH_.p200[i] ?? "–"}% above 200-day`; } });
 $("cyc").addEventListener("click", e => $("cyc").dispatchEvent(new MouseEvent("mousemove", {bubbles: true, clientX: e.clientX})));
-if ((CY.size || []).length) {
-  $("size").innerHTML = `<h3 class="h3">Which size of company is leading?</h3><p class="desc" style="margin-top:0">In each cycle a different part of the market leads. Favour stocks from the group on top.</p>
-  <div class="scroll"><table><thead><tr><th>Group</th><th class="r">1 month</th><th class="r">3 months</th></tr></thead><tbody>${
-    CY.size.map((s, i) => `<tr><td class="nm">${i === 0 ? "★ " : ""}${esc(s.name)}</td><td class="r ${cls(s.r21)}">${pct(s.r21)}</td><td class="r ${cls(s.r63)}">${pct(s.r63)}</td></tr>`).join("")}</tbody></table></div>`;
+if ((CY.size || []).length) {           // compact chip: both size tables live side by side on the Market page
+  const t = CY.size[0], fl = D.flow_lead;
+  $("size").innerHTML = `<p class="sizechip"><span class="xbadge">★ 3M Return leader <span class="mut sm">(Nifty 50 / Mid 150 / Small 250 / Micro 250 indices)</span>: <b>${esc(t.name)}</b> <span class="${cls(t.r63)}">${pct(t.r63)}</span></span>
+    ${fl ? `<span class="xbadge">5D/20D Money-flow leader <span class="mut sm">(liquid stocks)</span>: <b>${esc({Large: "Large caps", Mid: "Mid caps", Small: "Small caps", Micro: "Micro caps"}[fl.lead] || fl.lead)}</b></span>` : ""}
+    <a href="market.html#flows">Both tables on Market →</a></p>`;
 }
 
 // ---------- 2. rotation: sectors / industries / themes
@@ -172,6 +173,40 @@ function drawRotAll() { drawLevelTabs(); drawMovers(); drawRot(); drawRotTable()
 drawRotAll();
 window.addEventListener("resize", () => { clearTimeout(window._rt); window._rt = setTimeout(drawRot, 200); });
 
+// ---------- 3a. how a stock becomes A+ (a plain copy of the checks in scanner/aplus.py: display only)
+const RU = AP.rules || {}, RISKNOW = CY.risk || RU.risk_half || 0.5, POSMIN = RU.pos_min || 10, MAXSTOP = RU.max_stop ?? (RISKNOW * 100 / POSMIN);
+const CHECKS = [
+  ["Stage 2", "Close above the 50, 150 and 200-day averages, 50 > 150 > 200, the 200-day rising over the last month, at least 25% above the 52-week low and within 25% of the 52-week high. Stocks not in Stage 2 are never checked."],
+  ["Real setup", "One of: breakout today, ready at its pivot, pullback to a rising EMA, or a confirmed pattern (falling channel, rectangle, breakout + retest, retest at 50 EMA, Launch · Rest · Release, launch and coil). A breakout must also be a strong one: volume at least 1.5× its 50-day average and a close in the upper half of the day's range."],
+  ["Focus industry or theme", "Its NSE industry is one of today's 10 focus industries (Leading or Improving on the rotation chart), or it belongs to one of the 5 focus themes."],
+  ["RS 80+", "Relative strength rating of 80 or more: it has beaten at least 80% of liquid stocks over the past year, weighted to the last 3 months."],
+  ["Not extended", "No more than 10% above the 21 EMA and no more than 25% above the 50 EMA."],
+  ["Stop fits the size rule", `Stop distance between 1.5% and ${(+MAXSTOP).toFixed(1)}%. Today the risk is ${RISKNOW}% and the smallest position is ${POSMIN}% of capital, so the widest stop is ${RISKNOW}% ÷ ${POSMIN}% = ${(+MAXSTOP).toFixed(1)}%.`],
+  ["No overhead supply", "Pivot and pullback setups must be within 15% of the 52-week high."],
+  ["Tight base", "Breakouts and pivot setups: the last 10 days swung less than 12%."],
+  ["No big sellers", "Fewer than 3 heavy-volume down days (down on 1.5× the 50-day volume) in the last 20 sessions."],
+  ["Not a chase", "Not up more than 7% today and not more than 40% over the last month."],
+  ["Liquid & smooth", "₹10 Cr or more traded a day, and trend straightness (R²) of 0.60 or more."],
+];
+// which check each "reason against" belongs to (keys from scanner/aplus.py)
+const FLAG_CHECK = {sector: 3, rs: 4, ext: 5, wide: 6, tight: 6, overhead: 7, vol: 2, close: 2, loose: 8, dist: 9, gap: 10, climax: 10, liq: 11, choppy: 11};
+$("aprchecks").innerHTML = CHECKS.map(([t, d]) => `<li><b>${esc(t)}.</b> ${esc(d)}</li>`).join("");
+$("aprq").innerHTML = `<p class="fine" style="margin:0 0 4px"><b>QUALITY = setup score + setup bonus + group bonus + RS bonus</b>, then kept between 0 and 100. It only ranks stocks that already passed; it never lets a stock pass.</p>
+  <ul class="apr q">
+    <li><b>Setup score (0–100)</b> = RS × 25 ÷ 99 · + 15 if its sector is in today's Top 7 (8 if ranked 8–15) · + up to 15 for a tight base (10-day swing 12% → 0, 4% or less → 15) · + up to 10 for volume dry-up (10-day ÷ 50-day volume 1.2 → 0, 0.6 or less → 10) · + trend straightness R² × 15 · + 2 for each of: close > 10 EMA, 10 > 21, 21 > 50, 50 > 200, close > 200 · + up to 10 for nearness to the 52-week high (25% below → 0, at the high → 10); capped at 100.</li>
+    <li><b>Setup bonus:</b> breakout or pattern +10 · ready at pivot +5 · pullback 0.</li>
+    <li><b>Group bonus:</b> its industry is Leading +8 · Improving +4 · otherwise 0.</li>
+    <li><b>RS bonus:</b> (RS − 80) ÷ 4, so RS 96 adds +4 and RS 80 adds 0.</li>
+  </ul>`;
+const KB = a => a.kind === "breakout" || a.kind === "pattern" ? 10 : a.kind === "ready" ? 5 : 0, GB = a => a.squad === "leading" ? 8 : a.squad === "improving" ? 4 : 0;
+const RB = a => a.rs != null ? (a.rs - 80) / 4 : 0;
+const qParts = a => { const base = (a.qs ?? a.q) - KB(a) - GB(a) - RB(a); const tot = a.qs ?? a.q;
+  return `${Math.round(base)} setup + ${KB(a)} ${a.kind === "pattern" ? "pattern" : a.kind} + ${GB(a)} ${a.squad || "group"} + ${RB(a).toFixed(1)} RS = ${tot > 100.5 ? Math.round(tot) + ", capped at 100" : tot < -0.5 ? Math.round(tot) + ", floored at 0" : a.q}`; };
+
+// Frozen System's own signals tonight (a different system with a different stop): shown for comparison only
+let FZ = {};
+fetch("data/frozen.json", {cache: "no-cache"}).then(r => r.json()).then(f => { if (isFail(f)) return; (f.tonight || []).forEach(x => FZ[x.sym] = x); if (Object.keys(FZ).length) drawCards(); }).catch(() => {});
+
 // ---------- 3. A+ cards
 const PASS = ["Stage 2", "Real setup", "Focus industry/theme", "RS 80+", "Not extended", "Stop fits size rule", "No overhead supply", "Tight base", "No big sellers", "Not a chase", "Liquid & smooth"];
 function card(a, i, extra) {
@@ -183,16 +218,18 @@ function card(a, i, extra) {
       <div class="sub">${esc(a.name || "")}${a.name ? " · " : ""}${esc(a.group || a.sector)}${a.srank ? ` (#${a.srank} of ${a.nlv}${a.squad ? ", " + QN[a.squad] : ""})` : ""}</div>
       ${(a.themes || []).length ? `<div class="sub">${a.themes.map(t => (a.hot || []).includes(t) ? `<b>🔥 ${esc(t)}</b>` : esc(t)).join(" · ")}</div>` : ""}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="tag ${a.kind === "breakout" || a.kind === "pattern" ? "k-breakout" : a.kind === "ready" ? "k-ready" : "k-pullback"}">${esc(a.label)}</span><span class="tag st2">A+ · 0 reasons against</span></div></div></div>
-      <div class="score" title="Quality out of 100">${a.q}<small>quality</small></div></div>
+      <div class="score" title="QUALITY out of 100: ${esc(qParts(a))}">${a.q}<small>quality</small></div></div>
     <p class="why">${esc(a.why || "")}</p>
     <div class="fig" data-sym="${esc(a.sym)}" data-entry="${a.entry}" data-stop="${a.stop}" data-lines='${JSON.stringify(a.lines || [])}'></div>${chartLegend}
     <div class="plan">
-      <div><span>Buy above</span><b>₹${n2(a.entry)}</b></div><div><span>Don't buy above</span><b>₹${n2(maxBuy(a))}</b></div><div><span>Stop loss</span><b>₹${n2(a.stop)}</b></div><div><span>Stop distance</span><b>${a.stop_pct}%</b></div>
+      <div><span>Buy above</span><b>₹${n2(a.entry)}</b></div><div><span>Don't buy above</span><b>₹${n2(maxBuy(a))}</b></div><div><span>Structure stop (Legacy A+)</span><b>₹${n2(a.stop)}</b></div><div><span>Stop distance</span><b>${a.stop_pct}%</b></div>
       <div><span>Quantity</span><b>${z ? z.q.toLocaleString("en-IN") : "–"}</b></div><div><span>Position</span><b>${z ? z.pos.toFixed(0) + "% of capital" : "–"}</b>${z ? `<small class="pv">${inr(z.q * a.entry)}</small>` : ""}</div><div><span>Money at risk</span><b>${z ? inr(z.rupees) : "–"}</b></div>
       <div><span>Target 2R</span><b>₹${n2(a.t2)}</b></div><div><span>Target 3R</span><b>₹${n2(a.t3)}</b></div><div><span>Ext. from 21 EMA</span><b>${pct(a.ext21)}</b></div>
     </div>
+    ${FZ[a.sym] ? `<p class="fine apfz">Also a Frozen System signal tonight, with its own rules: buy-stop ₹${n2(FZ[a.sym].entry)} · <b>2×ATR stop (Frozen)</b> ₹${n2(FZ[a.sym].stop)} (${FZ[a.sym].risk_pct}%) · exit on a close under the 50 DMA. <a href="forward.html">Frozen page →</a></p>` : ""}
+    <p class="fine" style="margin:4px 0 0">QUALITY ${a.q}: ${esc(qParts(a))}</p>
     ${z && z.watch ? `<span class="warn">Weak market: watch only. Quantity shown at 0.5% risk.</span>` : z && z.note ? `<span class="warn">${esc(z.note)}</span>` : ""}
-    <details class="pass"><summary>Passed all ${PASS.length} checks · your last 3 checks</summary>
+    <details class="pass"><summary>Passed all ${PASS.length} A+ checks · your 3 checks</summary>
       <p class="fine" style="margin:6px 0">${PASS.map(p => "✓ " + p).join(" · ")}</p>
       <ul class="notes"><li>No quarterly results in the next few days? (check the stock's page on NSE or TradingView)</li>
       <li>Next morning: skip it if it opens more than 2–3% above the buy price. Never chase.</li>
@@ -219,9 +256,9 @@ $("list").addEventListener("click", e => {
   if (j) { const a = pick(j.dataset.j), z = sizeOf(a); try { sessionStorage.setItem("msd-j", JSON.stringify({sym: a.sym, setup: a.label, entry: a.entry, stop: a.stop, qty: z ? z.q : "", mode: CY.mode, sector: a.sector})); } catch (x) {} return; }
   const b = e.target.closest("[data-plan]"); if (!b) return;
   const a = pick(b.dataset.plan), z = sizeOf(a);
-  copyText(`${a.sym} · ${a.label} · A+\nBUY above ₹${n2(a.entry)} · not above ₹${n2(maxBuy(a))}${z ? " · Qty " + z.q + " (" + z.pos.toFixed(0) + "% of capital)" : ""}\nSL ₹${n2(a.stop)} (${a.stop_pct}%) · risk ${z ? inr(z.rupees) : "–"}\nTargets 2R ₹${n2(a.t2)} · 3R ₹${n2(a.t3)}`, "Plan copied");
+  copyText(`${a.sym} · ${a.label} · A+\nBUY above ₹${n2(a.entry)} · not above ₹${n2(maxBuy(a))}${z ? " · Qty " + z.q + " (" + z.pos.toFixed(0) + "% of capital)" : ""}\nStructure stop (Legacy A+) ₹${n2(a.stop)} (${a.stop_pct}%) · risk ${z ? inr(z.rupees) : "–"}\nTargets 2R ₹${n2(a.t2)} · 3R ₹${n2(a.t3)}`, "Plan copied");
 });
-$("copyall").addEventListener("click", () => copyText((AP.aplus || []).map(s => "NSE:" + s.sym).join(","), "Symbols copied. Paste into a TradingView watchlist."));
+$("copyall").addEventListener("click", () => copyText(tvList((AP.aplus || []).map(s => s.sym)), "Symbols copied. Paste into a TradingView watchlist."));
 
 // ---------- near misses + reasons
 const NR = AP.near || [];
@@ -231,13 +268,15 @@ table($("neartab"), [
   {k: "label", t: "Setup", f: r => esc(r.label)},
   {k: "group", t: "Industry", f: r => esc(r.group || r.sector)},
   {k: "rs", t: "RS", r: 1},
-  {k: "why", t: "The reason against", f: r => `<span class="dn">✗ ${esc(r.flags[0][1])}</span>`},
+  {k: "why", t: "The reason against", f: r => { const c = FLAG_CHECK[r.flags[0][0]]; return `${c ? `<span class="mut sm">Check ${c} · ${esc(CHECKS[c - 1][0])}</span><br>` : ""}<span class="dn">✗ ${esc(r.flags[0][1])}</span>`; }},
+  {k: "q", t: "Quality", r: 1, f: r => `<span title="${esc(qParts(r))}">${r.q}</span>`},
 ], NR, "q");
 const RS_ = AP.reasons || [], mx = Math.max(1, ...RS_.map(r => r[1]));
-$("rej").innerHTML = RS_.length ? RS_.map(r => `<div class="rjr"><span>${esc(r[0])}</span><i style="width:${r[1] / mx * 100}%"></i><b>${r[1]}</b></div>`).join("")
+const STOPNOTE = `In a ${CY.mode === "full" ? "strong" : "mixed"} market (${RISKNOW}% risk) with a ${POSMIN}% minimum position rule, any stop wider than ${(+MAXSTOP).toFixed(1)}% is automatically rejected.`;
+$("rej").innerHTML = RS_.length ? RS_.map(r => `<div class="rjr"><span>${esc(r[0])}</span><i style="width:${r[1] / mx * 100}%"></i><b>${r[1]}</b></div>${r[0] === "stop too wide for the size rule" ? `<p class="fine rjn">${esc(STOPNOTE)}</p>` : ""}`).join("")
   : '<p class="empty">Nothing was rejected.</p>';
 
 fetch("data/regime.json", {cache: "no-cache"}).then(r => r.json()).then(R => {
   if (isFail(R)) { $("apexp").innerHTML = failNote(R); return; }
-  $("apexp").innerHTML = `<p class="rgp" style="margin:10px 0 0"><b>Exposure for the next session: ${esc(R.final_label || R.label)} (${R.final ?? R.level}%).</b> ${esc(R.final_why || R.why)} <a href="market.html#trade">Why →</a><br><span class="mut">Profit booking now: ${esc(R.final_rule || R.rule)}</span></p>`;
+  $("apexp").innerHTML = `<p class="rgp" style="margin:10px 0 0"><span class="xbadge">Exposure ladder: <b>${esc(R.final_label || R.label)} (${R.final ?? R.level}%)</b> · unproven</span> <a href="market.html#trade">Details on Market →</a><br><span class="mut sm">Exits are set by each system in its own place: A+ in <a href="#rules">My rules</a> (⅓ at +2R, rest on the 21 EMA); Frozen on the <a href="forward.html">Frozen page</a> (hold until a close under the 50 DMA).</span></p>`;
 }).catch(() => {});

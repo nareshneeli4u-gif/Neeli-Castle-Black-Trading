@@ -2,13 +2,15 @@
 
 <section class="sec" id="new" style="--acc:var(--y);--ic:'+'">
   <div class="sh"><h2>Add a trade</h2></div>
-  <p class="desc">Write down every trade on the day you take it, including why. Tap "Add to journal" on an A+ card and this form fills itself.</p>
+  <p class="desc">Write down every trade on the day you take it, including why. Tap "Add to journal" on an A+ card, or "+ Journal" on a Frozen signal, and this form fills itself. Every choice below starts empty on purpose: pick each one yourself.</p>
   <form id="f" class="jf" autocomplete="off">
     <label>Date<input name="date" type="date" required></label>
     <label>Stock<input name="sym" required placeholder="e.g. PARAS" style="text-transform:uppercase"></label>
+    <label>System<select name="system" required><option value="">— choose —</option><option value="Frozen">Frozen</option><option value="A+">A+</option><option value="Discretionary">Discretionary</option></select></label>
+    <fieldset class="seg"><legend>Account</legend><div class="segb"><label><input type="radio" name="acct" value="Paper" required><span>Paper</span></label><label><input type="radio" name="acct" value="Live"><span>Live</span></label></div></fieldset>
     <label>Setup<select name="setup"><option>Breakout today</option><option>Ready at pivot</option><option>Pullback to EMA</option><option>Falling channel breakout</option><option>Rectangle breakout</option><option>Breakout + retest</option><option>Retest at 50 EMA</option><option>Launch · Rest · Release</option><option>Launch and coil</option><option>Other</option></select></label>
-    <label>Was it on the A+ list?<select name="aplus"><option value="yes">Yes, A+</option><option value="no">No (rule break)</option></select></label>
-    <label>Market that day<select name="mode"><option value="full">Full size</option><option value="half">Half size</option><option value="cash">No new trades</option></select></label>
+    <label>Was it on the A+ list?<select name="aplus" required><option value="">— choose —</option><option value="yes">Yes, A+</option><option value="no">No (rule break)</option><option value="na">Not an A+ trade (Frozen / other system)</option></select></label>
+    <label>Market that day<select name="mode" required><option value="">— choose —</option><option value="full">Full size</option><option value="half">Half size</option><option value="cash">No new trades</option></select></label>
     <label>Buy price (₹)<input name="entry" type="number" step="any" min="0" required></label>
     <label>Stop loss (₹)<input name="stop" type="number" step="any" min="0" required></label>
     <label>Quantity<input name="qty" type="number" step="1" min="1" required></label>
@@ -17,6 +19,13 @@
     <div class="acts wide"><button class="pill" type="submit" style="background:var(--y);color:#18181b">Save trade</button><span class="ok" id="fmsg"></span></div>
   </form>
   <p class="fine" id="riskline"></p>
+</section>
+
+<section class="sec jfilt" id="jfilt" style="--acc:var(--b);--ic:'⇄'">
+  <div class="sh"><h2>Which trades to show</h2></div>
+  <p class="desc">Keep the forward test and real money apart. These filters apply to open trades, the weekend review, My numbers and All trades.</p>
+  <div class="filters"><div class="rng" role="group" aria-label="System" id="jsys"><button type="button" data-v="" class="on">All systems</button><button type="button" data-v="Frozen">Frozen</button><button type="button" data-v="A+">A+</button><button type="button" data-v="Discretionary">Discretionary</button></div>
+    <div class="rng" role="group" aria-label="Account" id="jacct"><button type="button" data-v="" class="on">Paper + Live</button><button type="button" data-v="Paper">Paper</button><button type="button" data-v="Live">Live</button></div></div>
 </section>
 
 <section class="sec" id="open" style="--acc:var(--g);--ic:'◷'">
@@ -50,7 +59,7 @@
 
 <section class="sec" id="all" style="--acc:var(--o);--ic:'≡'">
   <div class="sh"><h2>All trades <span class="cnt" id="alln"></span></h2>
-    <div class="acts" style="margin:0"><button class="pill sm" type="button" id="exp">Download backup (CSV)</button><label class="pill sm" style="cursor:pointer">Restore backup<input type="file" id="imp" accept=".csv" hidden></label></div></div>
+    <div class="acts" style="margin:0"><button class="pill sm" type="button" id="exp">Download backup (CSV)</button><span class="mut sm" id="lastbk"></span><label class="pill sm" style="cursor:pointer">Restore backup<input type="file" id="imp" accept=".csv" hidden></label></div></div>
   <p class="fine">Your journal is saved in this browser only. Download a backup every weekend. To move it to your phone, download here and restore it there.</p>
   <div class="scroll"><table id="tt"></table></div>
 </section>

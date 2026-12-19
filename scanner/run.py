@@ -144,7 +144,7 @@ def main():
         if a.sample:
             store = news.sample(names)
         elif a.offline:
-            store = news.load_store(data_dir)
+            store = news.reread(news.load_store(data_dir), names)     # today's tagging rules on the stored items
         else:
             store = news.collect(data_dir, os.path.join(ROOT, "config"), names)
         os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
